@@ -63,7 +63,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi
-1. Supabase: click **Resume / Restore project** (don't create a new one), then run `supabase/progress-tables.sql`.
+1. Supabase: click **Resume / Restore project** (don't create a new one), then run (it now also creates `child_settings`, so language, limit, buddy and scene follow the family to every device) `supabase/progress-tables.sql`.
 2. Add `SUPABASE_SERVICE_ROLE_KEY` in Vercel (Production) and redeploy (welcome email + Stripe webhook need it).
 3. Branch protection on `main` (require a PR, block force pushes). Remove `learnhives-legacy` from the org.
 4. Say "start" for the engine work in the project chat.
