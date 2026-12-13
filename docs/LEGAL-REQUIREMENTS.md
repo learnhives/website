@@ -103,6 +103,7 @@
 | Child first name / nickname, stage | Child | `children` | Personalise lessons | Until deleted by parent |
 | Lesson progress: subject, stage, item, stars, date | Child | `lesson_progress` | Parent progress view | Until deleted by parent |
 | Sessions: date, active minutes | Child | `lesson_sessions` | Parent progress view | Raw 12 months; daily totals kept |
+| Until the tables above exist (preview branch only, `PENDING Abhi's OK`): per-child item progress (seen cards, answered questions, story done, completed, time) and daily active seconds in Kid Mode, keyed by child id, no names | Child | Browser `localStorage` (`lh_p_*`, `lh_min_*`) via `js/progress-store.js`; active child id/name/stage in `sessionStorage` for the tab | Parent progress view; siblings on one device no longer share progress (C26) | Until browser data is cleared; moved to Supabase when tables exist |
 | Hashed Kid Mode PIN | Parent | `parent_profiles` | Exit lock | Account life |
 | Welcome-email sent timestamp (`welcome_email_sent_at`) | Parent | Supabase `auth` user `app_metadata` (server-written) | Send the welcome email once per account | Account life |
 | Subscription status, Stripe customer ID | Parent | `subscriptions` | Billing | `[VERIFY tax/accounting retention]` |

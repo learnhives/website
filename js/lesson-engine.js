@@ -1,7 +1,12 @@
 // js/lesson-engine.js — subject-agnostic lesson engine
 // Usage: import { startLesson } from '../js/lesson-engine.js'; startLesson(config);
 
+import { getActiveChild, readItem, writeItem, addActiveSeconds } from './progress-store.js';
+
 export function startLesson(config) {
+
+  // ── WHO IS LEARNING ── set by the parent dashboard ("Hand to <child>"); 'guest' otherwise.
+  const CHILD = getActiveChild();
 
   // ── SETTINGS (stage · lang · theme) ──
   // TODO: replace URL fallbacks with child's Supabase profile:
@@ -11,7 +16,8 @@ export function startLesson(config) {
   const _STAGES  = Object.keys(config.stages);
   const _LANGS   = ['en'];
   const _THEMES  = ['honey','ocean'];
-  let currentStage = _STAGES.includes(_params.get('stage')) ? _params.get('stage') : _STAGES[0];
+  let currentStage = _STAGES.includes(_params.get('stage')) ? _params.get('stage')
+                   : _STAGES.includes(CHILD.stage) ? CHILD.stage : _STAGES[0];
   let currentLang  = _LANGS.includes(_params.get('lang'))   ? _params.get('lang')  : 'en';
   let currentTheme = _THEMES.includes(_params.get('theme')) ? _params.get('theme') : 'honey';
 
@@ -136,6 +142,7 @@ export function startLesson(config) {
     document.getElementById('ageBadge').textContent         = s.age;
     document.getElementById('itemBadge').textContent        = config.getItemBadge(currentKey, stage);
     document.getElementById('childAvatarNav').textContent   = s.avatar;
+    document.getElementById('childNameNav').textContent     = CHILD.name || 'Guest';
     document.getElementById('lessonTitle').textContent      = config.getItemTitle(currentKey);
     // Subject tile: a picture when the lesson gives one; otherwise the emoji. A word never spills out.
     const iconEl  = document.getElementById('subjectIcon');
@@ -452,25 +459,18 @@ export function startLesson(config) {
   function closeModal() { document.getElementById('completionModal').classList.remove('visible'); }
 
   // ── PROGRESS STORAGE ──
-  function progressKey(key = currentKey, stage = currentStage) {
-    return `lh_progress_${config.lessonKey}_${key}_${stage}`;
-  }
-
+  // Progress is kept per child (js/progress-store.js), so siblings on one device don't share stars.
   function saveProgress(completed = false) {
-    try {
-      localStorage.setItem(progressKey(), JSON.stringify({
-        seenCards: [...seenCards], answeredQuestions: [...answeredQuestions],
-        storyDone, completed, ts: Date.now()
-      }));
-    } catch (e) {}
+    writeItem(CHILD.id, config.lessonKey, currentKey, currentStage, {
+      seenCards: [...seenCards], answeredQuestions: [...answeredQuestions], storyDone, completed,
+    });
   }
 
   function loadProgress() {
     seenCards = new Set(); answeredQuestions = new Set(); storyDone = false;
     try {
-      const raw = localStorage.getItem(progressKey());
-      if (raw) {
-        const d = JSON.parse(raw);
+      const d = readItem(CHILD.id, config.lessonKey, currentKey, currentStage);
+      if (d) {
         seenCards         = new Set(d.seenCards || []);
         answeredQuestions = new Set(d.answeredQuestions || []);
         storyDone         = d.storyDone || false;
@@ -482,8 +482,7 @@ export function startLesson(config) {
 
   function isItemDone(key) {
     return Object.keys(config.stages).some(st => {
-      try { const r = localStorage.getItem(progressKey(key, st)); return r && JSON.parse(r).completed; }
-      catch (e) { return false; }
+      return !!readItem(CHILD.id, config.lessonKey, key, st)?.completed;
     });
   }
 
@@ -515,7 +514,17 @@ export function startLesson(config) {
 
   // ── KID MODE ──
 
+  // ── ACTIVE TIME (parent view: minutes per day) ──
+  let _lastTouch = 0;
+  document.addEventListener('pointerdown', () => { _lastTouch = Date.now(); }, { passive: true });
+  setInterval(() => {
+    if (KID.active && document.visibilityState === 'visible' && Date.now() - _lastTouch < 60000) {
+      addActiveSeconds(CHILD.id, 15);
+    }
+  }, 15000);
+
   function enterKidMode() {
+    _lastTouch = Date.now();
     KID.active = true;
     KID.step   = 'cards';
     const km = document.getElementById('kidMode');

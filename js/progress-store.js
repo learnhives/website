@@ -1,0 +1,80 @@
+// js/progress-store.js — per-child progress, kept in this browser for now.
+//
+// Why: progress used to be stored per browser, so two children on one iPad shared stars
+// (legal register C26). Every key now carries the child's id.
+// Later: the same functions will read/write the Supabase tables `lesson_progress` and
+// `lesson_sessions` (legal register Section 4, decision D2) once they exist.
+// Stored per item: seen cards, answered questions, story done, completed, timestamp.
+// Stored per day: active seconds in Kid Mode. Nothing else (no names in keys, no free text).
+
+const ACTIVE_KEY = 'lh_active_child';
+const PREFIX     = 'lh_p_';
+const MIN_PREFIX = 'lh_min_';
+
+const safe = (s) => String(s ?? '').replace(/[^A-Za-z0-9-]/g, '');
+
+/** The child the parent handed the device to (set by the dashboard). */
+export function getActiveChild() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || 'null');
+    if (c && safe(c.id)) return { id: safe(c.id), name: String(c.name || ''), stage: c.stage || null };
+  } catch (e) {}
+  return { id: 'guest', name: '', stage: null };
+}
+
+export function setActiveChild(child) {
+  try {
+    sessionStorage.setItem(ACTIVE_KEY, JSON.stringify({
+      id: safe(child.id), name: String(child.name || ''), stage: child.stage || null,
+    }));
+  } catch (e) {}
+}
+
+export function itemKey(childId, lesson, item, stage) {
+  return `${PREFIX}${safe(childId)}_${safe(lesson)}_${safe(item)}_${safe(stage)}`;
+}
+
+export function readItem(childId, lesson, item, stage) {
+  try { return JSON.parse(localStorage.getItem(itemKey(childId, lesson, item, stage)) || 'null'); }
+  catch (e) { return null; }
+}
+
+export function writeItem(childId, lesson, item, stage, data) {
+  try { localStorage.setItem(itemKey(childId, lesson, item, stage), JSON.stringify({ ...data, ts: Date.now() })); }
+  catch (e) {}
+}
+
+const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Add active Kid Mode seconds to today's total for this child. */
+export function addActiveSeconds(childId, secs) {
+  if (!(secs > 0)) return;
+  const k = `${MIN_PREFIX}${safe(childId)}_${dayKey()}`;
+  try { localStorage.setItem(k, String((parseInt(localStorage.getItem(k), 10) || 0) + Math.round(secs))); }
+  catch (e) {}
+}
+
+/** Everything the parent view needs for one child. */
+export function childSummary(childId, days = 7) {
+  const id = safe(childId);
+  const lessons = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(`${PREFIX}${id}_`)) continue;
+      const [lesson, item, stage] = k.slice(PREFIX.length + id.length + 1).split('_');
+      let d = null; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      if (!d) continue;
+      (lessons[lesson] ||= {})[item] = { stage, completed: !!d.completed, storyDone: !!d.storyDone,
+        seen: (d.seenCards || []).length, answered: (d.answeredQuestions || []).length, ts: d.ts || 0 };
+    }
+  } catch (e) {}
+  const minutes = [];
+  for (let n = days - 1; n >= 0; n--) {
+    const d = new Date(); d.setDate(d.getDate() - n);
+    let s = 0; try { s = parseInt(localStorage.getItem(`${MIN_PREFIX}${id}_${dayKey(d)}`), 10) || 0; } catch (e) {}
+    minutes.push({ day: dayKey(d), minutes: Math.round(s / 60) });
+  }
+  return { lessons, minutes };
+}
