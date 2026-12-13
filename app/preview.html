@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* A child holding the device goes back to their own screen */try{if(localStorage.getItem("lh_kid_lock")==="1")location.replace("/app/kid.html")}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>LearnHives: preview menu</title>
+  <script src="/js/preview-mode.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/parent.css" />
+  <style>
+    .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;}
+    .kid{display:flex;flex-direction:column;gap:8px;}
+    .kid b{font-family:var(--p-display);font-size:20px;}
+    select{min-height:44px;border:1px solid var(--p-line);border-radius:10px;padding:8px;font:600 15px var(--p-font);background:#fff;color:var(--p-ink);width:100%;}
+    label{font-size:13px;font-weight:700;color:var(--p-ink-2);}
+    .links{display:flex;flex-wrap:wrap;gap:10px;}
+    section{margin:18px 0;}
+    .warn{background:var(--p-honey-soft);border:1px solid var(--p-line);border-radius:12px;padding:12px 14px;}
+  </style>
+</head>
+<body>
+<div class="p-wrap">
+  <nav class="p-nav"><span class="p-logo">🐝 Preview menu</span></nav>
+  <div id="off" class="warn" hidden>The preview menu only works on preview links, not on the live site.</div>
+  <main id="on">
+    <p class="warn">Preview links only, removed before launch. Login is skipped: you are a pretend parent with four children, kept in this browser only. Nothing is sent anywhere. To leave a child's screen, hold 🔒 for 3 seconds (and type your PIN once you have set one).</p>
+
+    <section>
+      <h2 class="p-h2">Parent side</h2>
+      <div class="links">
+        <a class="p-btn p-btn-primary" href="/app/dashboard.html">Parent dashboard</a>
+        <a class="p-btn p-btn-quiet" href="/app/settings.html">Settings</a>
+        <a class="p-btn p-btn-quiet" href="/app/child.html?c=demo-aarav">Aarav's progress</a>
+        <a class="p-btn p-btn-quiet" href="/app/child.html?c=demo-mia">Mia's progress</a>
+        <a class="p-btn p-btn-quiet" href="/">Landing page</a>
+        <a class="p-btn p-btn-quiet" href="/app/pricing.html">Plans</a>
+        <a class="p-btn p-btn-quiet" href="/app/login.html">Log in page</a>
+        <a class="p-btn p-btn-quiet" href="/app/signup.html">Sign up page</a>
+      </div>
+      <p class="p-muted" style="margin:10px 0 0">Hand-over and PIN: on the dashboard press "Hand to Aarav". The first time, it asks you to set a PIN, then the device belongs to the child until the PIN is typed.</p>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Every scene (as Aarav)</h2>
+      <div class="links" id="scenes"></div>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Every buddy (as Aarav, tap the buddy to hear it)</h2>
+      <div class="links" id="buddies"></div>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Lessons as a parent sees them (preview, no Kid Mode)</h2>
+      <div class="links">
+        <a class="p-btn p-btn-quiet" href="/app/lesson-alphabet.html">Alphabet</a>
+        <a class="p-btn p-btn-quiet" href="/app/lesson-numbers.html">Numbers</a>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Kid side: open the Hive as a child</h2>
+      <p class="p-muted" style="margin:-6px 0 12px">One child per stage. Pick a buddy and a scene, then open their Hive.</p>
+      <div class="kids" id="kids"></div>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Lessons straight in Kid Mode</h2>
+      <div class="links">
+        <button class="p-btn p-btn-quiet" type="button" data-lesson="/app/lesson-alphabet.html" data-kid="demo-mia">Alphabet as Mia (Sprout)</button>
+        <button class="p-btn p-btn-quiet" type="button" data-lesson="/app/lesson-numbers.html" data-kid="demo-aarav">Numbers as Aarav (Blossom)</button>
+        <button class="p-btn p-btn-quiet" type="button" data-lesson="/app/lesson-numbers.html" data-kid="demo-kabir">Numbers as Kabir (Bloom)</button>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="p-h2">Start again</h2>
+      <button class="p-btn p-btn-quiet" type="button" id="reset">Reset (clears progress, PIN and choices in this browser)</button>
+    </section>
+  </main>
+</div>
+<script type="module">
+  import { setActiveChild, getPrefs, setPrefs } from '/js/progress-store.js';
+  import { BUDDIES } from '/js/kid-world.js';
+  import { stageForAge, STAGE_NAMES } from '/js/subjects.js';
+
+  if (!window.LH_PREVIEW) { document.getElementById('on').hidden = true; document.getElementById('off').hidden = false; throw new Error('demo off'); }
+
+  const KIDS = [
+    { id: 'demo-zara', name: 'Zara', age: 2 }, { id: 'demo-mia', name: 'Mia', age: 3 },
+    { id: 'demo-aarav', name: 'Aarav', age: 4 }, { id: 'demo-kabir', name: 'Kabir', age: 5 },
+  ];
+  const SCENES = [['auto', 'Seasonal'], ['pollen', 'Meadow'], ['petals', 'Spring flowers'], ['bubbles', 'Pond'], ['leaves', 'Autumn'], ['rain', 'Rainy day'], ['snow', 'Snow']];
+  const open = (k, url) => { setActiveChild({ id: k.id, name: k.name, stage: stageForAge(k.age) }); location.href = url; };
+
+  const wrap = document.getElementById('kids');
+  KIDS.forEach((k, i) => {
+    const p = getPrefs(k.id);
+    if (!p.buddy) setPrefs(k.id, { buddy: BUDDIES[i % BUDDIES.length].name });
+    const card = document.createElement('div'); card.className = 'p-card kid';
+    card.innerHTML = `<b></b><span class="p-muted"></span>
+      <label>Buddy<select data-f="buddy">${BUDDIES.map(b => `<option>${b.name}</option>`).join('')}</select></label>
+      <label>Scene<select data-f="scene">${SCENES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+      <button class="p-btn p-btn-primary" type="button">Open ${k.name}'s Hive</button>`;
+    card.querySelector('b').textContent = k.name;
+    card.querySelector('span').textContent = `Age ${k.age} · ${STAGE_NAMES[stageForAge(k.age)]}`;
+    const prefs = getPrefs(k.id);
+    card.querySelector('[data-f=buddy]').value = prefs.buddy;
+    card.querySelector('[data-f=scene]').value = prefs.scene || 'auto';
+    card.querySelectorAll('select').forEach(s => s.addEventListener('change', () => setPrefs(k.id, { [s.dataset.f]: s.value })));
+    card.querySelector('button').addEventListener('click', () => open(k, '/app/kid.html'));
+    wrap.appendChild(card);
+  });
+  const AARAV = KIDS[2];
+  const sc = document.getElementById('scenes');
+  SCENES.forEach(([v, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'p-btn p-btn-quiet'; b.textContent = l;
+    b.onclick = () => { setPrefs(AARAV.id, { scene: v }); open(AARAV, '/app/kid.html'); }; sc.appendChild(b); });
+  const bd = document.getElementById('buddies');
+  BUDDIES.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'p-btn p-btn-quiet'; b.textContent = `${x.name} (${x.kind})`;
+    b.onclick = () => { setPrefs(AARAV.id, { buddy: x.name }); open(AARAV, '/app/kid.html'); }; bd.appendChild(b); });
+  document.querySelectorAll('[data-lesson]').forEach(b => b.addEventListener('click', () => open(KIDS.find(k => k.id === b.dataset.kid), b.dataset.lesson + '?kid=1')));
+  document.getElementById('reset').addEventListener('click', () => {
+    Object.keys(localStorage).filter(k => k.startsWith('lh_')).forEach(k => localStorage.removeItem(k));
+    sessionStorage.removeItem('lh_active_child');
+    location.reload();
+  });
+</script>
+</body>
+</html>

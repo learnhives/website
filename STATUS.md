@@ -52,7 +52,8 @@ By March 2027: a working product and 10–20 paying families. Fewer finished sub
 8. Transparent images (L7); regenerate the potato photo.
 9. Buzz AI: model and cost (D4); buddy talking through the same guardrails; chosen buddy shown in lessons.
 10. Stripe live mode, Vercel Pro, branch protection on `main`, `learnhives-legacy` removed from the org, repo public or private.
-11. Beta with 3–5 families; launch date.
+11. Remove the preview menu: delete `app/preview.html`, `js/preview-mode.js`, `js/demo-supabase.js` and their script tags (they switch themselves off on learnhives.com, but delete anyway).
+12. Beta with 3–5 families; launch date.
 
 ## Decisions in force (don't reopen without a real reason)
 - Product and legal decisions D1–D11: `docs/LEGAL-REQUIREMENTS.md`, Section 3.
