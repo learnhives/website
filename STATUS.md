@@ -51,7 +51,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   lines (no AI call), calm learning screens, first-try record (practising / secure). Settings: language and daily limit.
   Numbers quiz now starts from quantity: tap-to-count (engine task type `count`), "how many?", "find the group";
   number words only for Bloom. Still to do in phase 1: phonics task types, story picture question, parent pages in the
-  helper language, practising/secure wording on the child page, the full chip line library.
+  helper language, the full chip line library. The child page now says Secure / Practising.
 
 ## Known problems
 - Only 2 of 14 subjects exist; the rest show "coming soon" on the Hive map.
