@@ -52,7 +52,7 @@ By March 2027: a working product and 10–20 paying families. Fewer finished sub
 8. Transparent images (L7); regenerate the potato photo.
 9. Buzz AI: model and cost (D4); buddy talking through the same guardrails; chosen buddy shown in lessons.
 10. Stripe live mode, Vercel Pro, branch protection on `main`, `learnhives-legacy` removed from the org, repo public or private.
-11. Remove the preview menu: delete `app/preview.html`, `js/preview-mode.js`, `js/demo-supabase.js` and their script tags (they switch themselves off on learnhives.com, but delete anyway).
+11. Restore real login and remove the preview explore mode: delete `js/preview-mode.js`, `js/demo-supabase.js` and their script tags (they switch themselves off on learnhives.com, but delete anyway). Then test sign up, log in, reset with Supabase.
 12. Beta with 3–5 families; launch date.
 
 ## Decisions in force (don't reopen without a real reason)
