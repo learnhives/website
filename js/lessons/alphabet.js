@@ -225,6 +225,7 @@ export const LESSON_CONFIG = {
   // Subject header icon (rendered as text). The word displays cleanly; the photo lives in
   // getStoryIllustration / the cards.
   getItemEmoji(key)       { return ALPHA_IMAGES[key].word; },
+  getItemImage(key)       { const d = ALPHA_IMAGES[key]; return { src: d.image, alt: d.word }; },
 
   // The story photo lives inside getStory's mini "card-back" box, so the separate
   // illustration slot is left unused (return undefined, not '', so the engine hides the

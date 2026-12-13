@@ -137,7 +137,20 @@ export function startLesson(config) {
     document.getElementById('itemBadge').textContent        = config.getItemBadge(currentKey, stage);
     document.getElementById('childAvatarNav').textContent   = s.avatar;
     document.getElementById('lessonTitle').textContent      = config.getItemTitle(currentKey);
-    document.getElementById('subjectIcon').textContent      = config.getItemEmoji(currentKey);
+    // Subject tile: a picture when the lesson gives one; otherwise the emoji. A word never spills out.
+    const iconEl  = document.getElementById('subjectIcon');
+    const iconImg = config.getItemImage?.(currentKey);
+    iconEl.classList.remove('has-img', 'is-word');
+    if (iconImg?.src) {
+      iconEl.textContent = '';
+      const img = document.createElement('img');
+      img.src = iconImg.src; img.alt = iconImg.alt || '';
+      iconEl.appendChild(img); iconEl.classList.add('has-img');
+    } else {
+      const txt = String(config.getItemEmoji(currentKey) ?? '');
+      iconEl.textContent = txt;
+      if (/[A-Za-z]{3,}/.test(txt)) iconEl.classList.add('is-word');
+    }
     // Story illustration: use a real photo (HTML) when the config provides one,
     // else fall back to the emoji glyph. Keeps emoji-only lessons working unchanged.
     const storyIll = document.getElementById('storyIllustration');
@@ -1124,6 +1137,8 @@ export function startLesson(config) {
       }
       /* Hide parent chat panel while kid mode is active */
       body.kid-active .buzz-panel { display: none !important; }
+      html:has(body.kid-active), body.kid-active { overflow: hidden !important; overscroll-behavior: none; }
+      body.kid-active .page-wrap { visibility: hidden; }
 
       /* ── Number card FRONT: big numeral + honeypot grid (parent view + kid mode) ── */
       /* space-evenly + height:100% spreads the numeral and honeypots down the whole emoji
@@ -1322,7 +1337,7 @@ export function startLesson(config) {
          of it leaks into the same #tab-quiz element after it's relocated into #kidActivityWrap
          in Kid Mode. The body+id+class chain also out-specifies the shell's .quiz-* rules. ── */
       /* Push content to bottom, tight spacing */
-      body:not(.kid-active) #tab-quiz {
+      body:not(.kid-active) #tab-quiz.active {
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -1397,6 +1412,19 @@ export function startLesson(config) {
         flex: 1 1 0; min-height: 0; max-height: 42dvh;
         display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
         gap: 8px;
+      }
+      /* L6: three answers never leave a hole: 2 + 1 centred in portrait, one row of 3 in landscape */
+      #kidActivityWrap .quiz-options:has(> .quiz-option:nth-child(3):last-child) > .quiz-option:last-child {
+        grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px);
+      }
+      @media (min-aspect-ratio: 1/1) {
+        #kidActivityWrap .quiz-options:has(> .quiz-option:nth-child(3):last-child) {
+          grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr;
+          width: 100%; max-width: 860px; margin-inline: auto;
+        }
+        #kidActivityWrap .quiz-options:has(> .quiz-option:nth-child(3):last-child) > .quiz-option:last-child {
+          grid-column: auto; justify-self: stretch; width: auto;
+        }
       }
       #kidActivityWrap .quiz-option {
         min-height: clamp(60px, 9dvh, 84px);
@@ -1523,7 +1551,7 @@ export function startLesson(config) {
 
       /* ── Hint toast ── */
       #kidHint {
-        position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+        position: fixed; top: 62px; left: 12px;
         background: rgba(58,42,10,.88); color: white;
         padding: 10px 22px; border-radius: 100px;
         font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 700;
