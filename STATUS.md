@@ -50,7 +50,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   2/3/3/4 enforced and each choice can be heard, story reads itself with highlighting, Kid Mode chips speak written
   lines (no AI call), calm learning screens, first-try record (practising / secure). Settings: language and daily limit.
   Numbers quiz now starts from quantity: tap-to-count (engine task type `count`), "how many?", "find the group";
-  number words only for Bloom. Still to do in phase 1: phonics task types, story picture question, parent pages in the
+  number words only for Bloom. Every question has a listen-again speaker; a lesson can give a spoken prompt with recorded sounds (phonics, blending);
+  the story ends with one picture question. Still to do in phase 1: parent pages in the
   helper language, the full chip line library. The child page now says Secure / Practising.
 
 ## Known problems

@@ -58,9 +58,10 @@ export function say(parts, opts = {}) {
       let tag = langOf(p.lang || 'en').speech;
       let text = clean(p.text);
       if (p.lang && p.lang !== 'en' && !canSpeak(tag) && p.fallback) { text = clean(p.fallback); tag = langOf('en').speech; }
-      return { text, tag, pitch: p.pitch, rate: p.rate };
+      // p.clip: a recorded file for this part (e.g. a phonics sound); text is the spoken stand-in if it cannot play.
+      return { text, tag, pitch: p.pitch, rate: p.rate, clip: p.clip, pause: p.pause };
     })
-    .filter(p => p.text);
+    .filter(p => p.text || p.clip);
   stopSpeech();
   const mine = token;
   const end = () => { if (mine === token) opts.onend?.(); };
@@ -70,18 +71,21 @@ export function say(parts, opts = {}) {
     if (mine !== token) return;
     if (i >= list.length) { end(); return; }
     const p = list[i]; opts.onpart?.(i); i++;
-    const clip = CLIPS[p.tag]?.[p.text.toLowerCase()];
+    const clip = p.clip || CLIPS[p.tag]?.[p.text.toLowerCase()];
     if (clip) {
       const a = new Audio(clip); current = a;
-      a.onended = a.onerror = () => { current = null; next(); };
-      a.play().catch(() => { current = null; speakWithVoice(p, next); });
+      let moved = false;
+      const go = fn => { if (moved) return; moved = true; current = null; fn(); };
+      a.onended = () => go(() => setTimeout(next, p.pause || 0));
+      a.onerror = () => go(() => speakWithVoice(p, next));
+      a.play().catch(() => go(() => speakWithVoice(p, next)));
       return;
     }
     speakWithVoice(p, next);
   };
   const speakWithVoice = (p, done) => {
     const s = synth();
-    if (!s) { done(); return; }
+    if (!s || !p.text) { done(); return; }
     try {
       const u = new SpeechSynthesisUtterance(p.text);
       const v = voiceFor(p.tag);
@@ -90,7 +94,7 @@ export function say(parts, opts = {}) {
       u.rate = p.rate ?? opts.rate ?? RATE[opts.stage] ?? 0.9;
       u.pitch = p.pitch ?? opts.pitch ?? 1;
       let fired = false;
-      const once = () => { if (!fired) { fired = true; done(); } };
+      const once = () => { if (!fired) { fired = true; p.pause ? setTimeout(done, p.pause) : done(); } };
       u.onend = u.onerror = once;
       s.speak(u);
     } catch (e) { done(); }

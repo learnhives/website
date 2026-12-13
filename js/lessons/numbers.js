@@ -309,6 +309,16 @@ export const LESSON_CONFIG = {
   getStory(key, stageKey)      { return this.stages[stageKey].story(parseInt(key), this.numbers[key]); },
   getBuzzPrompt(key, stageKey) { return this.stages[stageKey].prompt(parseInt(key), this.numbers[key]); },
 
+  // One picture question after the story: which group (or numeral, above 10) was the story about?
+  getStoryQuestion(key) {
+    const n = parseInt(key);
+    const pot = '<img src="/assets/images/common/honeypot.png" alt="">';
+    const others = [n + 1, n - 1, n + 2, n - 2].filter(x => x >= 1 && x <= 20 && x !== n);
+    const pic = x => n <= 10 && x <= 12 ? buildGrid(x, pot, 'num-opt-grid') : `<span class="num-quiz-big">${x}</span>`;
+    const opts = [{ e: pic(n), l: String(n), c: true }, ...others.map(x => ({ e: pic(x), l: String(x), c: false }))];
+    return { question: `Which one is ${n}?`, options: opts.sort(() => Math.random() - 0.5) };
+  },
+
   getGreeting(key, stageKey) {
     const n = parseInt(key);
     const d = this.numbers[key];

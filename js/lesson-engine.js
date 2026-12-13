@@ -1,5 +1,17 @@
 // js/lesson-engine.js — subject-agnostic lesson engine
 // Usage: import { startLesson } from '../js/lesson-engine.js'; startLesson(config);
+//
+// What a lesson config can supply to the quiz (phase 1, Dec 2026):
+//   buildQuiz(key, stage) -> [question, ...]. A question is one of:
+//     choice (default): { question, image, options: [{ e, l, c, say }] }
+//         question: 'text' or { en, hi, bn } · e: picture/emoji html · l: label · c: true on the right one
+//         say: words to speak for this choice, or false for "do not read this choice out"
+//         speak: [parts] a custom spoken prompt, e.g. phonics: ['Which one starts with', { clip: '/assets/audio/phonics/s.mp3', text: 'sss' }]
+//                or blending: [{ clip: c.mp3, text: 'c', pause: 350 }, { clip: a.mp3, text: 'a', pause: 350 }, { clip: t.mp3, text: 't' }]
+//     count: { type: 'count', question, count, item } tap each object once to count
+//   The engine trims choices to the stage's number (2 / 3 / 3 / 4), speaks the question, and records first-try.
+//   getStoryQuestion(key, stage) -> { question, options } one picture question after the story (optional)
+//   getChips(key, stage) -> [{ icon, say: { en, hi, bn }, then }] the buddy's tap chips for this item (optional)
 
 import { getActiveChild, readItem, writeItem, addActiveSeconds, getPrefs, today } from './progress-store.js';
 import { ensurePin, askPin, lock, isLocked } from './parent-lock.js';
@@ -201,6 +213,7 @@ export function startLesson(config) {
       storyIll.textContent = config.getItemEmoji(currentKey);
     }
     document.getElementById('storyText').innerHTML          = config.getStory(currentKey, stage);
+    document.getElementById('storyQuestion')?.remove();
     document.getElementById('wsTitle').textContent          = config.getWorksheetTitle(currentKey);
     document.getElementById('wsStage').textContent          = s.label.replace(/^[^\s]+\s/, '');
     document.getElementById('progressLabel').textContent    = config.getProgressLabel(currentKey);
@@ -330,11 +343,30 @@ export function startLesson(config) {
     speakQuestion(q, qText, qLang);
   }
 
+  // The question is spoken, and a speaker beside it says it again (non-readers must be able to re-hear it).
+  // A lesson can give its own spoken prompt: q.speak = [ part, ... ] where a part is a string (English),
+  // { text: { en, hi, bn } } (helper language), or { clip: '/assets/audio/…', text: 'stand-in', pause: ms }
+  // for recorded sounds. That is how phonics tasks work: "Which one starts with" + the recorded sound /s/,
+  // or oral blending: /c/ … /a/ … /t/ with a pause between the sounds.
+  function questionParts(q, qText, qLang) {
+    if (!Array.isArray(q.speak)) return [{ text: qText, lang: qLang, fallback: pick(q.question, 'en') }];
+    return q.speak.map(p => {
+      if (typeof p === 'string') return { text: p, lang: 'en' };
+      if (p.text && typeof p.text === 'object') {
+        return { ...p, text: pick(p.text, HELPER), lang: pickedLang(p.text, HELPER), fallback: pick(p.text, 'en') };
+      }
+      return { lang: 'en', ...p };
+    });
+  }
   function speakQuestion(q, qText, qLang) {
     if (!KID.active) return;
-    setTimeout(() => {
-      if (KID.step === 'quiz') say({ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, { stage: currentStage });
-    }, 400);
+    const parts = questionParts(q, qText, qLang);
+    const qEl = document.getElementById('quizQuestion');
+    const again = document.createElement('button');
+    again.type = 'button'; again.className = 'q-say'; again.setAttribute('aria-label', 'Listen again'); again.textContent = '🔊';
+    again.addEventListener('click', () => say(parts, { stage: currentStage }));
+    qEl.appendChild(again);
+    setTimeout(() => { if (KID.step === 'quiz') say(parts, { stage: currentStage }); }, 400);
   }
 
   // ── TASK TYPE: tap to count ──
@@ -496,6 +528,8 @@ export function startLesson(config) {
       clearTimeout(KID.storyTimer);
       mark(-1);
       if (btn) { btn.classList.remove('speaking'); btn.textContent = label(); if (KID.active) applyLang(btn, HELPER); }
+      // Kid Mode: one picture question about the story (when the lesson has one) before moving on.
+      if (KID.active && KID.step === 'story' && !storyDone && showStoryQuestion()) return;
       storyDone = true;
       recomputeProgress();
       if (KID.active && KID.step === 'story') updateKidNav();
@@ -506,6 +540,41 @@ export function startLesson(config) {
     KID.storyTimer = setTimeout(finish, 4000 + words * 700);
     const ok = say(spans.map(sp => ({ text: sp.textContent, lang: 'en' })), { stage: currentStage, onpart: mark, onend: finish });
     if (!ok) finish();
+  }
+
+  // config.getStoryQuestion(key, stage) -> { question: string | {en,hi,bn}, options: [{ e, l, c, say }] }
+  // Picture choices, spoken question, never a wrong-answer dead end: after one miss the right one pulses.
+  function showStoryQuestion() {
+    const q = config.getStoryQuestion?.(currentKey, currentStage);
+    if (!q || !Array.isArray(q.options) || q.options.length < 2) return false;
+    document.getElementById('storyQuestion')?.remove();
+    const box = document.createElement('div'); box.id = 'storyQuestion'; box.className = 'story-q';
+    const qLang = pickedLang(q.question, HELPER), qText = pick(q.question, qLang);
+    const head = document.createElement('div'); head.className = 'story-q-text'; showHelper(head, qText); applyLang(head, qLang);
+    const row = document.createElement('div'); row.className = 'story-q-options';
+    let wrongLeft = (CHOICES[currentStage] || 3) - 1;
+    q.options.filter(o => o.c || wrongLeft-- > 0).forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'story-q-opt'; b.innerHTML = o.e;
+      b.setAttribute('aria-label', cleanSpeech(o.l || ''));
+      if (o.c) b.dataset.c = '1';
+      b.addEventListener('click', () => {
+        if (o.c) {
+          row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          b.classList.add('correct');
+          say(helperPart(kline('correct')), { stage: currentStage });
+          storyDone = true; recomputeProgress(); updateKidNav();
+        } else {
+          b.disabled = true; b.classList.add('wrong');
+          say(helperPart(kline('tryAgain')), { stage: currentStage });
+          row.querySelector('[data-c="1"]')?.classList.add('hint-pulse');
+        }
+      });
+      row.appendChild(b);
+    });
+    box.append(head, row);
+    document.querySelector('#tab-story .story-actions')?.before(box);
+    say({ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, { stage: currentStage });
+    return true;
   }
 
   function finishStory() {
