@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* A child holding the device goes back to their own screen (js/parent-lock.js) */try{if(localStorage.getItem("lh_kid_lock")==="1")location.replace("/app/kid.html")}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>LearnHives: settings</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐝</text></svg>" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/parent.css" />
+  <link rel="stylesheet" href="/css/kid-world.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px;}
+    .tab{min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--p-line);background:#fff;font:700 16px var(--p-font);color:var(--p-ink);cursor:pointer;}
+    .tab[aria-selected="true"]{background:var(--p-ink);color:#fff;border-color:var(--p-ink);}
+    section.p-card{margin-bottom:16px;}
+    .lead{margin:-6px 0 14px;}
+    .buddies{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px;}
+    .bud{border:3px solid transparent;border-radius:18px;background:linear-gradient(#EAF6FF,#FFF7DD);padding:8px 6px 10px;cursor:pointer;font:inherit;color:var(--p-ink);text-align:center;position:relative;overflow:hidden;}
+    .bud[aria-pressed="true"]{border-color:var(--p-action);}
+    .bud .kw-buddy{width:100%;max-width:150px;}
+    .bud b{display:block;font-size:17px;}
+    .bud small{display:block;color:var(--p-ink-2);font-size:13px;}
+    .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;}
+    .scene{position:relative;height:96px;border-radius:14px;border:3px solid transparent;cursor:pointer;overflow:hidden;font:700 15px var(--p-font);color:var(--p-ink);display:flex;align-items:flex-end;justify-content:center;padding:6px;}
+    .scene[aria-pressed="true"]{border-color:var(--p-action);}
+    .scene span{position:relative;z-index:3;background:rgba(255,255,255,.88);border-radius:99px;padding:2px 10px;}
+    .scene .kw-fx{display:none;}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .saved{color:var(--p-good);font-weight:700;min-height:24px;margin-top:8px;}
+    [hidden]{display:none!important;}
+  </style>
+</head>
+<body>
+<div class="p-wrap">
+  <nav class="p-nav" aria-label="Main">
+    <a class="p-logo" href="/app/dashboard.html"><span aria-hidden="true">🐝</span> LearnHives</a>
+    <div class="p-nav-links">
+      <a class="p-link" href="/app/dashboard.html">My children</a>
+      <a class="p-link" href="/app/settings.html" aria-current="page">Settings</a>
+      <a class="p-link" href="/app/pricing.html">Plans</a>
+    </div>
+  </nav>
+
+  <h1 class="p-h1">Settings</h1>
+  <p id="status" class="p-muted" style="margin-top:8px">Loading…</p>
+
+  <main id="page" hidden>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Choose a child"></div>
+
+    <section class="p-card" aria-labelledby="budTitle">
+      <h2 class="p-h2" id="budTitle">Buddy</h2>
+      <p class="lead p-muted">Choose together with your child. Tap a buddy to hear how they talk.</p>
+      <div class="buddies" id="buddies"></div>
+    </section>
+
+    <section class="p-card" aria-labelledby="sceneTitle">
+      <h2 class="p-h2" id="sceneTitle">Scene</h2>
+      <p class="lead p-muted">The scene stays the same on every screen your child sees, lessons included.</p>
+      <div class="scenes" id="scenes"></div>
+    </section>
+
+    <section class="p-card" aria-labelledby="pinTitle">
+      <h2 class="p-h2" id="pinTitle">Grown-up PIN</h2>
+      <p class="lead p-muted">Your child needs this PIN to leave their screen. It is saved on this device only, never as plain numbers.</p>
+      <div class="row"><button class="p-btn p-btn-quiet" type="button" id="pinBtn"></button></div>
+    </section>
+
+    <section class="p-card" aria-labelledby="dataTitle">
+      <h2 class="p-h2" id="dataTitle">Progress on this device</h2>
+      <p class="lead p-muted">Clears this child's stars, progress and minutes from this device.</p>
+      <div class="row">
+        <button class="p-btn p-btn-quiet" type="button" id="clearBtn">Clear progress</button>
+        <button class="p-btn p-btn-primary" type="button" id="clearYes" hidden>Yes, clear it</button>
+        <button class="p-btn p-btn-quiet" type="button" id="clearNo" hidden>Keep it</button>
+      </div>
+    </section>
+    <div class="saved" id="saved" aria-live="polite"></div>
+  </main>
+</div>
+
+<script type="module">
+  import { getPrefs, setPrefs } from '/js/progress-store.js';
+  import { BUDDIES, buddySVG, speakAs, cheer, mountWorld, autoScene } from '/js/kid-world.js';
+  import { hasPin, ensurePin, askPin, forgetPin } from '/js/parent-lock.js';
+
+  const db = supabase.createClient('https://oyipfnllzdvauxmbcshx.supabase.co', 'sb_publishable_NWbXbpid0odCmxHj2UTcrw_3jxtcQ2B');
+  const $ = (id) => document.getElementById(id);
+  const HELLO = { Biscuit: "Woof! I'm Biscuit. Let's play!", Mittens: "Purr. I'm Mittens. Shall we learn together?",
+    Clover: "Hello, I'm Clover. You can do it!", Puddles: "Quack quack! I'm Puddles! Hee hee!",
+    Bamboo: "Hello, little one. I'm Bamboo. Shall we read a story?", Coco: "Hi! I'm Coco. Ready? Let's go!" };
+  const SCENES = [['auto', 'Seasonal'], ['pollen', 'Meadow'], ['petals', 'Spring flowers'], ['bubbles', 'Pond'], ['leaves', 'Autumn'], ['rain', 'Rainy day'], ['snow', 'Snow']];
+  let child = null, saveT;
+
+  const flash = (t) => { $('saved').textContent = t; clearTimeout(saveT); saveT = setTimeout(() => { $('saved').textContent = ''; }, 2500); };
+
+  function render() {
+    const prefs = getPrefs(child.id);
+    const bWrap = $('buddies'); bWrap.innerHTML = '';
+    for (const b of BUDDIES) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bud';
+      btn.setAttribute('aria-pressed', String(prefs.buddy === b.name));
+      const fig = document.createElement('div'); fig.className = 'kw-buddy'; fig.innerHTML = buddySVG(b.name);
+      const nm = document.createElement('b'); nm.textContent = b.name;
+      const st = document.createElement('small'); st.textContent = `${b.kind} · ${b.style}`;
+      btn.append(fig, nm, st);
+      btn.addEventListener('click', () => {
+        setPrefs(child.id, { buddy: b.name }); cheer(fig); speakAs(b.name, HELLO[b.name]);
+        bWrap.querySelectorAll('.bud').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+        flash(`${b.name} is ${child.name}'s buddy now.`);
+      });
+      bWrap.appendChild(btn);
+    }
+    const sWrap = $('scenes'); sWrap.innerHTML = '';
+    for (const [key, label] of SCENES) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'scene';
+      btn.setAttribute('aria-pressed', String((prefs.scene || 'auto') === key));
+      const tag = document.createElement('span'); tag.textContent = label; btn.appendChild(tag);
+      sWrap.appendChild(btn);
+      mountWorld(btn, key === 'auto' ? autoScene() : key);
+      btn.addEventListener('click', () => {
+        setPrefs(child.id, { scene: key });
+        sWrap.querySelectorAll('.scene').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+        flash(`Scene saved: ${label}.`);
+      });
+    }
+  }
+
+  function pinLabel() { $('pinBtn').textContent = hasPin() ? 'Change PIN' : 'Set a PIN'; }
+  $('pinBtn').addEventListener('click', async () => {
+    if (hasPin()) { if (!(await askPin())) return; forgetPin(); }
+    if (await ensurePin()) flash('PIN saved.');
+    pinLabel();
+  });
+
+  $('clearBtn').addEventListener('click', () => { $('clearYes').hidden = $('clearNo').hidden = false; $('clearBtn').hidden = true; });
+  $('clearNo').addEventListener('click', () => { $('clearYes').hidden = $('clearNo').hidden = true; $('clearBtn').hidden = false; });
+  $('clearYes').addEventListener('click', () => {
+    const id = String(child.id).replace(/[^A-Za-z0-9-]/g, '');
+    Object.keys(localStorage).filter(k => k.startsWith(`lh_p_${id}_`) || k.startsWith(`lh_min_${id}_`)).forEach(k => localStorage.removeItem(k));
+    $('clearYes').hidden = $('clearNo').hidden = true; $('clearBtn').hidden = false;
+    flash(`${child.name}'s progress on this device is cleared.`);
+  });
+
+  async function main() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { location.href = '/app/login.html'; return; }
+    const { data: kids } = await db.from('children').select('*').order('created_at', { ascending: true });
+    if (!kids?.length) { $('status').textContent = 'Add a child on My children first.'; return; }
+    const tabs = $('tabs');
+    const want = new URLSearchParams(location.search).get('c');
+    kids.forEach((k, i) => {
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'tab'; t.setAttribute('role', 'tab');
+      t.textContent = k.name;
+      t.addEventListener('click', () => { child = k; tabs.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === t))); render(); });
+      tabs.appendChild(t);
+      if ((want && String(k.id) === want) || (!want && i === 0)) { child = k; t.setAttribute('aria-selected', 'true'); } else t.setAttribute('aria-selected', 'false');
+    });
+    if (!child) { child = kids[0]; tabs.firstChild.setAttribute('aria-selected', 'true'); }
+    pinLabel(); render();
+    $('status').hidden = true; $('page').hidden = false;
+  }
+  main().catch(() => { $('status').textContent = 'Something went wrong. Please refresh the page.'; });
+</script>
+</body>
+</html>
