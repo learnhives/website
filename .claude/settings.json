@@ -1,21 +1,17 @@
 {
   "permissions": {
-    "defaultMode": "acceptEdits",
     "allow": [
-      "Bash(git status*)", "Bash(git log*)", "Bash(git diff*)",
-      "Bash(git switch -c bus/*)", "Bash(git add *)", "Bash(git commit *)",
-      "Bash(git push -u origin bus/*)", "Bash(ls*)", "Bash(grep*)",
-      "Bash(git fetch*)", "Bash(git pull --ff-only*)", "Bash(git switch main)",
-      "Bash(git switch bus/*)", "Bash(git push origin bus/*)"
+      "Bash(git status*)", "Bash(git log*)", "Bash(git diff*)", "Bash(git fetch*)",
+      "Bash(git switch main)", "Bash(git switch claude/*)", "Bash(git switch -c claude/*)",
+      "Bash(git pull --ff-only*)", "Bash(git add *)", "Bash(git commit *)",
+      "Bash(git push -u origin claude/*)", "Bash(git push origin claude/*)",
+      "Bash(ls*)", "Bash(grep*)", "Bash(npm run shots*)"
     ],
     "deny": [
-      "Edit(api/**)", "Edit(supabase-rls-setup.sql)", "Edit(assets/images/**)",
-      "Edit(app/login.html)", "Edit(app/signup.html)", "Edit(app/reset.html)",
-      "Edit(app/pricing.html)", "Edit(app/dashboard.html)",
-      "Read(.env*)", "Edit(.env*)",
-      "Bash(git push origin main*)", "Bash(git push --force*)", "Bash(git push -f*)",
-      "Bash(git merge*)", "Bash(git reset --hard*)", "Bash(rm *)", "Bash(vercel*)",
-      "Bash(git push*:main*)", "Bash(*--no-verify*)", "Bash(ALLOW_MAIN_PUSH*)", "Bash(git -C*)"
+      "Read(.env*)", "Edit(.env*)", "Edit(supabase-rls-setup.sql)", "Edit(assets/images/**)",
+      "Bash(git push origin main*)", "Bash(git push*:main*)", "Bash(git push --force*)", "Bash(git push -f*)",
+      "Bash(git reset --hard*)", "Bash(git branch -D*)", "Bash(git push*--delete*)",
+      "Bash(rm *)", "Bash(vercel*)", "Bash(npm install*)", "Bash(*--no-verify*)"
     ]
   }
 }

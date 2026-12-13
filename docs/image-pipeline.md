@@ -1,0 +1,43 @@
+# Image pipeline
+
+How lesson photos are made, stored and added. Replaces the image sections of the old plan docs.
+
+## Where images live
+- **Masters** (original 1254 x 1254 PNGs): outside the repo, in the project files
+  (`local-archive/images/masters/<subject>/<item>.png`, with `image-map.csv`). Never commit masters.
+- **Web copies** (512 x 512 PNG): `assets/images/<subject>/<item>.png` and `assets/images/common/`.
+- **Transparent copies** (planned): `assets/images-transparent/<subject>/<item>.png`, kept separate
+  until tested on phone, iPad and desktop. None exist yet.
+- Names: lowercase, hyphens (`bell-pepper.png`). One item per photo.
+- Do not delete, rename or overwrite files in `assets/images/` without Abhi's OK.
+
+## Making a new photo
+Base prompt (every image):
+
+> Realistic photograph of a single [ITEM], full body, centred on a pure white background, soft natural
+> studio lighting, no shadows on the background, high detail, clean and simple, children's educational
+> book style. Square 1:1 image. Leave a clear white margin around the whole subject so nothing touches
+> the edges. Only one [ITEM]. No text, no labels, no logos, no watermark, no people, no hands.
+
+Add for animals and birds:
+
+> Calm, friendly pose, mouth closed, standing side-on or in a three-quarter view, looking gentle.
+> No teeth showing, no claws out, no prey, no blood, no other animals.
+
+Add for long objects (train, rocket, cucumber):
+
+> Show the whole object at a slight diagonal angle so it fits the square frame with a margin on every side.
+
+## Checks before accepting
+Extra legs or odd hooves, stray text, anything frightening, more than one item, and the rubric
+(`docs/pedagogy-rubric.md`): no pig, no pork/beef, fierce predators Blossom/Bloom only.
+
+## Steps
+1. Abhi generates the master and saves it to the project files.
+2. Claude makes the 512 px web copy (and a transparent copy when that work starts), shows a contact sheet.
+3. Abhi approves; Claude commits the web copies on a branch and opens a PR.
+
+## Known issues (13 Dec 2026)
+- `vegetables/potato.png` shows two potatoes: regenerate.
+- `farm-animals/pig.png` stays unused (rubric). `camel.png` exists on `bus/farm-animals`, not yet on main.
+- No subject photo has a transparent background yet.
