@@ -103,7 +103,7 @@
 | Child first name / nickname, stage | Child | `children` | Personalise lessons | Until deleted by parent |
 | Lesson progress: subject, stage, item, stars, date | Child | `lesson_progress` | Parent progress view | Until deleted by parent |
 | Sessions: date, active minutes | Child | `lesson_sessions` | Parent progress view | Raw 12 months; daily totals kept |
-| Until the tables above exist (preview branch only, `PENDING Abhi's OK`): per-child item progress (seen cards, answered questions, story done, completed, time) and daily active seconds in Kid Mode, keyed by child id, no names | Child | Browser `localStorage` (`lh_p_*`, `lh_min_*`) via `js/progress-store.js`; active child id/name/stage in `sessionStorage` for the tab | Parent progress view; siblings on one device no longer share progress (C26) | Until browser data is cleared; moved to Supabase when tables exist |
+| Until the tables above exist (full-build preview; OK'd by Abhi 2026-12-13): per-child item progress (seen cards, answered questions, story done, completed, time), daily active seconds in Kid Mode, the child's buddy and scene choice, the hashed Kid Mode PIN and a 'device handed to child' lock flag; keyed by child id, no names in storage keys | Child / Parent | Browser `localStorage` (`lh_p_*`, `lh_min_*`, `lh_prefs_*`, `lh_pin`, `lh_kid_lock`) via `js/progress-store.js` and `js/parent-lock.js`; active child id/name/stage in `sessionStorage` for the tab | Parent progress view, buddy/scene, PIN exit lock (D7); siblings on one device no longer share progress (C26) | Until browser data is cleared or the parent uses 'Clear progress'; moved to Supabase when tables exist |
 | Hashed Kid Mode PIN | Parent | `parent_profiles` | Exit lock | Account life |
 | Welcome-email sent timestamp (`welcome_email_sent_at`) | Parent | Supabase `auth` user `app_metadata` (server-written) | Send the welcome email once per account | Account life |
 | Subscription status, Stripe customer ID | Parent | `subscriptions` | Billing | `[VERIFY tax/accounting retention]` |
@@ -215,6 +215,7 @@
 |---|---|
 | 2026-10-11 | File created from decisions D1–D11 and research on DPDP Rules 2025 and UAE Decree-Law 26/2025 |
 | 2026-10-14 | Security run: Buzz proxy takes fixed requests only (C21 partly, C23); child chat box and mic removed (C20); welcome email needs login and sends once, new field `welcome_email_sent_at` added to Section 4 (C22); child cards escaped and names limited (C25). Section 7 corrected. |
+| 2026-12-13 | Full-site build (site/full-build): on-device storage row added to Section 4 (progress per child, active minutes, buddy/scene, hashed PIN, lock flag), approved by Abhi. Google Fonts removed: fonts self-hosted (Section 5 Google Fonts line now resolved on full-build). Kid Mode exit needs the PIN (D7, on device). |
 
 ---
 
