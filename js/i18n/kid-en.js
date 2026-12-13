@@ -1,0 +1,28 @@
+// Kid Mode lines, English. These are the fixed, written lines the buddy and Buzz say (no live AI in
+// Kid Mode). Rubric: warm, brief, max 2 short sentences, praise the trying, never shame a wrong answer.
+export default {
+  correct: ["Yes! That's right!", 'You found it!', 'You looked carefully. Well done!'],
+  tryAgain: ['Have another look.', 'Nearly! Try again.'],
+  reveal: 'It is this one.',
+  quizDone: 'You tried every one. Well done!',
+  storyTime: 'Story time. Listen.',
+  itemDone: 'Well done! You worked hard.',
+  sessionDone: "That's all for now. Great trying today!",
+  capDone: "We have played enough for today. See you tomorrow!",
+  capGrown: 'Grown-ups: hold ⏰ for 10 more minutes',
+  buddyHello: name => `Hello! I'm ${name}. Shall we play?`,
+  buddyTap: 'Tap a honeycomb to start!',
+  buddyGood: 'You are trying so well!',
+  buddyNew: "Let's learn something new!",
+  soonNamed: 'This one is coming soon!',
+  hello: name => `Hi, ${name}!`,
+  helloNoName: 'Hi!',
+  pickCell: 'Pick a honeycomb!',
+  soon: 'Coming soon!',
+  grownUps: 'Grown-ups: hold 🔒',
+  backToHive: '🏠 Back to the hive',
+  listenAgain: '🔊 Listen again',
+  chipSay: 'Say it with me!',
+  chipCheer: 'You are doing great. Keep going!',
+  chipCalm: "Take your time. I'm right here.",
+};

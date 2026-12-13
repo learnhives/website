@@ -4,7 +4,8 @@
 // (legal register C26). Every key now carries the child's id.
 // Later: the same functions will read/write the Supabase tables `lesson_progress` and
 // `lesson_sessions` (legal register Section 4, decision D2) once they exist.
-// Stored per item: seen cards, answered questions, story done, completed, timestamp.
+// Stored per item: seen cards, answered questions, story done, completed, timestamp, which questions were
+// right first time, and the dates (up to 5) when all of them were.
 // Stored per day: active seconds in Kid Mode. Nothing else (no names in keys, no free text).
 
 const ACTIVE_KEY = 'lh_active_child';
@@ -55,6 +56,23 @@ export function addActiveSeconds(childId, secs) {
   catch (e) {}
 }
 
+/** Active Kid Mode seconds today (for the daily limit). */
+export function todaySeconds(childId) {
+  try { return parseInt(localStorage.getItem(`${MIN_PREFIX}${safe(childId)}_${dayKey()}`), 10) || 0; }
+  catch (e) { return 0; }
+}
+export const today = () => dayKey();
+
+/**
+ * Practice record in plain rules (no scoring model): 'secure' = every question right first time on two
+ * different days; 'practising' = started; 'notyet' = not started. (Legal register Section 4.)
+ */
+export function itemStatus(d) {
+  if (!d) return 'notyet';
+  if (new Set(d.ftDays || []).size >= 2) return 'secure';
+  return 'practising';
+}
+
 /** Everything the parent view needs for one child. */
 export function childSummary(childId, days = 7) {
   const id = safe(childId);
@@ -67,7 +85,8 @@ export function childSummary(childId, days = 7) {
       let d = null; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) {}
       if (!d) continue;
       (lessons[lesson] ||= {})[item] = { stage, completed: !!d.completed, storyDone: !!d.storyDone,
-        seen: (d.seenCards || []).length, answered: (d.answeredQuestions || []).length, ts: d.ts || 0 };
+        seen: (d.seenCards || []).length, answered: (d.answeredQuestions || []).length, ts: d.ts || 0,
+        status: itemStatus(d) };
     }
   } catch (e) {}
   const minutes = [];

@@ -31,6 +31,7 @@
     .scene span{position:relative;z-index:3;background:rgba(255,255,255,.88);border-radius:99px;padding:2px 10px;}
     .scene .kw-fx{display:none;}
     .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .choice[aria-pressed="true"]{border-color:var(--p-action);background:var(--p-honey-soft);box-shadow:inset 0 0 0 1px var(--p-action);}
     .saved{color:var(--p-good);font-weight:700;min-height:24px;margin-top:8px;}
     [hidden]{display:none!important;}
   </style>
@@ -64,6 +65,19 @@
       <div class="scenes" id="scenes"></div>
     </section>
 
+    <section class="p-card" aria-labelledby="langTitle">
+      <h2 class="p-h2" id="langTitle">Helper language</h2>
+      <p class="lead p-muted">The lesson words stay in English. The buddy's talk, questions and praise can be in your home language. Tap one to hear it. If this device has no voice for a language, the buddy speaks English.</p>
+      <div class="row" id="langs" role="group" aria-label="Helper language"></div>
+      <p class="p-muted" id="langNote" style="margin:10px 0 0" hidden></p>
+    </section>
+
+    <section class="p-card" aria-labelledby="capTitle">
+      <h2 class="p-h2" id="capTitle">Daily limit</h2>
+      <p class="lead p-muted">When today's minutes are used up, the buddy says goodbye until tomorrow. A grown-up can add 10 minutes with the PIN.</p>
+      <div class="row" id="caps" role="group" aria-label="Minutes a day"></div>
+    </section>
+
     <section class="p-card" aria-labelledby="pinTitle">
       <h2 class="p-h2" id="pinTitle">Grown-up PIN</h2>
       <p class="lead p-muted">Your child needs this PIN to leave their screen. It is saved on this device only, never as plain numbers.</p>
@@ -87,6 +101,10 @@
   import { getPrefs, setPrefs } from '/js/progress-store.js';
   import { BUDDIES, buddySVG, speakAs, cheer, mountWorld, autoScene } from '/js/kid-world.js';
   import { hasPin, ensurePin, askPin, forgetPin } from '/js/parent-lock.js';
+  import { languages, helperLang, translator, applyLang } from '/js/lang.js';
+  import { KID_STRINGS } from '/js/i18n/kid.js';
+  import { canSpeak } from '/js/speech.js';
+  import { capMinutes } from '/js/session.js';
 
   const db = supabase.createClient('https://oyipfnllzdvauxmbcshx.supabase.co', 'sb_publishable_NWbXbpid0odCmxHj2UTcrw_3jxtcQ2B');
   const $ = (id) => document.getElementById(id);
@@ -114,6 +132,39 @@
         flash(`${b.name} is ${child.name}'s buddy now.`);
       });
       bWrap.appendChild(btn);
+    }
+    // Helper language (per child)
+    const lWrap = $('langs'); lWrap.innerHTML = '';
+    const curLang = helperLang(child.id);
+    for (const l of languages()) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'p-btn p-btn-quiet choice';
+      btn.setAttribute('aria-pressed', String(l.code === curLang));
+      btn.textContent = l.native === l.name ? l.name : `${l.native} · ${l.name}`;
+      btn.addEventListener('click', () => {
+        setPrefs(child.id, { lang: l.code });
+        lWrap.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+        const kt = translator(l.code, KID_STRINGS), en = translator('en', KID_STRINGS);
+        const b = getPrefs(child.id).buddy || BUDDIES[0].name;
+        speakAs(b, kt('buddyHello', b), l.code, en('buddyHello', b));
+        const note = $('langNote'); note.hidden = canSpeak(l.speech);
+        note.textContent = `This device has no ${l.name} voice installed, so the buddy will speak English here. The words on screen will still be in ${l.name}.`;
+        flash(`Helper language saved: ${l.name}.`);
+      });
+      lWrap.appendChild(btn);
+    }
+    // Daily limit (per child)
+    const cWrap = $('caps'); cWrap.innerHTML = '';
+    const curCap = capMinutes(child.id);
+    for (const m of [10, 15, 20, 30, 45, 60]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'p-btn p-btn-quiet choice';
+      btn.setAttribute('aria-pressed', String(m === curCap));
+      btn.textContent = `${m} minutes`;
+      btn.addEventListener('click', () => {
+        setPrefs(child.id, { cap: m });
+        cWrap.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+        flash(`Daily limit saved: ${m} minutes.`);
+      });
+      cWrap.appendChild(btn);
     }
     const sWrap = $('scenes'); sWrap.innerHTML = '';
     for (const [key, label] of SCENES) {

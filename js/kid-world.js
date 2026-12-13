@@ -1,3 +1,4 @@
+import { say } from './speech.js';
 // js/kid-world.js — the child's world: scene backdrop, falling/rising shapes, buddies.
 // Drawn entirely in SVG + CSS (no images, no third parties). Styles: css/kid-world.css.
 // Motion rules (Abhi, 13 Dec 2026): the chosen theme stays on every kid screen; shapes slow down and
@@ -211,14 +212,9 @@ export function buddySVG(name) { return (PETS.find(p => p.name === name) || PETS
 export function buddyByName(name) { return PETS.find(p => p.name === name) ? name : PETS[0].name; }
 
 /** Speak as a buddy with the device voice (free; per-buddy pitch and speed). */
-export function speakAs(name, text) {
-  try {
-    if (!('speechSynthesis' in window) || !text) return;
-    const v = VOICE[buddyByName(name)];
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.pitch = v.pitch; u.rate = v.rate;
-    speechSynthesis.speak(u);
-  } catch (e) {}
+export function speakAs(name, text, lang = 'en', fallback = '') {
+  const v = VOICE[buddyByName(name)];
+  say({ text, lang, fallback }, { pitch: v.pitch, rate: v.rate });
 }
 
 /** Hop + hearts on the buddy element (a wrapper around buddySVG). */

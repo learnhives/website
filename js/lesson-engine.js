@@ -1,9 +1,13 @@
 // js/lesson-engine.js — subject-agnostic lesson engine
 // Usage: import { startLesson } from '../js/lesson-engine.js'; startLesson(config);
 
-import { getActiveChild, readItem, writeItem, addActiveSeconds, getPrefs } from './progress-store.js';
+import { getActiveChild, readItem, writeItem, addActiveSeconds, getPrefs, today } from './progress-store.js';
 import { ensurePin, askPin, lock, isLocked } from './parent-lock.js';
 import { mountWorld, setCalm, burst } from './kid-world.js';
+import { say, stopSpeech, clean as cleanSpeech } from './speech.js';
+import { helperLang, translator, applyLang, pick, pickedLang } from './lang.js';
+import { KID_STRINGS } from './i18n/kid.js';
+import { CHOICES, planSession, capReached } from './session.js';
 
 export function startLesson(config) {
 
@@ -59,6 +63,24 @@ export function startLesson(config) {
     return typeof str==='function'?str(...args):(str??key);
   }
 
+  // ── HELPER LANGUAGE (Kid Mode) ──
+  // Cards stay English. What is said around them uses the language the parent chose for this child.
+  const HELPER = helperLang(CHILD.id);
+  const _kt = translator(HELPER, KID_STRINGS);
+  const _ktEn = translator('en', KID_STRINGS);
+  const oneOf = v => Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
+  /** A Kid Mode line: { text (helper language), en (same line in English, used if the device has no voice) }. */
+  function kline(key, ...args) {
+    const v = _kt(key, ...args), e = _ktEn(key, ...args);
+    const i = Array.isArray(v) ? Math.floor(Math.random() * v.length) : 0;
+    return { text: Array.isArray(v) ? v[i] : v, en: Array.isArray(e) ? e[Math.min(i, e.length - 1)] : e };
+  }
+  const helperPart = l => ({ text: l.text, lang: HELPER, fallback: l.en });
+  /** Show a helper-language line in an element (right font and reading direction). */
+  function showHelper(el, text) { if (!el) return; el.textContent = text; applyLang(el, HELPER); }
+  /** Speak lesson content (English) at this stage's pace. */
+  function speakContent(text, opts = {}) { return say({ text, lang: 'en' }, { stage: currentStage, ...opts }); }
+
   // ── STAGE-AWARE ITEMS ──
   // If config defines getItems(stage), use it (e.g. numbers shows 1–10 in seedling/sprout).
   // Falls back to config.items so alphabet (no getItems) is unaffected.
@@ -69,9 +91,12 @@ export function startLesson(config) {
   let currentCard  = 0, currentQuestion = 0, answered = false, wrongAttempts = 0;
   let isTyping = false, quizSet = [];
   let seenCards = new Set(), answeredQuestions = new Set(), storyDone = false, completionShown = false;
+  let firstTry = new Set(), ftDays = [];      // questions right first time (this go), and days when all were
+  let itemCompleted = false;                  // stays true once finished, so a second visit never un-finishes it
+  let SESSION_QUEUE = null, sessionIdx = 0;   // Kid Mode sitting opened from the Hive: [{ key, review }]
 
   // ── KID MODE STATE ──
-  const KID = { active: false, step: 'cards', lastMoved: null, holdTimer: null, buzzLineIdx: 0, wobbleTimer: null, wiggleTimer: null, isThinking: false };
+  const KID = { active: false, step: 'cards', lastMoved: null, holdTimer: null, buzzLineIdx: 0, wobbleTimer: null, wiggleTimer: null, isThinking: false, storyTimer: null };
 
   // ── INIT ──
   document.addEventListener('DOMContentLoaded', () => {
@@ -250,7 +275,14 @@ export function startLesson(config) {
 
   // ── QUIZ ──
   function buildQuizData() {
-    quizSet = config.buildQuiz(currentKey, currentStage);
+    // The rubric's number of choices per stage (2 / 3 / 3 / 4) is enforced here, whatever the lesson supplies.
+    const max = CHOICES[currentStage] || 4;
+    quizSet = config.buildQuiz(currentKey, currentStage).map(q => {
+      if (!Array.isArray(q.options) || q.options.length <= max) return q;
+      let wrongLeft = max - 1;
+      return { ...q, options: q.options.filter(o => o.c || wrongLeft-- > 0) };
+    });
+    firstTry = new Set();
   }
 
   function renderQuiz() {
@@ -263,7 +295,11 @@ export function startLesson(config) {
     }
     const q = quizSet[currentQuestion];
     if (KID.active) kidCalm(true);
-    document.getElementById('quizQuestion').textContent = q.question;
+    // A question may come as plain English or as { en, hi, bn, ... }; in Kid Mode the helper language is used.
+    const qLang = KID.active ? pickedLang(q.question, HELPER) : 'en';
+    const qText = pick(q.question, qLang);
+    const qEl = document.getElementById('quizQuestion');
+    qEl.textContent = qText; applyLang(qEl, qLang);
     document.getElementById('quizImage').innerHTML   = q.image;
     document.getElementById('quizFeedback').textContent = '';
     document.getElementById('nextQBtn').disabled = true;
@@ -274,17 +310,23 @@ export function startLesson(config) {
       b.className = 'quiz-option';
       b.innerHTML = `<span class="opt-emoji">${opt.e}</span>${opt.l}`;
       b.onclick = () => answerQuiz(b, opt.c);
+      if (opt.c) b.dataset.c = '1';
+      // Non-readers: every choice can be heard before choosing (small speaker on the choice).
+      const heard = cleanSpeech(opt.say || opt.l || opt.e);
+      if (KID.active && heard) {
+        const sp = document.createElement('span');
+        sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Listen'); sp.textContent = '🔊';
+        sp.addEventListener('click', e => { e.stopPropagation(); speakContent(heard); });
+        b.appendChild(sp);
+      }
       optEl.appendChild(b);
     });
-    if (KID.active) setTimeout(() => speakQuiz(q.question), 400);
+    if (KID.active) setTimeout(() => {
+      if (KID.step === 'quiz') say({ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, { stage: currentStage });
+    }, 400);
   }
 
-  function speakQuiz(text) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = 0.9;
-    window.speechSynthesis.speak(u);
-  }
+  function speakQuiz(text) { speakContent(text); }
 
   function answerQuiz(btn, correct) {
     if (btn.disabled) return;
@@ -292,13 +334,13 @@ export function startLesson(config) {
     if (correct) {
       document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
       btn.classList.add('correct');
-      if (KID.active) kidCalm(false);
       fb.className = 'quiz-feedback feedback-correct';
-      fb.innerHTML = '<span class="qfb-emoji">⭐</span>' + t('feedbackCorrect');
-      speakQuiz(t('feedbackCorrect'));
+      quizFeedback(fb, '⭐', 'correct', 'feedbackCorrect');
       answered = true;
       document.getElementById('nextQBtn').disabled = false;
       answeredQuestions.add(currentQuestion);
+      if (wrongAttempts === 0) firstTry.add(currentQuestion);
+      recordAttempt();
       recomputeProgress();
     } else {
       btn.disabled = true;
@@ -309,18 +351,50 @@ export function startLesson(config) {
           b.disabled = true;
           if (quizSet[currentQuestion].options[i]?.c) b.classList.add('correct');
         });
-        const correctLabel = quizSet[currentQuestion].options.find(o => o.c)?.l || '';
-        if (KID.active) kidCalm(false);
+        const correctOpt = quizSet[currentQuestion].options.find(o => o.c);
+        const correctLabel = correctOpt?.l || '';
         fb.className = 'quiz-feedback feedback-correct';
-        fb.innerHTML = '<span class="qfb-emoji">✅</span>' + t('feedbackReveal', correctLabel);
-        speakQuiz(t('feedbackReveal', correctLabel));
+        if (KID.active) {
+          const l = kline('reveal');
+          fb.innerHTML = '<span class="qfb-emoji">✅</span><span class="qfb-text"></span>';
+          showHelper(fb.querySelector('.qfb-text'), l.text);
+          say([helperPart(l), { text: correctOpt?.say || correctLabel, lang: 'en' }], { stage: currentStage });
+        } else {
+          fb.innerHTML = '<span class="qfb-emoji">✅</span>' + t('feedbackReveal', correctLabel);
+        }
         answered = true;
         document.getElementById('nextQBtn').disabled = false;
+        recordAttempt();
       } else {
         fb.className = 'quiz-feedback feedback-wrong';
-        fb.innerHTML = '<span class="qfb-emoji">🤔</span>' + t('feedbackTryAgain');
-        speakQuiz(t('feedbackTryAgain'));
+        quizFeedback(fb, '🤔', 'tryAgain', 'feedbackTryAgain');
+        // Youngest stage: after one miss the right choice gently pulses, so the child ends on success.
+        if (KID.active && currentStage === 'seedling') {
+          document.querySelector('.quiz-option[data-c="1"]')?.classList.add('hint-pulse');
+        }
       }
+    }
+  }
+
+  // After the last question: a day counts towards "secure" only when every question in this go was right
+  // first time. A plain rule the parent can understand, not a score (legal register Section 4).
+  function recordAttempt() {
+    if (currentQuestion < quizSet.length - 1) return;
+    if (quizSet.length && firstTry.size >= quizSet.length && !ftDays.includes(today())) {
+      ftDays = [...ftDays, today()].slice(-5);
+    }
+    saveProgress();
+  }
+
+  // Kid Mode: the line is shown and spoken in the helper language. Parent view: plain English text.
+  function quizFeedback(fb, emoji, kidKey, parentKey) {
+    if (KID.active) {
+      const l = kline(kidKey);
+      fb.innerHTML = `<span class="qfb-emoji">${emoji}</span><span class="qfb-text"></span>`;
+      showHelper(fb.querySelector('.qfb-text'), l.text);
+      say(helperPart(l), { stage: currentStage });
+    } else {
+      fb.innerHTML = `<span class="qfb-emoji">${emoji}</span>` + t(parentKey);
     }
   }
 
@@ -339,23 +413,48 @@ export function startLesson(config) {
   }
 
   // ── STORY ──
+  // The story is read aloud one sentence at a time, and the sentence being read is highlighted.
+  // In Kid Mode it starts by itself and the child moves on with the arrow when it ends (no "I read it").
+  function storySentences() {
+    const el = document.getElementById('storyText');
+    if (!el.querySelector('.story-s')) {
+      const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      const parts = text.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || (text ? [text] : []);
+      el.textContent = '';
+      parts.map(x => x.trim()).filter(Boolean).forEach(x => {
+        const sp = document.createElement('span'); sp.className = 'story-s'; sp.textContent = x + ' ';
+        el.appendChild(sp);
+      });
+    }
+    return [...el.querySelectorAll('.story-s')];
+  }
+
   function listenStory() {
-    const text = (document.getElementById('storyText').innerText || '').trim();
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US'; utter.rate = 0.9;
+    const spans = storySentences();
     const btn = document.getElementById('listenBtn');
+    const label = () => KID.active ? _kt('listenAgain') : t('listenBtn');
     if (btn) { btn.classList.add('speaking'); btn.textContent = t('listenSpeaking'); }
-    utter.onend = utter.onerror = () => {
-      if (btn) { btn.classList.remove('speaking'); btn.textContent = t('listenBtn'); }
-      if (KID.active) setTimeout(() => kidShowStep('done'), 500);
+    const mark = i => spans.forEach((sp, n) => sp.classList.toggle('reading', n === i));
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      clearTimeout(KID.storyTimer);
+      mark(-1);
+      if (btn) { btn.classList.remove('speaking'); btn.textContent = label(); if (KID.active) applyLang(btn, HELPER); }
+      storyDone = true;
+      recomputeProgress();
+      if (KID.active && KID.step === 'story') updateKidNav();
     };
-    window.speechSynthesis.speak(utter);
-    storyDone = true;
-    recomputeProgress();
+    const words = spans.reduce((n, sp) => n + sp.textContent.split(/\s+/).length, 0);
+    clearTimeout(KID.storyTimer);
+    // If the device cannot speak (or never reports the end), the arrow still appears after a fair reading time.
+    KID.storyTimer = setTimeout(finish, 4000 + words * 700);
+    const ok = say(spans.map(sp => ({ text: sp.textContent, lang: 'en' })), { stage: currentStage, onpart: mark, onend: finish });
+    if (!ok) finish();
   }
 
   function finishStory() {
+    stopSpeech();
     storyDone = true;
     recomputeProgress();
     if (KID.active) setTimeout(() => kidShowStep('done'), 400);
@@ -439,7 +538,7 @@ export function startLesson(config) {
   }
 
   // ── PROGRESS ──
-  function recomputeProgress() {
+  function recomputeProgress(save = true) {
     const totalCards     = config.getCards(currentKey).length;
     const totalQuestions = quizSet.length || 1;
     const xp = Math.round(
@@ -452,14 +551,15 @@ export function startLesson(config) {
     document.getElementById('s1')?.classList.toggle('earned', storyDone);
     document.getElementById('s2')?.classList.toggle('earned', seenCards.size >= totalCards);
     document.getElementById('s3')?.classList.toggle('earned', answeredQuestions.size >= totalQuestions);
-    saveProgress();
+    if (save) saveProgress();      // opening an item is not practice: only real activity is written
     if (xp >= 100 && !completionShown) { completionShown = true; showCompletion(); }
   }
 
   // ── COMPLETION ──
   function showCompletion() {
     document.getElementById('key-' + currentKey)?.classList.add('done');
-    saveProgress(true);
+    itemCompleted = true;
+    saveProgress();
     if (KID.active) return; // modal suppressed in kid mode; celebration via kid done screen
     document.getElementById('modalSubtitle').innerHTML =
       `You finished ${config.getItemDisplayName(currentKey)}!<br>Buzz the Bee is so proud of you!`;
@@ -470,24 +570,28 @@ export function startLesson(config) {
 
   // ── PROGRESS STORAGE ──
   // Progress is kept per child (js/progress-store.js), so siblings on one device don't share stars.
-  function saveProgress(completed = false) {
+  function saveProgress(completed = itemCompleted) {
     writeItem(CHILD.id, config.lessonKey, currentKey, currentStage, {
       seenCards: [...seenCards], answeredQuestions: [...answeredQuestions], storyDone, completed,
+      firstTry: [...firstTry], ftDays,
     });
   }
 
   function loadProgress() {
-    seenCards = new Set(); answeredQuestions = new Set(); storyDone = false;
+    seenCards = new Set(); answeredQuestions = new Set(); storyDone = false; firstTry = new Set(); ftDays = [];
+    itemCompleted = false;
     try {
       const d = readItem(CHILD.id, config.lessonKey, currentKey, currentStage);
       if (d) {
         seenCards         = new Set(d.seenCards || []);
         answeredQuestions = new Set(d.answeredQuestions || []);
         storyDone         = d.storyDone || false;
-        if (d.completed) completionShown = true;
+        ftDays            = Array.isArray(d.ftDays) ? d.ftDays.slice(-5) : [];
+        firstTry          = new Set(d.firstTry || []);
+        if (d.completed) { completionShown = true; itemCompleted = true; }
       }
     } catch (e) {}
-    recomputeProgress();
+    recomputeProgress(false);
   }
 
   function isItemDone(key) {
@@ -540,7 +644,7 @@ export function startLesson(config) {
       const l = document.createElement('link'); l.id = 'kw-css'; l.rel = 'stylesheet'; l.href = '/css/kid-world.css'; document.head.appendChild(l);
     }
     const kmEl = document.getElementById('kidMode');
-    requestAnimationFrame(() => mountWorld(kmEl, PREFS.scene === 'auto' ? undefined : PREFS.scene));
+    requestAnimationFrame(() => { mountWorld(kmEl, PREFS.scene === 'auto' ? undefined : PREFS.scene); kidCalm(KID.step !== 'done'); });
     KID.active = true;
     KID.step   = 'cards';
     const km = document.getElementById('kidMode');
@@ -552,8 +656,18 @@ export function startLesson(config) {
     setTimeout(() => window.scrollTo(0, 1), 80);
     document.body.classList.add('kid-active');
     startBuzzWiggle();
+    // From the Hive, a sitting is a short planned set (rubric): one warm-up the child already knows, then the
+    // next new items, picking up where they stopped last time. Not "start again at the first item".
+    if (FROM_HIVE) {
+      if (capReached(CHILD.id)) { location.replace('/app/kid.html'); return; }
+      const items = getStageItems(currentStage);
+      SESSION_QUEUE = planSession(CHILD.id, config.lessonKey, items, currentStage)
+        .map(q => ({ ...q, key: items.find(k => String(k) === q.key) ?? q.key }));
+      sessionIdx = 0;
+      if (SESSION_QUEUE.length) loadItem(SESSION_QUEUE[0].key); else SESSION_QUEUE = null;
+    }
     kidShowStep('cards');
-    showKidHint('Grown-ups: hold 🔒');
+    showKidHint(_kt('grownUps'));
   }
 
   function exitKidMode() {
@@ -579,7 +693,9 @@ export function startLesson(config) {
     stopCardWobble();
     KID.step = step;
     document.getElementById('kidMode').dataset.step = step;
-    kidCalm(step === 'quiz');
+    // Learning screens stay calm (slow, few shapes); the full scene comes back for the celebration.
+    kidCalm(step !== 'done');
+    stopSpeech(); clearTimeout(KID.storyTimer);
 
     const wrap = document.getElementById('kidActivityWrap');
     const done = document.getElementById('kidDoneScreen');
@@ -607,7 +723,12 @@ export function startLesson(config) {
         buildQuizData();
         renderQuiz();
       }
-      // story: already rendered by applyStage() when item was loaded — no re-render needed
+      // story: already rendered by applyStage() when the item was loaded. It reads itself aloud.
+      if (step === 'story') {
+        const again = document.getElementById('listenBtn');
+        if (again) showHelper(again, _kt('listenAgain'));
+        setTimeout(() => { if (KID.active && KID.step === 'story') listenStory(); }, 700);
+      }
     }
 
     updateKidNav();
@@ -633,8 +754,10 @@ export function startLesson(config) {
       } else {
         kidShowStep('quiz');
       }
+    } else if (KID.step === 'story' && storyDone) {
+      kidShowStep('done');
     }
-    // Quiz and story advance via their own UI; no kidAdvance action needed
+    // The quiz advances via its own button.
   }
 
   function kidBack() {
@@ -646,26 +769,49 @@ export function startLesson(config) {
 
   function kidShowDone() {
     const items  = getStageItems(currentStage);
-    const isLast = items.indexOf(currentKey) >= items.length - 1;
     const emoji  = document.getElementById('kidDoneEmoji');
     const label  = document.getElementById('kidDoneLabel');
     const nextBtn = document.getElementById('kidNextItemBtn');
     const exitBtn = document.getElementById('kidDoneExitBtn');
+    const km = document.getElementById('kidMode');
+    // From the Hive: one small "well done" per item, and one celebration for the whole sitting.
+    // The sitting ends after its planned items, or when today's time is used up.
+    if (SESSION_QUEUE) {
+      const capped = capReached(CHILD.id);
+      const last = capped || sessionIdx >= SESSION_QUEUE.length - 1;
+      const l = kline(capped ? 'capDone' : last ? 'sessionDone' : 'itemDone');
+      if (emoji) emoji.textContent = last ? '🏆' : '⭐';
+      showHelper(label, l.text);
+      if (nextBtn) nextBtn.style.display = last ? 'none' : '';
+      if (exitBtn) { exitBtn.style.display = last ? '' : 'none'; showHelper(exitBtn, _kt('backToHive')); }
+      say(helperPart(l), { stage: currentStage });
+      if (last) {
+        if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
+        spawnConfetti();
+      }
+      kidBuzzJump();
+      return;
+    }
+    const isLast = items.indexOf(currentKey) >= items.length - 1;
     if (emoji)   emoji.textContent  = isLast ? '🏆' : '🎉';
     if (label)   label.textContent  = isLast
       ? 'You did it all! Amazing! 🌟'
       : (n => n.charAt(0).toUpperCase() + n.slice(1))(String(config.getItemDisplayName(currentKey))) + ' — well done!';
     if (nextBtn) nextBtn.style.display = isLast ? 'none' : '';
     if (exitBtn) exitBtn.style.display = (isLast || FROM_HIVE) ? '' : 'none';
-    if (exitBtn && FROM_HIVE) exitBtn.textContent = '🏠 Back to the hive';
-    const km = document.getElementById('kidMode');
+    if (exitBtn && FROM_HIVE) exitBtn.textContent = _kt('backToHive');
     if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
     spawnConfetti();
     kidBuzzJump();
   }
 
   function kidNextItem() {
-    nextItem();          // loads next item: resets state, re-renders tabs into .panel-card
+    if (SESSION_QUEUE) {
+      sessionIdx = Math.min(sessionIdx + 1, SESSION_QUEUE.length - 1);
+      loadItem(SESSION_QUEUE[sessionIdx].key);
+    } else {
+      nextItem();        // loads next item: resets state, re-renders tabs into .panel-card
+    }
     kidShowStep('cards');
   }
 
@@ -706,23 +852,36 @@ export function startLesson(config) {
     document.getElementById('kidBuzz')?.classList.remove('buzz-wiggle');
   }
 
+  // Tap chips: fixed, written lines only. Nothing is sent anywhere and no AI answers in Kid Mode
+  // (Abhi, 13 Dec 2026; D8 stays: the child taps, never types or speaks).
+  // A lesson can give its own picture chips per item: config.getChips(key, stage) ->
+  //   [{ icon, say: { en, hi, bn } | string, then: 'English words spoken after it' (optional) }]
+  // Otherwise these three safe lines are used.
+  function kidChips() {
+    const own = config.getChips?.(currentKey, currentStage);
+    if (Array.isArray(own) && own.length) return own.slice(0, 6);
+    const name = cleanSpeech(document.getElementById('cardEmoji')?.dataset.speak || config.getItemDisplayName(currentKey));
+    return [
+      { icon: '🔊', line: kline('chipSay'), then: name },
+      { icon: '⭐', line: kline('chipCheer') },
+      { icon: '🤗', line: kline('chipCalm') },
+    ];
+  }
+
   function kidShowChips() {
     if (document.getElementById('kidChipOverlay')) { kidDismissChips(); return; }
-    const CHIPS = [
-      { type: 'count', icon: '🔢' },
-      { type: 'sound', icon: '🔊' },
-      { type: 'fact',  icon: '⭐' }
-    ];
+    const chips = kidChips();
     const overlay = document.createElement('div');
     overlay.id = 'kidChipOverlay';
-    overlay.innerHTML =
-      '<div class="kid-chips-container">' +
-      CHIPS.map(c => `<button class="kid-chip" data-type="${c.type}">${c.icon}</button>`).join('') +
-      '</div>';
-    overlay.addEventListener('click', e => { if (e.target === overlay) kidDismissChips(); });
-    overlay.querySelectorAll('.kid-chip').forEach(btn => {
-      btn.addEventListener('click', e => { e.stopPropagation(); kidChipAction(btn.dataset.type); });
+    overlay.innerHTML = '<div class="kid-chips-container"></div>';
+    const box = overlay.firstChild;
+    chips.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'kid-chip'; btn.textContent = c.icon;
+      btn.addEventListener('click', e => { e.stopPropagation(); kidChipAction(c); });
+      box.appendChild(btn);
     });
+    overlay.addEventListener('click', e => { if (e.target === overlay) kidDismissChips(); });
     document.getElementById('kidMode').appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('visible'));
   }
@@ -734,33 +893,13 @@ export function startLesson(config) {
     setTimeout(() => overlay.remove(), 260);
   }
 
-  async function kidChipAction(type) {
-    if (KID.isThinking) return;
-    KID.isThinking = true;
+  function kidChipAction(chip) {
     kidDismissChips();
-    const buzz = document.getElementById('kidBuzz');
-    buzz?.classList.add('buzz-thinking');
-    const FALLBACKS = {
-      count: "Let's count together — you're amazing! 🍯",
-      sound: "Great listening! You're a superstar! 🌟",
-      fact:  "Bzzz! Learning is so fun! 🐝"
-    };
-    try {
-      const reply = (await askBuzz(type)) || FALLBACKS[type];
-      kidBuzzSpeak(reply);
-    } catch (_) {
-      kidBuzzSpeak(FALLBACKS[type]);
-    } finally {
-      KID.isThinking = false;
-      buzz?.classList.remove('buzz-thinking');
-    }
-  }
-
-  function kidBuzzSpeak(text) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = 0.9; u.pitch = 1.05;
-    window.speechSynthesis.speak(u);
+    const parts = [];
+    if (chip.line) parts.push(helperPart(chip.line));
+    else if (chip.say != null) parts.push({ text: pick(chip.say, HELPER), lang: pickedLang(chip.say, HELPER), fallback: pick(chip.say, 'en') });
+    if (chip.then) parts.push({ text: chip.then, lang: 'en' });
+    say(parts, { stage: currentStage });
     kidBuzzJump();
   }
 
@@ -853,8 +992,13 @@ export function startLesson(config) {
       bk.style.visibility  = currentCard === 0 ? 'hidden' : '';
       fwd.style.visibility = '';
       fwd.disabled = false;
+    } else if (KID.step === 'story') {
+      // Story: the arrow appears once it has been read aloud.
+      bk.style.visibility  = 'hidden';
+      fwd.style.visibility = storyDone ? '' : 'hidden';
+      fwd.disabled = !storyDone;
     } else {
-      // Quiz and story: hide both arrows — interaction is within the activity itself
+      // Quiz: hide both arrows; the child answers on the screen.
       bk.style.visibility  = 'hidden';
       fwd.style.visibility = 'hidden';
     }
@@ -893,7 +1037,7 @@ export function startLesson(config) {
   function showKidHint(msg) {
     const el = document.getElementById('kidHint');
     if (!el) return;
-    el.textContent = msg;
+    showHelper(el, msg);
     el.classList.add('visible');
     setTimeout(() => el.classList.remove('visible'), 3500);
   }

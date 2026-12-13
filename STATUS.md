@@ -44,11 +44,20 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   send a locked device back to the Hive. Esc / leaving full screen no longer exits Kid Mode.
 - Progress kept per child (browser storage until the Supabase tables exist). Fonts self-hosted.
 - Lessons built: Alphabet (Seedling/Sprout) and Numbers (all stages). Layout bugs L1–L6 fixed in the engine.
+- Engine phase 1, first part (13 Dec): helper language (English / Hindi / Bengali, any script; `js/lang.js`, `js/i18n/`),
+  one speech module (`js/speech.js`: British voice, slower for the young, no emojis read, recorded clips can plug in),
+  sittings (`js/session.js`: warm-up + new items by stage, resume, daily limit with goodbye screen), quiz choices
+  2/3/3/4 enforced and each choice can be heard, story reads itself with highlighting, Kid Mode chips speak written
+  lines (no AI call), calm learning screens, first-try record (practising / secure). Settings: language and daily limit.
+  Still to do in phase 1: counting tasks for Numbers, phonics task types, story picture question, parent pages in the
+  helper language, practising/secure wording on the child page, the full chip line library.
 
 ## Known problems
 - Only 2 of 14 subjects exist; the rest show "coming soon" on the Hive map.
 - Progress, PIN and buddy choice live on the device only (no Supabase tables yet; project paused, Abhi restoring).
-- Lesson Kid Mode still shows Buzz in the corner, not the chosen buddy; Buzz chips still call the AI.
+- Lesson Kid Mode still shows Buzz in the corner, not the chosen buddy. Hindi and Bengali lines are first drafts (Abhi reviews).
+- Lesson questions and stories are still English only (the engine accepts translations; content comes in Feb).
+- Seedling stories are longer than the rubric's 3 sentences (content pass in January).
 - Live Alphabet content predates the rubric (wolf/lion for the youngest stages, "hunt", US spelling, long stories).
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 

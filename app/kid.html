@@ -30,6 +30,12 @@
     .buddy-say.on{opacity:1;transform:none;}
     .hint{position:fixed;z-index:6;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:12px;background:rgba(43,33,17,.85);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;}
     .hint.on{opacity:1;}
+    /* Daily limit reached: the comb rests and a calm goodbye shows. */
+    .capped .mid{opacity:.25;pointer-events:none;filter:saturate(.5);}
+    .bye{position:fixed;z-index:5;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,460px);background:rgba(255,251,242,.96);border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(43,33,17,.22);}
+    .bye p{font:600 clamp(20px,4.5vw,28px)/1.35 'Fredoka',sans-serif;color:#2B2111;margin:0 0 16px;}
+    .bye-more{font:600 14px/1.3 'Nunito',sans-serif;color:#5C4A2E;background:transparent;border:1.5px solid #D9C9A8;border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;}
+    .bye-more.holding{background:#FFE9A8;}
     @media (prefers-reduced-motion:reduce){.buddy-say,.hint{transition:none}}
     @media (max-width:560px){.bubble{display:none}}
   </style>
@@ -55,6 +61,9 @@
   import { SUBJECTS, stageForAge, itemsFor } from '/js/subjects.js';
   import { mountWorld, buddySVG, buddyByName, speakAs, cheer, BUDDIES } from '/js/kid-world.js';
   import { askPin, lock, isLocked } from '/js/parent-lock.js';
+  import { helperLang, translator, applyLang } from '/js/lang.js';
+  import { KID_STRINGS } from '/js/i18n/kid.js';
+  import { capReached, grantExtra } from '/js/session.js';
 
   const child = getActiveChild();
   if (child.id === 'guest') {               // no child chosen in this tab: a grown-up must pick one
@@ -69,7 +78,13 @@
   mountWorld(hive, prefs.scene === 'auto' ? undefined : prefs.scene);
 
   // Greeting (textContent only: the name comes from the parent's entry)
-  document.getElementById('hello').textContent = child.name ? `Hi, ${child.name}!` : 'Hi!';
+  // Helper language: what the buddy and Buzz say around the (English) subjects.
+  const LANG = helperLang(child.id);
+  const kt = translator(LANG, KID_STRINGS), ktEn = translator('en', KID_STRINGS);
+  const put = (el, text) => { el.textContent = text; applyLang(el, LANG); };
+  put(document.getElementById('hello'), child.name ? kt('hello', child.name) : kt('helloNoName'));
+  put(document.getElementById('hostSay'), kt('pickCell'));
+  put(document.getElementById('hint'), kt('grownUps'));
   const buddyEl = document.getElementById('buddy');
   buddyEl.innerHTML = buddySVG(buddyName);
   buddyEl.setAttribute('aria-label', `${buddyName}, your buddy`);
@@ -112,7 +127,7 @@
     b.querySelector('.ct span:nth-child(2)').textContent = cell.label;
     b.addEventListener('click', () => {
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-      if (!cell.subject) { say(`${cell.label} is coming soon!`); return; }
+      if (!cell.subject) { say('soonNamed'); return; }
       setTimeout(() => { location.href = cell.subject.url + '?kid=1'; }, 300);
     });
     return b;
@@ -142,13 +157,29 @@
 
   // Buddy talks (device voice, per-buddy pitch and speed)
   const sayEl = document.getElementById('buddySay'); let sayT;
-  function say(text) {
-    sayEl.textContent = text; sayEl.classList.add('on'); speakAs(buddyName, text);
+  function say(key, ...args) {
+    const text = kt(key, ...args);
+    put(sayEl, text); sayEl.classList.add('on'); speakAs(buddyName, text, LANG, ktEn(key, ...args));
     clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), 3500);
   }
-  const HELLO = [`Hello! I'm ${buddyName}. Shall we play?`, 'Tap a honeycomb to start!', 'You are doing so well!', 'Let’s learn something new!'];
+  const HELLO = [['buddyHello', buddyName], ['buddyTap'], ['buddyGood'], ['buddyNew']];
   let h = 0;
-  buddyEl.addEventListener('click', () => { cheer(buddyEl); say(HELLO[h++ % HELLO.length]); });
+  buddyEl.addEventListener('click', () => { cheer(buddyEl); say(...HELLO[h++ % HELLO.length]); });
+
+  // Today's time is used up (parent's daily limit, default 20 minutes): a calm goodbye, no more lessons today.
+  if (capReached(child.id)) {
+    hive.classList.add('capped');
+    const bye = document.createElement('div'); bye.className = 'bye'; bye.setAttribute('role', 'status');
+    const msg = document.createElement('p'); put(msg, kt('capDone'));
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'bye-more'; put(more, kt('capGrown'));
+    bye.append(msg, more); hive.appendChild(bye);
+    setTimeout(() => speakAs(buddyName, kt('capDone'), LANG, ktEn('capDone')), 600);
+    let mt; const stop = () => { clearTimeout(mt); more.classList.remove('holding'); };
+    more.addEventListener('pointerdown', e => { e.preventDefault(); more.classList.add('holding');
+      mt = setTimeout(async () => { stop(); if (await askPin()) { grantExtra(child.id, 10); lock(); location.reload(); } }, 3000); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => more.addEventListener(ev, stop));
+    more.addEventListener('contextmenu', e => e.preventDefault());
+  }
 
   // Grown-up exit: hold the lock for 3 seconds, then the PIN
   const lockBtn = document.getElementById('lockBtn'), hint = document.getElementById('hint'); let holdT;
