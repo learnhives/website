@@ -654,7 +654,7 @@ export function startLesson(config) {
     if (emoji)   emoji.textContent  = isLast ? '🏆' : '🎉';
     if (label)   label.textContent  = isLast
       ? 'You did it all! Amazing! 🌟'
-      : config.getItemDisplayName(currentKey) + ' — well done!';
+      : (n => n.charAt(0).toUpperCase() + n.slice(1))(String(config.getItemDisplayName(currentKey))) + ' — well done!';
     if (nextBtn) nextBtn.style.display = isLast ? 'none' : '';
     if (exitBtn) exitBtn.style.display = (isLast || FROM_HIVE) ? '' : 'none';
     if (exitBtn && FROM_HIVE) exitBtn.textContent = '🏠 Back to the hive';
