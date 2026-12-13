@@ -4,12 +4,29 @@
 The code and git history beat anything written here; if they disagree, fix this page.
 Old plans are in `docs/archive/` (history only).
 
-_Last updated: 13 Dec 2026_
+_Last updated: 13 Dec 2026 (build plan added)_
 
 ---
 
 ## Goal
-By March 2027: a working product and 10–20 paying families. Fewer finished subjects beat many half-built ones.
+Launch **Mon 29 Mar 2027** (likely range: to mid-April). Launch thin: every subject works, English finished first,
+then Hindi and Bengali. First paying families around May–June 2027.
+
+## Build plan to launch (agreed 13 Dec 2026)
+| When | What | Who |
+|---|---|---|
+| 14 Dec – 3 Jan | Engine fixes (session unit + resume + 20-min daily cap, non-reader quiz, Numbers by quantity, phonics, story narration, en-GB voice, calm learning screens). Multi-language engine: helper languages EN / HI / BN, built for any script incl. right-to-left. Scripted buddy/Buzz line library with tap chips. Rubric update. | Claude builds; **Abhi says "start" first** |
+| By early Jan | Supabase: **Resume** the project (recreate only if that fails), run `supabase/progress-tables.sql`, service key in Vercel. | Abhi |
+| 4 – 17 Jan | Numbers and Sounds & Letters rebuilt in English. AI voice sample. | Claude builds · **Abhi records phonics sounds, picks the voice** |
+| 18 Jan – 21 Feb | The other 13 subjects, thin (rebalanced list). | Claude builds · Abhi spot-checks on the preview |
+| 1 Feb – 7 Mar | Hindi and Bengali: AI translation + AI pre-check. | Claude · **Abhi reviews both languages** |
+| February | Legal drafts (privacy, terms, refunds, consent), lawyer review (consent method changes sign-up), Stripe live, Vercel Pro. | Claude drafts · **Abhi + lawyer decide, Abhi switches on** |
+| 8 – 26 Mar | Beta with 3–5 families; fix what they find. | Abhi recruits · Claude fixes |
+| 29 Mar | Launch: Abhi merges `site/full-build` to `main` after the Before launch list is all ticked. | **Abhi** |
+
+How each step runs: Claude builds on a `claude/*` branch → own screenshot + rubric gate → `site/full-build` preview →
+Abhi looks when a phase ends (one consolidated question, no click-through lists) → next phase.
+Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Supabase settings, merge to `main`.
 
 ## Two lines of work
 - **`main` → learnhives.com (live):** an "opening soon" page only (since 13 Dec 2026). Only Abhi merges to `main`.
@@ -36,21 +53,21 @@ By March 2027: a working product and 10–20 paying families. Fewer finished sub
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi
-1. Supabase: click **Restore project** (don't create a new one), then run `supabase/progress-tables.sql`.
+1. Supabase: click **Resume / Restore project** (don't create a new one), then run `supabase/progress-tables.sql`.
 2. Add `SUPABASE_SERVICE_ROLE_KEY` in Vercel (Production) and redeploy (welcome email + Stripe webhook need it).
 3. Branch protection on `main` (require a PR, block force pushes). Remove `learnhives-legacy` from the org.
-4. OK on the browser-storage row in the legal register (Section 4, marked pending).
+4. Say "start" for the engine work in the project chat.
 
 ## Before launch (check every line before `site/full-build` is merged to `main`)
 1. Pricing: plan prices (indicative Free / $9.99 / $14.99), what each plan includes, trial length, card or no card (D9; `docs/no-card-trial-plan.md`).
-2. Buddy voices: free device voices vs a paid voice service (cost per family per month; a new processor goes in the legal register).
+2. Voices: pre-generated AI voice files (no voice artist) chosen from the sample; Abhi's phonics recordings in place; any new voice provider listed in the legal register.
 3. Buddy art: illustrator redraw of the 6 buddies (puppy, kitten, bunny, duckling, panda, monkey) and their names.
 4. Supabase: restored, service key in Vercel, progress tables live, progress / PIN / buddy moved from the device to the account.
 5. Legal: privacy, terms, refunds, consent at sign-up (D6), "delete my child's data" (D5), legal register current, lawyer sign-off (C17).
 6. Landing and pricing copy: every claim true (no invented numbers, reviews, features or subjects).
-7. All 14 subjects built and rubric-checked, including the Alphabet rewrite (wolf/lion, spelling, story length) and First Words for Blossom/Bloom.
+7. All subjects built and rubric-checked in English (rebalanced list, phonics for every stage); Hindi and Bengali helper language reviewed by Abhi.
 8. Transparent images (L7); regenerate the potato photo.
-9. Buzz AI: model and cost (D4); buddy talking through the same guardrails; chosen buddy shown in lessons.
+9. Kid Mode uses scripted lines only (tap chips, safe fallbacks; no live AI for under-5s); chosen buddy shown in lessons; 20-minute daily cap on.
 10. Stripe live mode, Vercel Pro, branch protection on `main`, `learnhives-legacy` removed from the org, repo public or private.
 11. Restore real login and remove the preview explore mode: delete `js/preview-mode.js`, `js/demo-supabase.js` and their script tags (they switch themselves off on learnhives.com, but delete anyway). Then test sign up, log in, reset with Supabase.
 12. Beta with 3–5 families; launch date.
@@ -58,16 +75,21 @@ By March 2027: a working product and 10–20 paying families. Fewer finished sub
 ## Decisions in force (don't reopen without a real reason)
 - Product and legal decisions D1–D11: `docs/LEGAL-REQUIREMENTS.md`, Section 3.
 - Content rules: `docs/pedagogy-rubric.md`.
-- 14 subjects (12 all-stage + Occupations, My World for Blossom/Bloom); launch with all 14 together (Abhi, 13 Dec 2026).
+- Launch with all subjects together, thin (Abhi, 13 Dec 2026); rebalanced list from the 13 Dec learning-method assessment (open to adding a couple).
+- Learning method (Abhi, 13 Dec 2026): scripted buddy/Buzz lines with 4–6 tap chips per card, no live AI in Kid Mode (D8 stays);
+  phonics/literacy for every stage; default 20-minute daily cap; progress adds first-try + date (legal register entry first);
+  AI-generated voices as pre-made files, Abhi records phonics sounds; helper languages English, Hindi, Bengali first
+  (cards stay English; buddy speech, questions, feedback, stories and parent pages in the parent's language); engine ready for
+  any major language. Arabic not a priority.
 - Each lesson = config in `js/lessons/` + thin HTML page over `js/lesson-engine.js`. Fix layout in the engine. No engine rewrite before launch; lessons move to Supabase after launch.
 - Photos for Farm Animals, Wild Animals, Birds, Fruits, Vegetables, Transport; emoji/SVG for the rest. See `docs/image-pipeline.md`.
 - Plans (indicative until launch): Free, Family $9.99/mo, Family Plus $14.99/mo, trial without a card (D9). Vercel Pro before the first paying family.
 
 ## Open decisions
-- Buzz model (D4). Repo stays public until launch (Vercel Hobby can't deploy a private org repo). First Words for Blossom/Bloom (recommended: after launch). Arabic as a target language (decides RTL work). Canonical domain (`learnhives.com` or `www`).
+- Final subject list (15th "Good Habits" proposed). Buzz model for parent-side use (D4). Repo stays public until launch (Vercel Hobby can't deploy a private org repo). Canonical domain (`learnhives.com` or `www`).
 
 ## Later (not before launch)
-Pronunciation checking, child voice input (needs consent), personalisation, Fine Motor and Motion & Movement subjects, grade-school expansion.
+More Indian languages after EN/HI/BN are verified, then global languages. Pronunciation checking, child voice input (needs consent), personalisation, Fine Motor and Motion & Movement subjects, grade-school expansion.
 
 ## Where things live
 - `STATUS.md`: this page. `CLAUDE.md`: rules for Claude in this repo.
