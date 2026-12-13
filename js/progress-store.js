@@ -78,3 +78,13 @@ export function childSummary(childId, days = 7) {
   }
   return { lessons, minutes };
 }
+
+// ── Per-child choices made by the parent in Settings (buddy, scene) ──
+const PREFS_PREFIX = 'lh_prefs_';
+export function getPrefs(childId) {
+  try { return { buddy: null, scene: 'auto', ...JSON.parse(localStorage.getItem(PREFS_PREFIX + safe(childId)) || '{}') }; }
+  catch (e) { return { buddy: null, scene: 'auto' }; }
+}
+export function setPrefs(childId, prefs) {
+  try { localStorage.setItem(PREFS_PREFIX + safe(childId), JSON.stringify({ ...getPrefs(childId), ...prefs })); } catch (e) {}
+}

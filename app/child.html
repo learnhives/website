@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* A child holding the device goes back to their own screen (js/parent-lock.js) */try{if(localStorage.getItem("lh_kid_lock")==="1")location.replace("/app/kid.html")}catch(e){}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
@@ -74,6 +75,7 @@
 <script type="module">
   import { SUBJECTS, STAGE_NAMES, stageForAge, itemsFor } from '/js/subjects.js';
   import { childSummary, setActiveChild } from '/js/progress-store.js';
+  import { ensurePin, lock } from '/js/parent-lock.js';
 
   const SUPABASE_URL = 'https://oyipfnllzdvauxmbcshx.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_NWbXbpid0odCmxHj2UTcrw_3jxtcQ2B';
@@ -162,10 +164,11 @@
       grid.appendChild(card);
     }
 
-    $('handBtn').addEventListener('click', () => {
+    $('handBtn').addEventListener('click', async () => {
+      if (!(await ensurePin())) return;              // first time: the parent sets a 4-digit PIN
       setActiveChild({ id: child.id, name, stage });
-      // The kid Hive map replaces this once it is built; until then, the first subject in Kid Mode.
-      if (firstUrl) location.href = firstUrl + '?kid=1';
+      lock();
+      location.href = '/app/kid.html';
     });
 
     $('status').hidden = true;

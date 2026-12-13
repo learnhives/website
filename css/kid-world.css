@@ -1,0 +1,103 @@
+/* LearnHives kid world: scene backdrops, drifting shapes, honeycomb, buddies (approved 13 Dec 2026). */
+:root{
+  --k-sun:#FFD86B; --k-honey:#FFC23D; --k-berry:#FF9AAE; --k-sky:#7CC8F2; --k-leaf:#8EDB7A; --k-grape:#C3A8F0; --k-peach:#FFB37A;
+  --k-ink:#2B2111;
+}
+/* Backdrop per scene */
+.kw-host{position:relative;overflow:hidden;background:linear-gradient(#BFE6FF,#FFF4CF);}
+.kw-host[data-scene="rain"]{background:linear-gradient(#B9CCDD,#E6EEF2);}
+.kw-host[data-scene="snow"]{background:linear-gradient(#A8CBEB,#E2EEFA);}
+.kw-host[data-scene="leaves"]{background:linear-gradient(#FFE1BD,#FFF5E1);}
+.kw-host[data-scene="petals"]{background:linear-gradient(#DDF0FF,#FFF0F4);}
+.kw-host[data-scene="bubbles"]{background:linear-gradient(#A9DEFF,#E8F7FF);}
+.kw-scenery{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.kw-scenery .sky{position:absolute;left:0;right:0;top:0;width:100%;height:190px;}
+.kw-scenery .ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(40%,320px);}
+.kw-scenery .drift{animation:kw-cloud 60s linear infinite alternate;}
+.kw-scenery .drift2{animation:kw-cloud 80s linear infinite alternate-reverse;}
+.kw-scenery .sway{transform-box:fill-box;transform-origin:50% 100%;animation:kw-treesway 5s ease-in-out infinite alternate;}
+.kw-scenery .glow{animation:kw-glow 3s ease-in-out infinite alternate;}
+@keyframes kw-cloud{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
+@keyframes kw-treesway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes kw-glow{from{opacity:.75}to{opacity:1}}
+
+/* Drifting shapes */
+.kw-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.kw-fx .p{position:absolute;top:0;left:0;will-change:transform,opacity;animation:var(--anim) var(--dur) linear var(--delay) infinite;transition:opacity .8s;}
+.kw-fx .p > .sy{display:block;animation:sway var(--swd) ease-in-out var(--delay) infinite alternate;}
+.kw-fx .p > .sy > svg{display:block;width:var(--size);height:var(--size);animation:spin var(--spd) linear infinite;filter:var(--f,none);}
+@keyframes fall{0%{transform:translate3d(var(--x0),-90px,0)}100%{transform:translate3d(var(--x1),var(--h,620px),0)}}
+@keyframes rise{0%{transform:translate3d(var(--x0),var(--h,560px),0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--x1),-120px,0);opacity:0}}
+@keyframes sway{0%{transform:translateX(calc(var(--amp) * -1)) rotate(calc(var(--tilt) * -1))}100%{transform:translateX(var(--amp)) rotate(var(--tilt))}}
+@keyframes spin{to{transform:rotate(var(--turn))}}
+/* Calm (question on screen): two in three shapes fade out, the rest slow to half speed */
+.kw-calm .kw-fx .p:not(.keep){opacity:0 !important;}
+.kw-calm .kw-fx .p.keep{animation-duration:calc(var(--dur) * 2);opacity:.55 !important;}
+
+/* Celebration burst */
+.kw-burst{position:absolute;inset:0;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;}
+.kw-burst span{position:absolute;width:var(--size);height:var(--size);animation:kw-burst 2.4s cubic-bezier(.2,.7,.3,1) forwards;}
+.kw-burst span svg{width:100%;height:100%;display:block;}
+@keyframes kw-burst{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),calc(var(--by) + 80px)) scale(1) rotate(var(--turn));opacity:0}}
+
+/* Buddies (layered SVG, idle animation) */
+.kw-buddy{position:relative;display:inline-block;line-height:0;}
+.kw-buddy svg{width:100%;height:auto;display:block;}
+.kw-buddy .part{transform-box:fill-box;}
+.kw-buddy .tail-dog{transform-origin:0% 100%;animation:wag .45s ease-in-out infinite alternate;}
+.kw-buddy .tail-cat{transform-origin:0% 100%;animation:swish 2.6s ease-in-out infinite alternate;}
+.kw-buddy .tail-bun{transform-origin:50% 50%;animation:bob 1.8s ease-in-out infinite alternate;}
+.kw-buddy .lid{transform-origin:50% 50%;transform:scaleY(1);animation:blink 4.2s infinite;}
+.kw-buddy .ear-l{transform-origin:70% 10%;animation:twitchL 5s infinite;}
+.kw-buddy .ear-r{transform-origin:30% 10%;animation:twitchR 6.5s infinite 1.2s;}
+.kw-buddy .nose{transform-origin:50% 50%;animation:sniff 3s infinite;}
+.kw-buddy .body-all{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;}
+.kw-buddy.jump .body-all{animation:hop .6s ease-out;}
+@keyframes wag{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes swish{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+@keyframes twitchL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-14deg)}92%{transform:rotate(4deg)}}
+@keyframes twitchR{0%,80%,100%{transform:rotate(0)}83%{transform:rotate(14deg)}86%{transform:rotate(-4deg)}}
+@keyframes sniff{0%,70%,100%{transform:scale(1)}74%,82%{transform:scale(1.15)}78%{transform:scale(.95)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.02)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-22px) scaleY(1.04)}70%{transform:translateY(0) scaleY(.95)}100%{transform:none}}
+.kw-heart{position:absolute;font-size:22px;line-height:1;pointer-events:none;animation:kw-heart 1.2s ease-out forwards;}
+@keyframes kw-heart{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--hx),-70px) scale(1.2);opacity:0}}
+
+/* Honeycomb (option A: smaller cells with gaps, chosen 13 Dec) */
+.comb{position:relative;z-index:2;--w:clamp(78px,10vw,112px);--h:calc(var(--w) * 1.1547);--g:18px;padding:6px 12px;}
+.comb .row{display:flex;justify-content:center;gap:var(--g);margin-top:calc(var(--h) * -0.25 + var(--g) * .5);}
+.comb .row:first-child{margin-top:0;}
+.cellw{width:var(--w);height:var(--h);flex:none;filter:drop-shadow(0 6px 0 rgba(150,90,0,.18)) drop-shadow(0 10px 14px rgba(120,80,0,.16));transition:transform .18s;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;}
+.cellw:hover,.cellw:focus-visible{transform:translateY(-4px) scale(1.04);}
+.cellw:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:12px;}
+.cellw.pop{animation:cellpop .45s ease-out;}
+.cellw.soon{cursor:default;filter:grayscale(.55) opacity(.6);}
+.cellw.soon:hover{transform:none;}
+@keyframes cellpop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
+.cell{position:relative;width:100%;height:100%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--rim);}
+.cell .in{position:absolute;inset:6px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,var(--rim)) 100%);overflow:hidden;}
+.cell .honey{position:absolute;left:0;right:0;bottom:0;height:var(--fill);background:linear-gradient(#FFCB45,#F59F00);opacity:.85;}
+.cell .honey::before{content:"";position:absolute;left:-10%;right:-10%;top:-7px;height:14px;background:radial-gradient(10px 7px at 10px 7px,#FFCB45 98%,transparent) 0 0/20px 14px repeat-x;}
+.cell .gloss{position:absolute;left:12%;top:8%;width:46%;height:22%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(-18deg);}
+.cell .ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;font-size:calc(var(--w) * .13);color:var(--k-ink);text-shadow:0 1px 0 rgba(255,255,255,.6);}
+.cell .ct .e{font-size:calc(var(--w) * .36);line-height:1.05;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12));}
+.cell .stars{font-size:calc(var(--w) * .1);letter-spacing:1px;margin-top:2px;}
+
+@media (prefers-reduced-motion: reduce){
+  .kw-scenery *, .kw-fx, .kw-buddy *, .cellw{animation:none !important;transition:none !important;}
+  .kw-fx{display:none;}
+  .kw-buddy .lid{transform:scaleY(0);}
+}
+
+/* Inside a lesson's Kid Mode: the child's scene replaces the plain sky; content sits above the shapes */
+#kidMode.kw-host{background:linear-gradient(#BFE6FF,#FFF4CF);}
+#kidMode.kw-host[data-scene="rain"]{background:linear-gradient(#B9CCDD,#E6EEF2);}
+#kidMode.kw-host[data-scene="snow"]{background:linear-gradient(#A8CBEB,#E2EEFA);}
+#kidMode.kw-host[data-scene="leaves"]{background:linear-gradient(#FFE1BD,#FFF5E1);}
+#kidMode.kw-host[data-scene="petals"]{background:linear-gradient(#DDF0FF,#FFF0F4);}
+#kidMode.kw-host[data-scene="bubbles"]{background:linear-gradient(#A9DEFF,#E8F7FF);}
+#kidMode.kw-host .kid-bg-bee, #kidMode.kw-host #kidBgHive{display:none;}
+#kidMode.kw-host #kidHeader, #kidMode.kw-host #kidActivityWrap, #kidMode.kw-host #kidDoneScreen, #kidMode.kw-host #kidNavBar, #kidMode.kw-host #kidBuzz{z-index:3;}
+#kidMode.kw-host .kw-scenery .ground{height:min(26%,220px);opacity:.9;}

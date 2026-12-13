@@ -1,18 +1,23 @@
 // js/lesson-engine.js — subject-agnostic lesson engine
 // Usage: import { startLesson } from '../js/lesson-engine.js'; startLesson(config);
 
-import { getActiveChild, readItem, writeItem, addActiveSeconds } from './progress-store.js';
+import { getActiveChild, readItem, writeItem, addActiveSeconds, getPrefs } from './progress-store.js';
+import { ensurePin, askPin, lock, isLocked } from './parent-lock.js';
+import { mountWorld, setCalm, burst } from './kid-world.js';
 
 export function startLesson(config) {
 
   // ── WHO IS LEARNING ── set by the parent dashboard ("Hand to <child>"); 'guest' otherwise.
   const CHILD = getActiveChild();
+  const PREFS = getPrefs(CHILD.id);
 
   // ── SETTINGS (stage · lang · theme) ──
   // TODO: replace URL fallbacks with child's Supabase profile:
   //   const {data:p} = await db.from('children').select('stage,lang,theme').eq('id',childId).single()
   //   currentStage=p?.stage??_STAGES[0]; currentLang=p?.lang??'en'; currentTheme=p?.theme??'honey'
   const _params  = new URLSearchParams(location.search);
+  // Opened from the child's Hive map (or the device is still locked to the child): Kid Mode only.
+  const FROM_HIVE = _params.get('kid') === '1' || isLocked();
   const _STAGES  = Object.keys(config.stages);
   const _LANGS   = ['en'];
   const _THEMES  = ['honey','ocean'];
@@ -82,7 +87,7 @@ export function startLesson(config) {
     window.onbeforeprint = buildWorksheet;
     injectKidModeDom();
     // Opened from "Hand to <child>": go straight into Kid Mode (the lesson is the child's screen).
-    if (_params.get('kid') === '1') enterKidMode();
+    if (FROM_HIVE) { lock(); enterKidMode(); }
   });
 
   // ── ITEM STRIP ──
@@ -257,6 +262,7 @@ export function startLesson(config) {
       return;
     }
     const q = quizSet[currentQuestion];
+    if (KID.active) kidCalm(true);
     document.getElementById('quizQuestion').textContent = q.question;
     document.getElementById('quizImage').innerHTML   = q.image;
     document.getElementById('quizFeedback').textContent = '';
@@ -286,6 +292,7 @@ export function startLesson(config) {
     if (correct) {
       document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
       btn.classList.add('correct');
+      if (KID.active) kidCalm(false);
       fb.className = 'quiz-feedback feedback-correct';
       fb.innerHTML = '<span class="qfb-emoji">⭐</span>' + t('feedbackCorrect');
       speakQuiz(t('feedbackCorrect'));
@@ -303,6 +310,7 @@ export function startLesson(config) {
           if (quizSet[currentQuestion].options[i]?.c) b.classList.add('correct');
         });
         const correctLabel = quizSet[currentQuestion].options.find(o => o.c)?.l || '';
+        if (KID.active) kidCalm(false);
         fb.className = 'quiz-feedback feedback-correct';
         fb.innerHTML = '<span class="qfb-emoji">✅</span>' + t('feedbackReveal', correctLabel);
         speakQuiz(t('feedbackReveal', correctLabel));
@@ -527,6 +535,12 @@ export function startLesson(config) {
 
   function enterKidMode() {
     _lastTouch = Date.now();
+    // The child's theme (scene + shapes) carries through the lesson (Abhi, 13 Dec 2026).
+    if (!document.getElementById('kw-css')) {
+      const l = document.createElement('link'); l.id = 'kw-css'; l.rel = 'stylesheet'; l.href = '/css/kid-world.css'; document.head.appendChild(l);
+    }
+    const kmEl = document.getElementById('kidMode');
+    requestAnimationFrame(() => mountWorld(kmEl, PREFS.scene === 'auto' ? undefined : PREFS.scene));
     KID.active = true;
     KID.step   = 'cards';
     const km = document.getElementById('kidMode');
@@ -539,7 +553,7 @@ export function startLesson(config) {
     document.body.classList.add('kid-active');
     startBuzzWiggle();
     kidShowStep('cards');
-    showKidHint('Hold 🔒 to exit');
+    showKidHint('Grown-ups: hold 🔒');
   }
 
   function exitKidMode() {
@@ -554,11 +568,18 @@ export function startLesson(config) {
     }
   }
 
+  // Theme shapes slow down and thin out while a question is on screen; back to full after an answer.
+  function kidCalm(on) {
+    const km = document.getElementById('kidMode');
+    if (km?.classList.contains('kw-host')) setCalm(km, on);
+  }
+
   function kidShowStep(step) {
     kidRestoreTab();
     stopCardWobble();
     KID.step = step;
     document.getElementById('kidMode').dataset.step = step;
+    kidCalm(step === 'quiz');
 
     const wrap = document.getElementById('kidActivityWrap');
     const done = document.getElementById('kidDoneScreen');
@@ -635,7 +656,10 @@ export function startLesson(config) {
       ? 'You did it all! Amazing! 🌟'
       : config.getItemDisplayName(currentKey) + ' — well done!';
     if (nextBtn) nextBtn.style.display = isLast ? 'none' : '';
-    if (exitBtn) exitBtn.style.display = isLast ? '' : 'none';
+    if (exitBtn) exitBtn.style.display = (isLast || FROM_HIVE) ? '' : 'none';
+    if (exitBtn && FROM_HIVE) exitBtn.textContent = '🏠 Back to the hive';
+    const km = document.getElementById('kidMode');
+    if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
     spawnConfetti();
     kidBuzzJump();
   }
@@ -848,8 +872,16 @@ export function startLesson(config) {
     });
   }
 
+  // Leaving Kid Mode: hold the lock 3 s, then the grown-up PIN (D7).
+  async function requestKidExit() {
+    kidLockEnd();
+    if (!(await askPin())) return;
+    if (FROM_HIVE) { location.href = '/app/dashboard.html'; return; }
+    exitKidMode();
+  }
+
   function kidLockStart() {
-    KID.holdTimer = setTimeout(exitKidMode, 3000);
+    KID.holdTimer = setTimeout(requestKidExit, 3000);
     document.getElementById('kidLockBtn')?.classList.add('holding');
   }
 
@@ -867,8 +899,7 @@ export function startLesson(config) {
   }
 
   // ESC / browser back exits kid mode via fullscreenchange
-  document.addEventListener('fullscreenchange',       () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && KID.active) exitKidMode(); });
-  document.addEventListener('webkitfullscreenchange', () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && KID.active) exitKidMode(); });
+  // Leaving full screen (Esc, swipe) no longer leaves Kid Mode: only the grown-up PIN does (D7).
 
   function injectKidModeDom() {
     // ── PWA meta: minimize browser chrome on mobile ──
@@ -1739,7 +1770,7 @@ export function startLesson(config) {
       const htcBtn = document.createElement('button');
       htcBtn.className = 'hand-to-child-btn';
       htcBtn.textContent = '🧒 Hand to child';
-      htcBtn.onclick = enterKidMode;
+      htcBtn.onclick = async () => { if (await ensurePin()) { lock(); enterKidMode(); } };
       navRight.insertBefore(htcBtn, navRight.firstChild);
     }
 
@@ -1751,7 +1782,9 @@ export function startLesson(config) {
     document.getElementById('kidBackBtn').addEventListener('click', kidBack);
     document.getElementById('kidFwdBtn').addEventListener('click',  kidAdvance);
     document.getElementById('kidNextItemBtn').addEventListener('click', kidNextItem);
-    document.getElementById('kidDoneExitBtn').addEventListener('click', exitKidMode);
+    document.getElementById('kidDoneExitBtn').addEventListener('click', () => {
+      if (FROM_HIVE) location.href = '/app/kid.html'; else requestKidExit();
+    });
   }
 
   // ── GLOBAL HANDLERS (inline onclick in HTML) ──
