@@ -66,7 +66,7 @@
 @keyframes kw-heart{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--hx),-70px) scale(1.2);opacity:0}}
 
 /* Honeycomb (option A: smaller cells with gaps, chosen 13 Dec) */
-.comb{position:relative;z-index:2;--w:clamp(78px,10vw,112px);--h:calc(var(--w) * 1.1547);--g:18px;padding:6px 12px;}
+.comb{position:relative;z-index:2;--w:clamp(78px,min(15vw,12vh),150px);--h:calc(var(--w) * 1.1547);--g:18px;padding:6px 12px;}
 .comb .row{display:flex;justify-content:center;gap:var(--g);margin-top:calc(var(--h) * -0.25 + var(--g) * .5);}
 .comb .row:first-child{margin-top:0;}
 .cellw{width:var(--w);height:var(--h);flex:none;filter:drop-shadow(0 6px 0 rgba(150,90,0,.18)) drop-shadow(0 10px 14px rgba(120,80,0,.16));transition:transform .18s;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;}
