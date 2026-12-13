@@ -289,7 +289,8 @@ export function startLesson(config) {
     if (currentQuestion >= quizSet.length) {
       document.getElementById('quizQuestion').textContent = t('quizComplete');
       document.getElementById('quizOptions').innerHTML = '';
-      document.getElementById('quizImage').textContent = '🏆';
+      document.getElementById('quizImage').textContent = '🏆'; document.getElementById('quizImage').hidden = false;
+      document.getElementById('quizOptions').classList.remove('is-count');
       document.getElementById('nextQBtn').disabled = true;
       return;
     }
@@ -300,11 +301,15 @@ export function startLesson(config) {
     const qText = pick(q.question, qLang);
     const qEl = document.getElementById('quizQuestion');
     qEl.textContent = qText; applyLang(qEl, qLang);
-    document.getElementById('quizImage').innerHTML   = q.image;
+    const imgEl = document.getElementById('quizImage');
+    imgEl.innerHTML = q.image ?? '';
+    imgEl.hidden = q.type === 'count' || q.image == null || q.image === '';
     document.getElementById('quizFeedback').textContent = '';
     document.getElementById('nextQBtn').disabled = true;
     answered = false; wrongAttempts = 0;
     const optEl = document.getElementById('quizOptions'); optEl.innerHTML = '';
+    optEl.classList.toggle('is-count', q.type === 'count');
+    if (q.type === 'count') { renderCountTask(q, optEl); speakQuestion(q, qText, qLang); return; }
     q.options.forEach(opt => {
       const b = document.createElement('button');
       b.className = 'quiz-option';
@@ -312,7 +317,8 @@ export function startLesson(config) {
       b.onclick = () => answerQuiz(b, opt.c);
       if (opt.c) b.dataset.c = '1';
       // Non-readers: every choice can be heard before choosing (small speaker on the choice).
-      const heard = cleanSpeech(opt.say || opt.l || opt.e);
+      // opt.say === false: a picture choice that must not be read out (e.g. a group to count: saying it gives the answer).
+      const heard = opt.say === false ? '' : cleanSpeech(opt.say || opt.l || opt.e);
       if (KID.active && heard) {
         const sp = document.createElement('span');
         sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Listen'); sp.textContent = '🔊';
@@ -321,9 +327,58 @@ export function startLesson(config) {
       }
       optEl.appendChild(b);
     });
-    if (KID.active) setTimeout(() => {
+    speakQuestion(q, qText, qLang);
+  }
+
+  function speakQuestion(q, qText, qLang) {
+    if (!KID.active) return;
+    setTimeout(() => {
       if (KID.step === 'quiz') say({ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, { stage: currentStage });
     }, 400);
+  }
+
+  // ── TASK TYPE: tap to count ──
+  // q = { type: 'count', question, count, item: '<img …>' | emoji }
+  // The child taps each object once; each tap lights it up and says the next number. When the last one
+  // is tapped the total is said again ("three!"). There is no wrong answer here: it teaches one tap,
+  // one number, and that the last number is how many there are.
+  function renderCountTask(q, host) {
+    const n = Math.max(1, Math.min(20, Number(q.count) || 1));
+    const pad = document.createElement('div');
+    pad.className = 'count-pad count-' + (n <= 3 ? 'lg' : n <= 6 ? 'md' : n <= 10 ? 'sm' : 'xs');
+    pad.setAttribute('role', 'group');
+    const total = document.createElement('div'); total.className = 'count-total'; total.setAttribute('aria-live', 'polite');
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'count-obj'; b.innerHTML = q.item || '🍯';
+      b.setAttribute('aria-label', 'Tap to count');
+      b.addEventListener('click', () => {
+        if (b.classList.contains('counted')) return;
+        k++; b.classList.add('counted'); b.dataset.n = String(k);
+        total.textContent = String(k);
+        if (k < n) { speakContent(String(k)); return; }
+        pad.classList.add('all');
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'quiz-feedback feedback-correct';
+        answered = true;
+        document.getElementById('nextQBtn').disabled = false;
+        answeredQuestions.add(currentQuestion); firstTry.add(currentQuestion);
+        if (KID.active) {
+          const l = kline('correct');
+          fb.innerHTML = '<span class="qfb-emoji">⭐</span><span class="qfb-text"></span>';
+          showHelper(fb.querySelector('.qfb-text'), l.text);
+          say([{ text: String(n), lang: 'en' }, helperPart(l)], { stage: currentStage });
+        } else {
+          fb.innerHTML = '<span class="qfb-emoji">⭐</span>' + t('feedbackCorrect');
+          speakContent(String(n));
+        }
+        recordAttempt();
+        recomputeProgress();
+      });
+      pad.appendChild(b);
+    }
+    host.append(pad, total);
   }
 
   function speakQuiz(text) { speakContent(text); }

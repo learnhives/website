@@ -49,7 +49,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   sittings (`js/session.js`: warm-up + new items by stage, resume, daily limit with goodbye screen), quiz choices
   2/3/3/4 enforced and each choice can be heard, story reads itself with highlighting, Kid Mode chips speak written
   lines (no AI call), calm learning screens, first-try record (practising / secure). Settings: language and daily limit.
-  Still to do in phase 1: counting tasks for Numbers, phonics task types, story picture question, parent pages in the
+  Numbers quiz now starts from quantity: tap-to-count (engine task type `count`), "how many?", "find the group";
+  number words only for Bloom. Still to do in phase 1: phonics task types, story picture question, parent pages in the
   helper language, practising/secure wording on the child page, the full chip line library.
 
 ## Known problems

@@ -214,40 +214,56 @@ export const LESSON_CONFIG = {
     for (let x = 1; pool.size < 3; x++) { if (x !== n) pool.add(x); }
     const getDist = () => shuffle([...pool]).slice(0, 3);
 
-    // Q1: see the numeral → pick the matching numeral. Text only, no counting objects.
-    const dist1 = getDist();
-    const q1 = {
-      question: 'What number is this?',
-      image: `<span class="num-quiz-big">${n}</span>`,
+    // Quantity first (rubric: non-readers; assessment Section 9). Number words in print are for Bloom only.
+    const pot      = '<img src="/assets/images/common/honeypot.png" alt="">';
+    const potGrid  = x => buildGrid(x, pot, 'num-opt-grid');
+
+    // Count: tap each pot once; each tap says the next number.
+    const qCount = { type: 'count', question: 'Tap each pot to count!', count: n, item: pot };
+
+    // How many? See the pots, pick the numeral (every choice can be heard).
+    const qHowMany = {
+      question: 'How many pots?',
+      image: buildGrid(n, pot, 'num-q-grid'),
       options: shuffle([
         { e: String(n), l: String(n), c: true },
-        ...dist1.map(x => ({ e: String(x), l: String(x), c: false }))
+        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
       ])
     };
 
-    // Q2: see numeral → pick word
-    const dist2 = getDist();
-    const q2 = {
-      question: `What is this number called?`,
-      image: String(n),
+    // Find the group: see and hear the numeral, pick the group with that many (to 10; small pots beyond that are unfair).
+    // The groups are not read out (say: false): the child counts them.
+    const qFindGroup = {
+      question: `Find ${n}!`,
+      image: `<span class="num-quiz-big">${n}</span>`,
       options: shuffle([
-        { e: d.word, l: d.word, c: true },
-        ...dist2.map(x => ({ e: NUM_WORDS[x], l: NUM_WORDS[x], c: false }))
+        { e: potGrid(n), l: String(n), say: false, c: true },
+        ...getDist().map(x => ({ e: potGrid(x), l: String(x), say: false, c: false }))
+      ].filter(o => Number(o.l) <= 12))
+    };
+
+    // Numeral recognition (hear it, find it): used above 10.
+    const qNumeral = {
+      question: `Find the number ${n}!`,
+      image: '🔊',
+      options: shuffle([
+        { e: String(n), l: String(n), c: true },
+        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
       ])
     };
 
-    // Q3: see the number word → find the matching numeral. Text only, no counting objects.
-    const dist3 = getDist();
-    const q3 = {
+    // Bloom only: read the number word, find the numeral.
+    const qWord = {
       question: `Find the number "${d.word}"!`,
       image: `<span class="num-quiz-big">${d.word}</span>`,
       options: shuffle([
         { e: String(n), l: String(n), c: true },
-        ...dist3.map(x => ({ e: String(x), l: String(x), c: false }))
+        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
       ])
     };
 
-    return [q1, q2, q3];
+    const third = stageKey === 'bloom' ? qWord : (n <= 10 ? qFindGroup : qNumeral);
+    return [qCount, n <= 10 || stageKey !== 'bloom' ? qHowMany : qNumeral, third];
   },
 
   getQuickPrompts(key) {

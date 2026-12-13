@@ -317,8 +317,10 @@ body::before{content:'';position:fixed;inset:0;background-image:
 body.kid-active .story-actions .next-q-btn{display:none!important;}
 /* Kid Mode: each answer can be heard before choosing. */
 #kidActivityWrap .quiz-option{position:relative;}
-#kidActivityWrap .quiz-option .opt-say{position:absolute;top:6px;inset-inline-end:6px;width:44px;height:44px;border-radius:50%;
-  background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.18);font-size:20px!important;line-height:44px;text-align:center;cursor:pointer;}
+#kidActivityWrap .quiz-option .opt-say{position:absolute;top:4px;inset-inline-end:4px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.18);font-size:17px!important;line-height:36px;text-align:center;cursor:pointer;}
+/* a bigger invisible touch area around the small speaker */
+#kidActivityWrap .quiz-option .opt-say::before{content:'';position:absolute;inset:-6px;}
 #kidActivityWrap .quiz-option[disabled] .opt-say{opacity:.5;}
 /* Youngest stage: after one miss the right answer gently pulses. */
 #kidActivityWrap .quiz-option.hint-pulse{animation:lhHint 1.1s ease-in-out infinite;border-color:var(--leaf,#66BB6A)!important;}
@@ -331,3 +333,31 @@ body.kid-active .story-actions .next-q-btn{display:none!important;}
 body:not(.kid-active) .flashcard-front{overflow:hidden;}
 body:not(.kid-active) #cardEmoji > span[style*="font-size"]{font-size:clamp(96px,14vw,150px)!important;}
 body:not(.kid-active) #cardEmoji{margin-bottom:0;}
+
+/* ── Task type: tap to count ── */
+.quiz-options.is-count,#kidActivityWrap .quiz-options.is-count{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+#quizImage[hidden]{display:none!important;}
+#kidActivityWrap .count-pad{max-width:min(92vw,640px);}
+#kidActivityWrap .count-xs{--co:clamp(44px,min(15vw,8.5dvh),64px);}
+#kidActivityWrap .count-sm{--co:clamp(52px,min(17vw,11dvh),84px);}
+#kidActivityWrap .count-md{--co:clamp(64px,min(22vw,13dvh),104px);}
+#kidActivityWrap .count-lg{--co:clamp(84px,min(26vw,17dvh),140px);}
+.count-pad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 auto;max-width:560px;}
+.count-obj{position:relative;border:3px dashed var(--comb,#F5D78A);background:#fff;border-radius:18px;padding:6px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;transition:transform .15s,background .15s,border-color .15s;
+  width:var(--co,84px);height:var(--co,84px);touch-action:manipulation;}
+.count-obj img{width:78%;height:78%;object-fit:contain;pointer-events:none;}
+.count-lg{--co:clamp(84px,20vw,120px);} .count-md{--co:clamp(68px,16vw,96px);} .count-sm{--co:clamp(56px,14vw,76px);} .count-xs{--co:clamp(48px,12vw,60px);gap:8px;}
+.count-obj.counted{background:var(--wax,#FFE9A8);border-style:solid;border-color:var(--honey,#F5A623);transform:scale(.94);}
+.count-obj.counted::after{content:attr(data-n);position:absolute;top:-8px;inset-inline-end:-8px;min-width:26px;height:26px;border-radius:13px;
+  background:var(--honey,#F5A623);color:#fff;font:700 15px/26px 'Fredoka',sans-serif;text-align:center;padding:0 4px;}
+.count-total{order:-1;text-align:center;font:700 clamp(30px,6vw,48px)/1.1 'Baloo 2','Fredoka',sans-serif;color:var(--honey-dark,#D97706);min-height:1.15em;}
+@media (prefers-reduced-motion:reduce){.count-obj{transition:none;}}
+/* Quantity pictures inside a question and inside the choices */
+.num-q-grid img{width:clamp(34px,7vw,56px);height:auto;}
+.num-opt-grid{display:inline-flex;flex-direction:column;gap:2px;align-items:center;}
+.num-opt-grid .num-grid-row{display:flex;gap:2px;justify-content:center;}
+.num-opt-grid img{width:clamp(18px,3.4vw,30px);height:auto;display:block;}
+#kidActivityWrap .quiz-option .num-opt-grid img{width:clamp(16px,3.2dvh,30px);}
+#kidActivityWrap .count-total{color:#B45309;}
+#kidActivityWrap #tab-quiz:has(.is-count) #quizQuestion{margin-top:clamp(52px,9dvh,110px);}
