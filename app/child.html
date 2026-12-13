@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>LearnHives: progress</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐝</text></svg>" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/parent.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;margin:8px 0 20px;}
+    .who{display:flex;align-items:center;gap:14px;}
+    .avatar{width:64px;height:64px;border-radius:50%;background:var(--p-honey-soft);display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;}
+    .week{margin-bottom:16px;}
+    .week-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+    .big{font-family:var(--p-display);font-size:32px;font-weight:700;line-height:1;}
+    .chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;}
+    .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+    .col b{display:block;width:100%;max-width:40px;background:var(--p-honey);border-radius:8px 8px 4px 4px;min-height:4px;}
+    .col b.zero{background:var(--p-line);}
+    .col span{font-size:12px;color:var(--p-ink-2);font-weight:700;}
+    .col em{font-style:normal;font-size:12px;color:var(--p-ink);font-weight:700;}
+    .subj-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+    .subj-ic{font-size:30px;width:48px;height:48px;border-radius:12px;background:var(--p-honey-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .subj-name{font-family:var(--p-display);font-weight:700;font-size:19px;}
+    .row{margin-top:10px;font-size:15px;}
+    .row strong{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--p-ink-2);margin-bottom:2px;}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+    .empty{text-align:center;padding:32px 20px;}
+    .note{margin-top:20px;font-size:14px;color:var(--p-ink-2);}
+    [hidden]{display:none!important;}
+  </style>
+</head>
+<body>
+<div class="p-wrap">
+  <nav class="p-nav" aria-label="Main">
+    <a class="p-logo" href="/app/dashboard.html"><span aria-hidden="true">🐝</span> LearnHives</a>
+    <div class="p-nav-links">
+      <a class="p-link" href="/app/dashboard.html">My children</a>
+    </div>
+  </nav>
+
+  <p id="status" class="p-muted">Loading…</p>
+
+  <main id="page" hidden>
+    <section class="hero">
+      <div class="who">
+        <div class="avatar" id="avatar" aria-hidden="true">🐝</div>
+        <div>
+          <h1 class="p-h1" id="childName"></h1>
+          <div class="p-muted" id="childMeta"></div>
+        </div>
+      </div>
+      <button class="p-btn p-btn-primary" id="handBtn" type="button"></button>
+    </section>
+
+    <section class="p-card week" aria-labelledby="weekTitle">
+      <div class="week-top">
+        <h2 class="p-h2" id="weekTitle" style="margin:0">This week</h2>
+        <div><span class="big" id="weekMinutes">0</span> <span class="p-muted">minutes of learning</span></div>
+      </div>
+      <div class="chart" id="chart" role="img"></div>
+    </section>
+
+    <h2 class="p-h2">Subjects</h2>
+    <div class="grid" id="subjects"></div>
+    <p class="note">Progress is saved on this device for now. It will follow your child across devices once accounts sync progress.</p>
+  </main>
+</div>
+
+<script type="module">
+  import { SUBJECTS, STAGE_NAMES, stageForAge, itemsFor } from '/js/subjects.js';
+  import { childSummary, setActiveChild } from '/js/progress-store.js';
+
+  const SUPABASE_URL = 'https://oyipfnllzdvauxmbcshx.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_NWbXbpid0odCmxHj2UTcrw_3jxtcQ2B';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const CHAR_EMOJIS = { buzz: '🐝', honey: '🍯', flora: '🌸', petal: '🌺' };
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function whenText(ts) {
+    if (!ts) return 'Not started';
+    const days = Math.floor((Date.now() - ts) / 86400000);
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return days + ' days ago';
+    return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  function listText(items, max = 8) {
+    if (!items.length) return '';
+    const shown = items.slice(0, max).join(', ');
+    return items.length > max ? `${shown} and ${items.length - max} more` : shown;
+  }
+
+  async function main() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { location.href = '/app/login.html'; return; }
+
+    const id = new URLSearchParams(location.search).get('c') || '';
+    const { data: child } = await db.from('children').select('*').eq('id', id).single();
+    if (!child) { $('status').textContent = "We couldn't find that child. Go back to My children."; return; }
+
+    const stage = stageForAge(child.age);
+    const name  = String(child.name || '');
+    document.title = `LearnHives: ${name}'s progress`;
+    $('avatar').textContent    = CHAR_EMOJIS[child.character] || '🐝';
+    $('childName').textContent = name;
+    $('childMeta').textContent = `Age ${Number(child.age)} · ${STAGE_NAMES[stage]} stage`;
+    $('handBtn').textContent   = `Hand to ${name}`;
+
+    const sum = childSummary(child.id);
+
+    // This week
+    const total = sum.minutes.reduce((a, d) => a + d.minutes, 0);
+    $('weekMinutes').textContent = total;
+    const max = Math.max(1, ...sum.minutes.map(d => d.minutes));
+    const chart = $('chart');
+    chart.setAttribute('aria-label', `Minutes per day this week: ` + sum.minutes.map(d => `${new Date(d.day).toLocaleDateString('en-GB', { weekday: 'long' })} ${d.minutes}`).join(', '));
+    for (const d of sum.minutes) {
+      const col = el('div', 'col');
+      col.appendChild(el('em', null, d.minutes ? String(d.minutes) : ''));
+      const bar = el('b', d.minutes ? '' : 'zero'); bar.style.height = Math.max(4, Math.round(d.minutes / max * 90)) + '%';
+      col.appendChild(bar);
+      col.appendChild(el('span', null, new Date(d.day).toLocaleDateString('en-GB', { weekday: 'short' })));
+      chart.appendChild(col);
+    }
+
+    // Subjects
+    const grid = $('subjects');
+    let firstUrl = null;
+    for (const s of SUBJECTS) {
+      if (!s.config.stages[stage]) continue;        // not taught at this stage
+      firstUrl ||= s.url;
+      const items = itemsFor(s, stage);
+      const prog  = sum.lessons[s.key] || {};
+      const mine  = items.map(k => ({ k, p: prog[k] && prog[k].stage === stage ? prog[k] : null }));
+      const done  = mine.filter(x => x.p?.completed).map(x => x.k);
+      const going = mine.filter(x => x.p && !x.p.completed).map(x => x.k);
+      const last  = Math.max(0, ...mine.map(x => x.p?.ts || 0));
+
+      const card = el('article', 'p-card');
+      const top = el('div', 'subj-top');
+      top.appendChild(el('div', 'subj-ic', s.icon));
+      const t = el('div'); t.appendChild(el('div', 'subj-name', s.name));
+      t.appendChild(el('div', 'p-muted p-small', `${done.length} of ${items.length} finished · ${whenText(last)}`));
+      top.appendChild(t); card.appendChild(top);
+      const bar = el('div', 'p-bar'); const fill = el('i'); fill.style.width = Math.round(done.length / items.length * 100) + '%'; bar.appendChild(fill); card.appendChild(bar);
+
+      if (done.length) { const r = el('div', 'row'); r.appendChild(el('strong', null, 'Doing well')); r.appendChild(el('span', null, listText(done))); card.appendChild(r); }
+      if (going.length) { const r = el('div', 'row'); r.appendChild(el('strong', null, 'Worth practising')); r.appendChild(el('span', null, listText(going))); card.appendChild(r); }
+      if (!done.length && !going.length) card.appendChild(el('div', 'row p-muted', 'Not started yet.'));
+
+      const acts = el('div', 'actions');
+      const prev = el('a', 'p-btn p-btn-quiet', 'Preview lesson'); prev.href = s.url; acts.appendChild(prev);
+      card.appendChild(acts);
+      grid.appendChild(card);
+    }
+
+    $('handBtn').addEventListener('click', () => {
+      setActiveChild({ id: child.id, name, stage });
+      // The kid Hive map replaces this once it is built; until then, the first subject in Kid Mode.
+      if (firstUrl) location.href = firstUrl + '?kid=1';
+    });
+
+    $('status').hidden = true;
+    $('page').hidden = false;
+  }
+  main().catch(() => { $('status').textContent = 'Something went wrong. Please refresh the page.'; });
+</script>
+</body>
+</html>

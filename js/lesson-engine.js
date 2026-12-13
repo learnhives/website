@@ -81,6 +81,8 @@ export function startLesson(config) {
     loadItem(getStageItems(currentStage)[0]);
     window.onbeforeprint = buildWorksheet;
     injectKidModeDom();
+    // Opened from "Hand to <child>": go straight into Kid Mode (the lesson is the child's screen).
+    if (_params.get('kid') === '1') enterKidMode();
   });
 
   // ── ITEM STRIP ──

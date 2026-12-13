@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Hive — LearnHives Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/fonts.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -73,6 +73,13 @@
   .child-emoji { font-size:3rem; display:block; margin-bottom:0.75rem; }
   .child-name { font-weight:800; font-size:1.1rem; color:var(--dark); margin-bottom:0.25rem; }
   .child-age { font-size:0.85rem; color:#888; margin-bottom:0.75rem; }
+  .child-progress { text-align:left; margin:0 0 0.9rem; font-size:0.85rem; color:#5C4A2E; }
+  .cp-stage { font-weight:700; text-align:center; margin-bottom:0.5rem; }
+  .cp-row { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin-top:6px; }
+  .cp-name { font-weight:700; color:#2B2111; }
+  .cp-bar { grid-column:1 / -1; height:8px; background:#FFF1D6; border-radius:99px; overflow:hidden; }
+  .cp-bar i { display:block; height:100%; background:#F5A623; border-radius:99px; }
+  .progress-link { display:block; margin-top:0.6rem; font-weight:700; color:#B45309; font-size:0.9rem; }
   .start-btn {
     background:var(--honey); color:white; border:none;
     padding:0.5rem 1.2rem; border-radius:50px;
@@ -270,8 +277,17 @@
       card.appendChild(makeEl('span', 'child-emoji', CHAR_EMOJIS[child.character] || '🐝'))
       card.appendChild(makeEl('div', 'child-name', child.name))
       card.appendChild(makeEl('div', 'child-age', Number(child.age) + ' years old'))
-      card.appendChild(makeEl('button', 'start-btn', 'Start Learning 🍯'))
+      // Parent sees progress, not lesson content (Abhi, 13 Dec 2026)
+      const prog = makeEl('div', 'child-progress', '')
+      card.appendChild(prog)
+      const hand = makeEl('button', 'start-btn', 'Hand to ' + child.name)
+      hand.type = 'button'
+      card.appendChild(hand)
+      const more = makeEl('a', 'progress-link', 'See progress')
+      more.href = '/app/child.html?c=' + encodeURIComponent(child.id)
+      card.appendChild(more)
       grid.appendChild(card)
+      fillChildCard(child, prog, hand)
     })
 
     // Add child button
@@ -281,6 +297,37 @@
     addCard.appendChild(makeEl('span', 'add-icon', '➕'))
     addCard.appendChild(makeEl('div', 'add-text', 'Add a child'))
     grid.appendChild(addCard)
+  }
+
+  // ── Child card: this week + per-subject progress, and "Hand to <child>" ──
+  async function fillChildCard(child, progEl, handBtn) {
+    try {
+      const [{ SUBJECTS, STAGE_NAMES, stageForAge, itemsFor }, store] = await Promise.all([
+        import('/js/subjects.js'), import('/js/progress-store.js')])
+      const stage = stageForAge(child.age)
+      const sum = store.childSummary(child.id)
+      const mins = sum.minutes.reduce((a, d) => a + d.minutes, 0)
+      progEl.appendChild(makeEl('div', 'cp-stage', STAGE_NAMES[stage] + ' stage · ' + mins + ' min this week'))
+      let firstUrl = null
+      for (const s of SUBJECTS) {
+        if (!s.config.stages[stage]) continue
+        firstUrl = firstUrl || s.url
+        const items = itemsFor(s, stage)
+        const p = sum.lessons[s.key] || {}
+        const done = items.filter(k => p[k] && p[k].stage === stage && p[k].completed).length
+        const row = makeEl('div', 'cp-row', '')
+        row.appendChild(makeEl('span', 'cp-name', s.icon + ' ' + s.name))
+        row.appendChild(makeEl('span', 'cp-count', done + ' of ' + items.length))
+        const bar = makeEl('div', 'cp-bar', ''); const fill = makeEl('i', '', '')
+        fill.style.width = Math.round(done / items.length * 100) + '%'
+        bar.appendChild(fill); row.appendChild(bar)
+        progEl.appendChild(row)
+      }
+      handBtn.addEventListener('click', () => {
+        store.setActiveChild({ id: child.id, name: child.name, stage })
+        if (firstUrl) location.href = firstUrl + '?kid=1'
+      })
+    } catch (e) { /* progress is a nice-to-have; the card still works */ }
   }
 
   // ── Add child ─────────────────────────────────────
