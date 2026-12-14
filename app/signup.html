@@ -125,7 +125,9 @@
         email,
         password,
         options: {
-          data: { full_name: fullName }
+          data: { full_name: fullName },
+          // The "confirm your email" link comes back to this same site's log in page (works on previews too)
+          emailRedirectTo: location.origin + '/app/login.html'
         }
       })
 
