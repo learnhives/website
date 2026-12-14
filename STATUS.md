@@ -77,7 +77,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 1. Pricing: plan prices (indicative Free / $9.99 / $14.99), what each plan includes, trial length, card or no card (D9; `docs/no-card-trial-plan.md`).
 2. Voices: pre-generated AI voice files (no voice artist) chosen from the sample; Abhi's phonics recordings in place; any new voice provider listed in the legal register.
 3. Buddy art: illustrator redraw of the 6 buddies (puppy, kitten, bunny, duckling, panda, monkey) and their names.
-4. Supabase: restored, service key in Vercel, progress tables live, progress / PIN / buddy moved from the device to the account.
+4. Supabase (new Mumbai project): `supabase/schema.sql` run, keys in Vercel, pages pointed at it, progress / settings / buddy moved from the device to the account, sign up + log in + reset tested.
 5. Legal: privacy, terms, refunds, consent at sign-up (D6), "delete my child's data" (D5), legal register current, lawyer sign-off (C17).
 6. Landing and pricing copy: every claim true (no invented numbers, reviews, features or subjects).
 7. All subjects built and rubric-checked in English (rebalanced list, phonics for every stage); Hindi and Bengali helper language reviewed by Abhi.
