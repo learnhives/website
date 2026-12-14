@@ -101,20 +101,37 @@
       font-size: 0.9rem;
     }
   </style>
+<style>
+    .app-nav { display:none; gap:6px 18px; flex-wrap:wrap; align-items:center; }
+    .app-nav a, .app-nav button { font:700 1rem 'Nunito',sans-serif; color:var(--dark); text-decoration:none; background:none; border:0; cursor:pointer; padding:10px 4px; min-height:44px; display:inline-flex; align-items:center; }
+    .app-nav a[aria-current] { border-bottom:3px solid var(--honey); }
+    header { flex-wrap:wrap; gap:6px 16px; }
+    body.signed-in .app-nav { display:flex; }
+    body.signed-in .guest-nav { display:none; }
+    .plan-note { text-align:center; color:#666; font-size:0.9rem; margin:10px 0 0; min-height:1.2em; }
+    @media (max-width:520px){ header{ padding:0.75rem 1rem; } }
+  </style>
 <script src="/js/preview-mode.js"></script>
+<script src="/js/demo-supabase.js"></script>
 </head>
 <body>
 
 <header>
-  <a href="/index.html" class="logo">🐝 LearnHives</a>
-  <a href="/app/login.html" style="font-weight:700;color:var(--dark);text-decoration:none;">Log in</a>
+  <a href="/index.html" class="logo" id="logoLink">🐝 LearnHives</a>
+  <a href="/app/login.html" class="guest-nav" style="font-weight:700;color:var(--dark);text-decoration:none;">Log in</a>
+  <nav class="app-nav" aria-label="Main">
+    <a href="/app/dashboard.html">My children</a>
+    <a href="/app/settings.html">Settings</a>
+    <a href="/app/pricing.html" aria-current="page">Plans</a>
+    <button type="button" id="logoutBtn">Log out</button>
+  </nav>
 </header>
 
 <div class="hero">
   <h1>Simple, honest pricing 🍯</h1>
   <p>Start free. Upgrade when you're ready.</p>
   <div class="trial-badge">🎉 Free trial on paid plans</div>
-  <p style="margin-top:12px;font-size:0.95rem;opacity:.85">Prices, plan contents and trial length are indicative and will be confirmed before launch.</p>
+  <p style="margin-top:12px;font-size:0.95rem;opacity:.85">Prices, plan contents, limits, trial length and refund terms are indicative. Limits are not switched on yet. Everything will be confirmed before launch.</p>
 </div>
 
 <div class="plans">
@@ -127,10 +144,10 @@
     <ul class="features">
       <li>5 activities per day</li>
       <li>1 child profile</li>
-      <li>Buzz the Bee AI tutor</li>
-      <li>Alphabet & Numbers subjects</li>
+      <li>Everything read out loud</li>
+      <li>A starter set of subjects</li>
     </ul>
-    <button class="plan-btn btn-free" onclick="window.location.href='/app/signup.html'">Sign up free</button>
+    <button class="plan-btn btn-free" id="freeBtn" onclick="window.location.href='/app/signup.html'">Sign up free</button>
   </div>
 
   <!-- FAMILY -->
@@ -142,7 +159,7 @@
     <ul class="features">
       <li>Unlimited activities</li>
       <li>Up to 3 child profiles</li>
-      <li>All 14 subjects</li>
+      <li>All 14 subjects (at launch)</li>
       <li>All 6 buddies</li>
       <li>Progress tracking</li>
           </ul>
@@ -156,18 +173,17 @@
     <div class="plan-desc">For power users</div>
     <ul class="features">
       <li>Everything in Family</li>
-      <li>Detailed progress reports</li>
-      <li>Priority support</li>
-      <li>Early access to new features</li>
+      <li>Extras to be confirmed before launch</li>
     </ul>
     <button class="plan-btn btn-paid" onclick="subscribe('family_plus')">Start free trial</button>
   </div>
 
 </div>
+<p class="plan-note" id="planNote" role="status"></p>
 
 <footer>
   <p>🐝 LearnHives · Questions? Email <a href="mailto:hello@learnhives.com">hello@learnhives.com</a></p>
-  <p style="margin-top:0.5rem;">Cancel anytime · 7-day refund policy · No contracts</p>
+  <p style="margin-top:0.5rem;">Cancellation and refund terms will be published before launch.</p>
 </footer>
 
 <script>
@@ -181,7 +197,25 @@
     family_plus: 'price_1TfG0U0VmqypFEijqZrBOuF8',
   }
 
+  // A logged-in parent keeps the parent menu here, so Plans is part of the app and not a way out of it.
+  let pretend = false
+  try { pretend = !!window.LH_PREVIEW && sessionStorage.getItem('lh_demo') === '1' } catch (e) {}
+  db.auth.getSession().then(({ data: { session } }) => {
+    if (!session) return
+    document.body.classList.add('signed-in')
+    document.getElementById('logoLink').href = '/app/dashboard.html'
+    const free = document.getElementById('freeBtn')
+    free.textContent = 'Back to my children'
+    free.onclick = () => { location.href = '/app/dashboard.html' }
+  })
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try { await db.auth.signOut() } catch (e) {}
+    try { sessionStorage.removeItem('lh_active_child') } catch (e) {}
+    location.href = '/'
+  })
+
   async function subscribe(plan) {
+    if (pretend) { document.getElementById('planNote').textContent = 'The pretend family cannot buy a plan. Nothing was charged.'; return }
     const { data: { session } } = await db.auth.getSession()
 
     if (!session) {

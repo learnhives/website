@@ -72,6 +72,11 @@
     </div>
 
     <h2 class="p-h2">Your children</h2>
+    <ol id="firstSteps" class="p-muted" hidden style="margin:0 0 16px 20px;line-height:1.7">
+      <li>Add your child's first name and age.</li>
+      <li>Pick a buddy and a scene together in Settings.</li>
+      <li>Press "Hand to" and set your grown-up PIN. Your child's screen opens.</li>
+    </ol>
     <div class="children-grid" id="childrenGrid"></div>
   </div>
 </main>
@@ -162,6 +167,9 @@
 
     const grid = document.getElementById('childrenGrid')
     grid.innerHTML = ''
+
+    // A new parent sees what to do first.
+    document.getElementById('firstSteps').hidden = !!(children && children.length)
 
     children?.forEach(child => {
       // Built with textContent only: a name (or any other value) from the database can never

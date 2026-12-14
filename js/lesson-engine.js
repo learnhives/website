@@ -695,6 +695,7 @@ export function startLesson(config) {
   // ── PROGRESS STORAGE ──
   // Progress is kept per child (js/progress-store.js), so siblings on one device don't share stars.
   function saveProgress(completed = itemCompleted) {
+    if (!KID.active) return;   // a parent looking through a lesson is not the child's practice
     writeItem(CHILD.id, config.lessonKey, currentKey, currentStage, {
       seenCards: [...seenCards], answeredQuestions: [...answeredQuestions], storyDone, completed,
       firstTry: [...firstTry], ftDays,
@@ -776,7 +777,9 @@ export function startLesson(config) {
     // Fullscreen on document root (broader support); scroll trick as iOS fallback for address bar
     const fsEl = document.documentElement;
     const rfs = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen || fsEl.mozRequestFullScreen || fsEl.msRequestFullscreen;
-    rfs?.call(fsEl).catch(() => {});
+    // Browsers only allow full screen straight after a tap ("Hand to child"). Arriving from the Hive is a page
+    // load, not a tap, so asking there only logs a warning.
+    if (navigator.userActivation?.isActive) rfs?.call(fsEl)?.catch?.(() => {});
     setTimeout(() => window.scrollTo(0, 1), 80);
     document.body.classList.add('kid-active');
     startBuzzWiggle();
@@ -1418,6 +1421,12 @@ export function startLesson(config) {
         -webkit-user-select: none; user-select: none; touch-action: none;
         flex-shrink: 0;
       }
+      #kidHiveBtn {
+        font-size: 26px; width: 52px; height: 52px; border-radius: 50%; border: 0; flex-shrink: 0;
+        background: rgba(255,255,255,.92); box-shadow: 0 2px 6px rgba(0,0,0,.18); cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #kidHiveBtn[hidden] { display: none; }
       #kidLockBtn.holding {
         background: rgba(212,112,10,.15); border-color: var(--amber);
         animation: kid-lock-pulse 3s linear forwards;
@@ -1901,6 +1910,7 @@ export function startLesson(config) {
       <div id="kidHeader">
         <button id="kidLockBtn" aria-label="Hold 3 seconds to exit kid mode">🔒</button>
         <div id="kidProgressPlaceholder" aria-hidden="true"></div>
+        <button id="kidHiveBtn" type="button" aria-label="Back to the Hive" hidden>🏠</button>
       </div>
       <div id="kidActivityWrap" aria-live="polite"></div>
       <div id="kidDoneScreen">
@@ -2047,6 +2057,10 @@ export function startLesson(config) {
     document.getElementById('kidLockBtn').addEventListener('pointerup',    kidLockEnd);
     document.getElementById('kidLockBtn').addEventListener('pointerleave', kidLockEnd);
     document.getElementById('kidLockBtn').addEventListener('pointercancel',kidLockEnd);
+    // A child can leave a sitting for another honeycomb at any time (finished items are already saved).
+    const hiveBtn = document.getElementById('kidHiveBtn');
+    hiveBtn.hidden = !FROM_HIVE;
+    hiveBtn.addEventListener('click', () => { stopSpeech(); location.href = '/app/kid.html'; });
     document.getElementById('kidBackBtn').addEventListener('click', kidBack);
     document.getElementById('kidFwdBtn').addEventListener('click',  kidAdvance);
     document.getElementById('kidNextItemBtn').addEventListener('click', kidNextItem);

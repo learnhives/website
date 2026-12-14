@@ -14,7 +14,7 @@
   //   real account: after "Test real sign-up" (or using the log in / sign up forms), the real Supabase project is used
   var path = location.pathname;
   var home = path === '/' || path === '/index.html';
-  var auth = /\/app\/(login|signup|reset)\.html$/.test(path);
+  var auth = /\/app\/(login|signup|reset|update-password)\.html$/.test(path);
   var setReal = function (on) { try { if (on) localStorage.setItem('lh_real', '1'); else localStorage.removeItem('lh_real'); } catch (e) {} };
   // Arriving from the confirmation email (or a reset link) means a real account is in use.
   if (auth && /access_token=|[?&]code=|type=(signup|recovery)/.test(location.hash + location.search)) setReal(true);

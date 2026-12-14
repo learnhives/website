@@ -70,6 +70,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
    `SUPABASE_SERVICE_ROLE_KEY` = the new **secret** key (never share it in chat). Unchanged, just check they exist:
    `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
    (Publishable key received 14 Dec; the pages on `site/full-build` use it.)
+2a. After the 14 Dec end-to-end fixes: a real sign-up test on the preview (never run against the real Supabase); check the Supabase redirect list covers `/app/update-password.html` on the preview and on learnhives.com; decide D5 (delete a child / account, and whether "Clear progress" also clears the account copy) and D6 (consent, legal pages); `main` still serves the old app pages under `/app/` (they point at the abandoned Supabase project).
 3. Branch protection on `main` (require a PR, block force pushes). Remove `learnhives-legacy` from the org.
 4. Say "start" for the engine work in the project chat.
 

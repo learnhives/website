@@ -81,6 +81,14 @@
   const { createClient } = supabase
   const db = createClient(SUPABASE_URL, SUPABASE_KEY)
 
+  // After "Forgot PIN?" the parent has been signed out: say why they are here.
+  const q = new URLSearchParams(location.search)
+  if (q.get('pin') === 'reset') {
+    showError('You have been logged out because the PIN was forgotten. Log in with your password, then set a new PIN.')
+  } else if (q.get('password') === 'updated') {
+    showError('Your password is changed. Log in with the new one.'); const m = document.getElementById('errorMsg'); m.style.background = '#E5FFE9'; m.style.color = '#1D6A3A'
+  }
+
   // If already logged in → go to dashboard
   db.auth.getSession().then(({ data: { session } }) => {
     if (session) window.location.href = '/app/dashboard.html'

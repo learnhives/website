@@ -62,7 +62,7 @@
     btn.textContent = '⏳ Sending...'
 
     const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://www.learnhives.com/app/update-password.html'
+      redirectTo: location.origin + '/app/update-password.html'
     })
 
     if (error) {

@@ -105,7 +105,7 @@
     width:130px; text-align:center;
     box-shadow:0 8px 30px rgba(0,0,0,0.1);
     border: 2px solid var(--gold);
-    animation:float 3s ease-in-out infinite; cursor:pointer; transition:transform 0.2s;
+    animation:float 3s ease-in-out infinite; transition:transform 0.2s;
   }
   .character-card:nth-child(2){animation-delay:0.5s}
   .character-card:nth-child(3){animation-delay:1s}
@@ -144,14 +144,13 @@
   @media (min-width:1000px){ .subjects-grid{ grid-template-columns:repeat(5,1fr); } }
   .subject-card {
     border-radius:var(--radius); padding:2rem 1.5rem; text-align:center;
-    cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+    transition:transform 0.2s, box-shadow 0.2s;
     box-shadow:0 4px 16px rgba(0,0,0,0.07); position:relative; overflow:hidden;
   }
   .subject-card::before {
     content:'⬡'; position:absolute; top:-14px; right:-10px;
     font-size:5rem; opacity:0.07; color:var(--dark); line-height:1;
   }
-  .subject-card:hover { transform:translateY(-8px) rotate(-1deg); box-shadow:0 12px 30px rgba(0,0,0,0.12); }
   .subject-card.s1{background:#FFF3D0} .subject-card.s2{background:#D9F0FF}
   .subject-card.s3{background:#D9FFE7} .subject-card.s4{background:#FFE5CC}
   .subject-card.s5{background:#EDD9FF} .subject-card.s6{background:#FFE0EC}
@@ -334,7 +333,6 @@
   <ul>
     <li><a href="#subjects">Subjects</a></li>
     <li><a href="#features">Features</a></li>
-    <li><a href="#demo">Try It</a></li>
     <li><a href="/app/login.html">Log in</a></li>
     <li><a href="/app/signup.html" class="nav-cta">Sign up free</a></li>
   </ul>
@@ -342,12 +340,12 @@
 
 <!-- HERO -->
 <div class="hero hex-bg">
-  <div class="hero-badge">🐝 AI-Powered Learning for Ages 2–6</div>
+  <div class="hero-badge">🐝 Playful learning for ages 2–6</div>
   <h1>Where little minds <em>buzz</em> with knowledge</h1>
-  <p>LearnHives uses gentle AI to teach letters, numbers, colours and more — through playful bee adventures your child will adore.</p>
+  <p>LearnHives helps your child practise letters, numbers and more in short, playful sittings, with a friendly voice that reads everything out loud.</p>
   <div class="hero-btns">
     <a href="/app/signup.html" class="btn-primary">🍯 Sign up free</a>
-    <a href="#subjects" class="btn-secondary">Explore the Hive</a>
+    <a href="#subjects" class="btn-secondary">See the subjects</a>
   </div>
   <div class="hero-characters">
     <div class="character-card">
@@ -378,7 +376,7 @@
   <div class="center">
     <span class="section-label">⬡ The Learning Hive</span>
     <h2 class="section-title">Fourteen Honeycombs of Knowledge</h2>
-    <p class="section-sub">Every hexagon in our hive holds a subject, made for ages 2–6: flashcards, quizzes and short stories, with a buddy who talks your child through each one.</p>
+    <p class="section-sub">Every hexagon in our hive holds a subject, made for ages 2–6: flashcards, quizzes and short stories, all read out loud.</p>
   </div>
   <div class="subjects-grid">
     <div class="subject-card s1"><span class="subject-emoji">🔤</span><div class="subject-name">Sounds &amp; Letters</div></div>
@@ -417,9 +415,9 @@
 <section style="background:var(--soft);">
   <div class="ai-section">
     <div>
-      <span class="section-label">🐝 AI Bee Tutor</span>
-      <h2 class="section-title" style="font-family:'Fredoka One',cursive;font-size:2.4rem;">Your child's patient, kind, always-buzzing teacher</h2>
-      <p class="section-sub">Buzz and the buddies use short, simple sentences, celebrate every try, and never make a child feel bad for a wrong answer. Children tap picture buttons: they never type, and nothing they say is recorded.</p>
+      <span class="section-label">🐝 Buzz and the buddies</span>
+      <h2 class="section-title" style="font-family:'Fredoka One',cursive;font-size:2.4rem;">A patient, kind voice for every try</h2>
+      <p class="section-sub">Buzz and the buddies use short, simple sentences that were written and checked by people, celebrate every try, and never make a child feel bad for a wrong answer. Children tap picture buttons: they never type, and nothing they say is recorded.</p>
       <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1.5rem;">
         <div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.85);font-size:0.95rem;"><span style="background:#6BCB77;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">✓</span>Speaks in simple, joyful language</div>
         <div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.85);font-size:0.95rem;"><span style="background:#6BCB77;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;">✓</span>Two gentle tries, then the answer is shown</div>
@@ -433,42 +431,15 @@
           <div class="chat-avatar">🐝</div>
           <div>
             <div class="chat-name">Buzz the Bee</div>
-            <div class="chat-status">● Online and ready to buzz!</div>
+            <div class="chat-status">Reads every question out loud</div>
           </div>
         </div>
-        <div class="bubble ai">🌟 Hiya! I'm Buzz! Today we're buzzing to the letter <strong>B</strong> — just like <em>Bee</em>! Can you think of something else that starts with B?</div>
-        <div class="bubble user">🦋 Tapped: “Butterfly”</div>
-        <div class="bubble ai">BUZZ-TASTIC! 🎉 B-B-BUTTERFLY! You're amazing! <strong>B</strong> makes the "buh" sound. And bees start with B too — that's ME! 🐝</div>
-        <div class="chat-input-bar">
-          <span>Tap a picture to answer</span>
-          <button class="send-btn">➤</button>
-        </div>
+        <div class="bubble ai">How many apples can you see? 🍎🍎🍎 Tap each one to count.</div>
+        <div class="bubble user">Tapped: 1, 2, 3</div>
+        <div class="bubble ai">Well done! 🎉 You counted <strong>three</strong> apples.</div>
+        <div class="chat-input-bar"><span>Children tap to answer. They never type.</span></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- LIVE DEMO -->
-<section id="demo" style="background:white;">
-  <div class="center">
-    <span class="section-label">🍯 Try the Hive Live</span>
-    <h2 class="section-title">Ask Buzz Anything!</h2>
-    <p class="section-sub">Pick a topic and see how LearnHives' AI explains it in a way that's perfect for little bees.</p>
-  </div>
-  <div class="demo-container">
-    <div class="demo-controls">
-      <button class="topic-btn active" data-topic="letter-b">🔤 Letter B</button>
-      <button class="topic-btn" data-topic="number-5">🔢 Number 5</button>
-      <button class="topic-btn" data-topic="yellow">🟡 Yellow</button>
-      <button class="topic-btn" data-topic="bees">🐝 Bees &amp; Honey</button>
-      <button class="topic-btn" data-topic="flowers">🌸 Flowers</button>
-    </div>
-    <div class="demo-output" id="demoOutput">
-      <span class="ai-label">🐝 Buzz says...</span>
-      <div id="demoText" style="color:#888;font-style:italic;">Pick a topic above, then press the button to ask Buzz!</div>
-      <div class="loader" id="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-    </div>
-    <button class="ask-btn" id="askBtn">🍯 Ask Buzz!</button>
   </div>
 </section>
 
@@ -480,7 +451,7 @@
   </div>
   <div class="features-grid">
     <div class="feature-card"><div class="feature-icon">🔒</div><div><div class="feature-title">Safe &amp; Child-First</div><p class="feature-desc">No ads, no strangers, no scary content. Children tap picture prompts that were written for little ones.</p></div></div>
-    <div class="feature-card"><div class="feature-icon">🗣️</div><div><div class="feature-title">Buddies Who Talk</div><p class="feature-desc">Your child's buddy reads everything out loud, so children who can't read yet can follow along.</p></div></div>
+    <div class="feature-card"><div class="feature-icon">🗣️</div><div><div class="feature-title">Everything Read Out Loud</div><p class="feature-desc">Questions, choices and stories are read out loud, so children who can't read yet can follow along.</p></div></div>
     <div class="feature-card"><div class="feature-icon">📈</div><div><div class="feature-title">Progress for Parents</div><p class="feature-desc">A calm parent view shows what your child finished and where a little more practice would help. No rankings, no comparisons.</p></div></div>
     <div class="feature-card"><div class="feature-icon">🔒</div><div><div class="feature-title">Grown-up PIN</div><p class="feature-desc">Your child can't leave their screen without your 4-number PIN. No ads, ever.</p></div></div>
     <div class="feature-card"><div class="feature-icon">📱</div><div><div class="feature-title">Works Everywhere</div><p class="feature-desc">Made for tablets first, and works on phones and computers too.</p></div></div>
@@ -512,52 +483,5 @@
   <p class="footer-copy">© 2026 LearnHives. Made with 🍯 for curious little minds everywhere.</p>
 </footer>
 
-<script>
-  const topics = document.querySelectorAll('.topic-btn');
-  let selected = "letter-b";   // topic key; the server holds the actual prompts
-
-  topics.forEach(btn => {
-    btn.addEventListener('click', () => {
-      topics.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selected = btn.dataset.topic;
-    });
-  });
-
-  document.getElementById('askBtn').addEventListener('click', async () => {
-    const out = document.getElementById('demoText');
-    const loader = document.getElementById('loader');
-    const btn = document.getElementById('askBtn');
-
-    out.style.display = 'none';
-    loader.classList.add('show');
-    btn.disabled = true;
-    btn.textContent = '⏳ Buzz is thinking...';
-
-    try {
-      const res = await fetch("/api/claude-proxy", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "demo", topic: selected })
-      });
-      const data = await res.json();
-      const reply = data.content?.map(c => c.text || '').join('') || "Oops! Buzz needs a honey break. Try again! 🍯";
-      loader.classList.remove('show');
-      out.style.display = 'block';
-      // Use textContent for the reply so Claude output can never execute as HTML
-      out.innerHTML = '<span class="ai-label">🐝 Buzz says...</span>';
-      const replyDiv = document.createElement('div');
-      replyDiv.textContent = reply;
-      out.appendChild(replyDiv);
-    } catch (e) {
-      loader.classList.remove('show');
-      out.style.display = 'block';
-      out.innerHTML = `<span class="ai-label">🐝 Buzz says...</span><div style="color:#c0392b;">Oops! The hive is busy. Please try again! 🙈</div>`;
-    }
-
-    btn.disabled = false;
-    btn.textContent = '🍯 Ask Buzz!';
-  });
-</script>
 </body>
 </html>

@@ -46,6 +46,28 @@ export function forgetPin() {
   unlock();
 }
 
+/** Sign the parent out on this device. Works offline: the saved session is removed even if the server can't be reached. */
+async function signOutHere() {
+  try {
+    if (window.supabase?.createClient) {
+      const { SUPABASE_URL, SUPABASE_KEY } = await import('./supabase-config.js');
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      await Promise.race([db.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 2500))]);
+    }
+  } catch (e) {}
+  try {
+    for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k);
+    sessionStorage.removeItem('lh_active_child');
+  } catch (e) {}
+}
+
+/** "Forgot PIN?": the parent is signed out FIRST, so a child who taps it only reaches the log in page (D7). */
+export async function forgotPin() {
+  await signOutHere();
+  forgetPin();
+  location.href = '/app/login.html?pin=reset';
+}
+
 /** Parent pages call this first: a child holding the device is sent back to their own screen. */
 export function guardParentPage() {
   if (isLocked()) { location.replace('/app/kid.html'); return false; }
@@ -107,7 +129,7 @@ function overlay({ title, text, onPin, cancel = true, forgot = false }) {
   if (cancel) { const c = document.createElement('button'); c.className = 'pl-link'; c.type = 'button'; c.textContent = 'Cancel'; c.onclick = api.close; row.appendChild(c); }
   if (forgot) {
     const f = document.createElement('button'); f.className = 'pl-link'; f.type = 'button'; f.textContent = 'Forgot PIN?';
-    f.onclick = () => { forgetPin(); location.href = '/app/login.html?pin=reset'; };
+    f.onclick = () => { f.disabled = true; forgotPin(); };
     row.appendChild(f);
   }
   const onKey = (e) => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Escape' && cancel) api.close(); };

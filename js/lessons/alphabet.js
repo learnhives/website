@@ -265,7 +265,7 @@ export const LESSON_CONFIG = {
   getGreeting(key, stageKey) {
     const d = ALPHA_IMAGES[key];
     if (stageKey === 'seedling')
-      return `Bzzz! 🐝 Hi! Let's learn the letter <strong>${key}</strong>! ${key} is for <strong>${d.word}</strong>! Tap a chip or talk to me!`;
+      return `Bzzz! 🐝 Hi! Let's learn the letter <strong>${key}</strong>! ${key} is for <strong>${d.word}</strong>! Tap a chip to hear more!`;
     return `Hi explorer! 🐝 Today we're learning the letter <strong>${key}</strong> — ${key} is for <strong>${d.word}</strong> and <strong>${d.also}</strong>. Ask me anything about ${key}!`;
   },
 };

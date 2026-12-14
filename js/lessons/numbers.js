@@ -114,11 +114,11 @@ export const LESSON_CONFIG = {
 
   stages: {
     seedling: { label:'🌱 Seedling', age:'Age 2–3', avatar:'🌱',
-      story: (n, d) => `This is the number <strong>${n}</strong>! ${d.emoji}<br><br>Can you count with me?<br><strong>${Array.from({length:n},(_,i)=>i+1).join('… ')}!</strong><br><br>${d.fact}<br><br>Buzz loves counting! Bzzz! 🐝`,
+      story: (n, d) => `This is the number <strong>${n}</strong>!<br><br>Can you count with me?<br><strong>${Array.from({length:n},(_,i)=>i+1).join('… ')}!</strong><br><br>${d.fact}<br><br>Buzz loves counting! Bzzz! 🐝`,
       prompt: (n, d) => `You are Buzz the Bee, a warm cheerful tutor for a 2-3 year old in the LearnHives app. The lesson is the number ${n} (${d.word}). Use VERY simple words, very short sentences, lots of emojis, say "bzzz" sometimes. Counting games only. Celebrate everything. Under 50 words. Never anything scary.`
     },
     sprout: { label:'🌿 Sprout', age:'Age 3–4', avatar:'🌿',
-      story: (n, d) => `The number <strong>${n}</strong> is called <em>${d.word}</em>! 🔢<br><br>Count ${d.emoji} with me:<br>${Array.from({length:n},(_,i)=>i+1).join(' · ')}<br><br>${d.fact}<br><br>Can you count ${n} things in the room? 🐝`,
+      story: (n, d) => `The number <strong>${n}</strong> is called <em>${d.word}</em>! 🔢<br><br>Count with me:<br>${Array.from({length:n},(_,i)=>i+1).join(' · ')}<br><br>${d.fact}<br><br>Can you count ${n} things in the room? 🐝`,
       prompt: (n, d) => `You are Buzz the Bee, an enthusiastic tutor for a 3-4 year old in LearnHives. Lesson: the number ${n} (${d.word}). Use simple language, counting games, emojis. Under 70 words. Encouraging.`
     },
     blossom: { label:'🌸 Blossom', age:'Age 4–5', avatar:'🌸',
@@ -323,7 +323,7 @@ export const LESSON_CONFIG = {
     const n = parseInt(key);
     const d = this.numbers[key];
     if (stageKey === 'seedling')
-      return `Bzzz! 🐝 Hi! Let's learn the number <strong>${n}</strong>! ${d.emoji} Can you count to ${n}? Tap a chip or talk to me!`;
+      return `Bzzz! 🐝 Hi! Let's learn the number <strong>${n}</strong>! ${d.emoji} Can you count to ${n}? Tap a chip to hear more!`;
     return `Hi explorer! 🐝 Today we're learning the number <strong>${n}</strong> — it's called "${d.word}". Ask me anything about ${n}!`;
   },
 };

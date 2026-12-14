@@ -65,14 +65,14 @@
     <section class="p-card week" aria-labelledby="weekTitle">
       <div class="week-top">
         <h2 class="p-h2" id="weekTitle" style="margin:0">This week</h2>
-        <div><span class="big" id="weekMinutes">0</span> <span class="p-muted">minutes of learning</span></div>
+        <div><span class="big" id="weekMinutes">0</span> <span class="p-muted" id="weekMinutesLabel">minutes of learning</span></div>
       </div>
       <div class="chart" id="chart" role="img"></div>
     </section>
 
     <h2 class="p-h2">Subjects</h2>
     <div class="grid" id="subjects"></div>
-    <p class="note">Progress is saved on this device for now. It will follow your child across devices once accounts sync progress.</p>
+    <p class="note">Progress is saved to your account, so it follows your child to any device you log in on.</p>
   </main>
 </div>
 
@@ -127,6 +127,7 @@
     // This week
     const total = sum.minutes.reduce((a, d) => a + d.minutes, 0);
     $('weekMinutes').textContent = total;
+    $('weekMinutesLabel').textContent = total === 1 ? 'minute of learning' : 'minutes of learning';
     const max = Math.max(1, ...sum.minutes.map(d => d.minutes));
     const chart = $('chart');
     chart.setAttribute('aria-label', `Minutes per day this week: ` + sum.minutes.map(d => `${new Date(d.day).toLocaleDateString('en-GB', { weekday: 'long' })} ${d.minutes}`).join(', '));

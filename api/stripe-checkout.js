@@ -20,6 +20,15 @@ async function getAuthenticatedUser(req) {
   return user;
 }
 
+// Where Stripe sends the parent back to: the site they started from, if it is one of ours.
+// Anything else falls back to the live site, so a forged Origin header can't redirect a parent elsewhere.
+function returnBase(req) {
+  const origin = String(req.headers.origin || '');
+  const ok = /^https:\/\/(www\.)?learnhives\.com$/.test(origin) ||
+             /^https:\/\/website-[a-z0-9-]+-learn-hives-projects\.vercel\.app$/.test(origin);
+  return ok ? origin : 'https://www.learnhives.com';
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -50,8 +59,8 @@ module.exports = async (req, res) => {
         trial_period_days: 30,
         metadata: { userId },
       },
-      success_url: 'https://www.learnhives.com/app/dashboard.html?subscribed=true',
-      cancel_url: 'https://www.learnhives.com/app/pricing.html',
+      success_url: `${returnBase(req)}/app/dashboard.html?subscribed=true`,
+      cancel_url: `${returnBase(req)}/app/pricing.html`,
     });
 
     res.status(200).json({ url: session.url });

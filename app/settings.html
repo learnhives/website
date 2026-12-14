@@ -194,7 +194,7 @@
     const id = String(child.id).replace(/[^A-Za-z0-9-]/g, '');
     Object.keys(localStorage).filter(k => k.startsWith(`lh_p_${id}_`) || k.startsWith(`lh_min_${id}_`)).forEach(k => localStorage.removeItem(k));
     $('clearYes').hidden = $('clearNo').hidden = true; $('clearBtn').hidden = false;
-    flash(`${child.name}'s progress on this device is cleared.`);
+    flash(/^[0-9a-f]{8}-/.test(id) ? `Cleared on this device only. ${child.name}'s progress saved in your account is still there and will show again.` : `${child.name}'s progress on this device is cleared.`);
   });
 
   async function main() {

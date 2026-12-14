@@ -70,7 +70,7 @@
   const child = getActiveChild();
   if (child.id === 'guest') {               // no child chosen in this tab: a grown-up must pick one
     if (!isLocked() || await askPin()) location.replace('/app/dashboard.html');
-    throw new Error('no child');
+    await new Promise(() => {});              // stop here quietly: nothing below may run without a child
   }
   lock();                                   // this screen belongs to the child until the PIN is entered
   await pullChildren([child.id], 2000);      // same progress and settings on every device (never waits long)
