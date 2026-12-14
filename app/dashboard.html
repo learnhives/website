@@ -157,6 +157,9 @@
       .select('*')
       .order('created_at', { ascending: true })
 
+    // Bring each child's progress and settings from the account, so every device shows the same picture.
+    try { const cloud = await import('/js/cloud.js'); cloud.useClient(db); await cloud.pullChildren((children || []).map(c => c.id)) } catch (e) {}
+
     const grid = document.getElementById('childrenGrid')
     grid.innerHTML = ''
 

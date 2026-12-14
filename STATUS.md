@@ -56,7 +56,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 
 ## Known problems
 - Only 2 of 14 subjects exist; the rest show "coming soon" on the Hive map.
-- Progress, settings and buddy choice live on the device only until the new Supabase project (Mumbai) has its tables and keys; the pages now point at the new project (14 Dec), but real sign up / log in only work once `supabase/schema.sql` is run and the redirect URL is set (use Explore until then).
+- Progress and settings sync to the account (`js/cloud.js`) once the new Supabase project (Mumbai) has its tables and keys; untested against the real project (only against a pretend database); the pages now point at the new project (14 Dec), but real sign up / log in only work once `supabase/schema.sql` is run and the redirect URL is set (use Explore until then).
 - Lesson Kid Mode still shows Buzz in the corner, not the chosen buddy. Hindi and Bengali lines are first drafts (Abhi reviews).
 - Lesson questions and stories are still English only (the engine accepts translations; content comes in Feb).
 - Seedling stories are longer than the rubric's 3 sentences (content pass in January).

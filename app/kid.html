@@ -56,6 +56,7 @@
   <div class="hint" id="hint">Grown-ups: hold 🔒</div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
   import { getActiveChild, childSummary, getPrefs } from '/js/progress-store.js';
   import { SUBJECTS, stageForAge, itemsFor } from '/js/subjects.js';
@@ -64,6 +65,7 @@
   import { helperLang, translator, applyLang } from '/js/lang.js';
   import { KID_STRINGS } from '/js/i18n/kid.js';
   import { capReached, grantExtra } from '/js/session.js';
+  import { pullChildren } from '/js/cloud.js';
 
   const child = getActiveChild();
   if (child.id === 'guest') {               // no child chosen in this tab: a grown-up must pick one
@@ -71,6 +73,7 @@
     throw new Error('no child');
   }
   lock();                                   // this screen belongs to the child until the PIN is entered
+  await pullChildren([child.id], 2000);      // same progress and settings on every device (never waits long)
   const prefs = getPrefs(child.id);
   const buddyName = buddyByName(prefs.buddy || BUDDIES[0].name);
   const stage = child.stage || 'seedling';

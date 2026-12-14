@@ -202,6 +202,8 @@
     if (!session) { location.href = '/app/login.html'; return; }
     const { data: kids } = await db.from('children').select('*').order('created_at', { ascending: true });
     if (!kids?.length) { $('status').textContent = 'Add a child on My children first.'; return; }
+    // Settings follow the family: read them from the account, and every change here is saved back to it.
+    const cloud = await import('/js/cloud.js'); cloud.useClient(db); await cloud.pullChildren(kids.map(k => k.id));
     const tabs = $('tabs');
     const want = new URLSearchParams(location.search).get('c');
     kids.forEach((k, i) => {

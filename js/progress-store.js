@@ -14,6 +14,12 @@ const MIN_PREFIX = 'lh_min_';
 
 const safe = (s) => String(s ?? '').replace(/[^A-Za-z0-9-]/g, '');
 
+// ── Change notices ── js/cloud.js listens and copies each change to the family's account (Supabase),
+// so another device shows the same progress and settings. This file itself never talks to the network.
+const listeners = [];
+export function onStoreChange(fn) { listeners.push(fn); }
+export function notify(kind, detail) { for (const fn of listeners) { try { fn(kind, detail); } catch (e) {} } }
+
 /** The child the parent handed the device to (set by the dashboard). */
 export function getActiveChild() {
   try {
@@ -41,8 +47,14 @@ export function readItem(childId, lesson, item, stage) {
 }
 
 export function writeItem(childId, lesson, item, stage, data) {
-  try { localStorage.setItem(itemKey(childId, lesson, item, stage), JSON.stringify({ ...data, ts: Date.now() })); }
+  const row = { ...data, ts: Date.now() };
+  try { localStorage.setItem(itemKey(childId, lesson, item, stage), JSON.stringify(row)); }
   catch (e) {}
+  notify('item', { childId: safe(childId), lesson, item: String(item), stage, data: row });
+}
+/** Store a row that came from the account (keeps its own time, tells nobody). */
+export function putItemFromCloud(childId, lesson, item, stage, row) {
+  try { localStorage.setItem(itemKey(childId, lesson, item, stage), JSON.stringify(row)); } catch (e) {}
 }
 
 const dayKey = (d = new Date()) =>
@@ -52,8 +64,16 @@ const dayKey = (d = new Date()) =>
 export function addActiveSeconds(childId, secs) {
   if (!(secs > 0)) return;
   const k = `${MIN_PREFIX}${safe(childId)}_${dayKey()}`;
-  try { localStorage.setItem(k, String((parseInt(localStorage.getItem(k), 10) || 0) + Math.round(secs))); }
+  let total = 0;
+  try { total = (parseInt(localStorage.getItem(k), 10) || 0) + Math.round(secs); localStorage.setItem(k, String(total)); }
   catch (e) {}
+  notify('minutes', { childId: safe(childId), day: dayKey(), seconds: total });
+}
+export function secondsOn(childId, day) {
+  try { return parseInt(localStorage.getItem(`${MIN_PREFIX}${safe(childId)}_${day}`), 10) || 0; } catch (e) { return 0; }
+}
+export function putSecondsFromCloud(childId, day, seconds) {
+  try { localStorage.setItem(`${MIN_PREFIX}${safe(childId)}_${day}`, String(Math.max(secondsOn(childId, day), seconds || 0))); } catch (e) {}
 }
 
 /** Active Kid Mode seconds today (for the daily limit). */
@@ -105,5 +125,10 @@ export function getPrefs(childId) {
   catch (e) { return { buddy: null, scene: 'auto' }; }
 }
 export function setPrefs(childId, prefs) {
+  const next = { ...getPrefs(childId), ...prefs, _ts: Date.now() };
+  try { localStorage.setItem(PREFS_PREFIX + safe(childId), JSON.stringify(next)); } catch (e) {}
+  notify('prefs', { childId: safe(childId), prefs: next });
+}
+export function putPrefsFromCloud(childId, prefs) {
   try { localStorage.setItem(PREFS_PREFIX + safe(childId), JSON.stringify({ ...getPrefs(childId), ...prefs })); } catch (e) {}
 }

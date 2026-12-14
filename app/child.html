@@ -120,6 +120,8 @@
     $('childMeta').textContent = `Age ${Number(child.age)} · ${STAGE_NAMES[stage]} stage`;
     $('handBtn').textContent   = `Hand to ${name}`;
 
+    // Bring this child's progress from the account first, so every device shows the same picture.
+    const cloud = await import('/js/cloud.js'); cloud.useClient(db); await cloud.pullChildren([child.id]);
     const sum = childSummary(child.id);
 
     // This week

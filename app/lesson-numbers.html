@@ -182,7 +182,9 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
+  import '/js/cloud.js';   // saves progress to the family's account as the child plays
   import { LESSON_CONFIG } from '../js/lessons/numbers.js';
   import { startLesson } from '../js/lesson-engine.js';
   startLesson(LESSON_CONFIG);

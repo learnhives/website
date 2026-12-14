@@ -1,7 +1,7 @@
 // js/session.js — a child's session: how much, how long, and where to pick up again.
 // Numbers come from docs/pedagogy-rubric.md (Stages and limits, Sessions). The engine enforces them.
 
-import { readItem, getPrefs, todaySeconds } from './progress-store.js';
+import { readItem, getPrefs, todaySeconds, notify } from './progress-store.js';
 
 /** New items, review items and minutes for one sitting, by stage. */
 export const SESSION = {
@@ -25,9 +25,17 @@ export function capMinutes(childId) {
 function extraMinutes(childId) {
   try { return parseInt(localStorage.getItem(`${EXTRA}${safe(childId)}_${day()}`), 10) || 0; } catch (e) { return 0; }
 }
+export function extraOn(childId, dayStr) {
+  try { return parseInt(localStorage.getItem(`${EXTRA}${safe(childId)}_${dayStr}`), 10) || 0; } catch (e) { return 0; }
+}
 /** A grown-up (after the PIN) gives a little more time today. */
 export function grantExtra(childId, minutes = 10) {
-  try { localStorage.setItem(`${EXTRA}${safe(childId)}_${day()}`, String(extraMinutes(childId) + minutes)); } catch (e) {}
+  const total = extraMinutes(childId) + minutes;
+  try { localStorage.setItem(`${EXTRA}${safe(childId)}_${day()}`, String(total)); } catch (e) {}
+  notify('extra', { childId: safe(childId), day: day(), minutes: total });
+}
+export function putExtraFromCloud(childId, dayStr, minutes) {
+  try { const k = `${EXTRA}${safe(childId)}_${dayStr}`; localStorage.setItem(k, String(Math.max(parseInt(localStorage.getItem(k), 10) || 0, minutes || 0))); } catch (e) {}
 }
 export function minutesLeftToday(childId) {
   return capMinutes(childId) + extraMinutes(childId) - todaySeconds(childId) / 60;
