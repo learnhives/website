@@ -92,23 +92,24 @@
   buddyEl.innerHTML = buddySVG(buddyName);
   buddyEl.setAttribute('aria-label', `${buddyName}, your buddy`);
 
-  // The 14 subjects, one colour each (kid palette). A subject opens when its lesson exists for this stage.
+  // The 14 launch subjects (Abhi, 14 Dec 2026: rebalanced list), one colour each (kid palette). A subject opens when its lesson exists for this stage.
   const CELLS = [
     { key: 'alphabet', e: '🔤', label: 'ABC',     c: 'var(--k-sun)',   rim: '#E0A800' },
     { key: 'numbers',  e: '🔢', label: '123',     c: 'var(--k-sky)',   rim: '#3E95CF' },
-    { key: 'colours',  e: '🎨', label: 'Colours', c: 'var(--k-berry)', rim: '#E86A86' },
     { key: 'shapes',   e: '🔷', label: 'Shapes',  c: 'var(--k-grape)', rim: '#9573D6' },
-    { key: 'farm',     e: '🐄', label: 'Farm',    c: 'var(--k-leaf)',  rim: '#5DB24A' },
-    { key: 'wild',     e: '🦁', label: 'Wild',    c: 'var(--k-peach)', rim: '#E8873F' },
-    { key: 'birds',    e: '🐦', label: 'Birds',   c: 'var(--k-grape)', rim: '#9573D6' },
-    { key: 'fruits',   e: '🍎', label: 'Fruits',  c: 'var(--k-peach)', rim: '#E8873F' },
-    { key: 'veg',      e: '🥕', label: 'Veg',     c: 'var(--k-leaf)',  rim: '#5DB24A' },
-    { key: 'transport',e: '🚗', label: 'Go!',     c: 'var(--k-sky)',   rim: '#3E95CF' },
-    { key: 'music',    e: '🎵', label: 'Music',   c: 'var(--k-sun)',   rim: '#E0A800' },
+    { key: 'colours',  e: '🎨', label: 'Colours', c: 'var(--k-berry)', rim: '#E86A86' },
+    { key: 'animals',  e: '🐄', label: 'Animals', c: 'var(--k-leaf)',  rim: '#5DB24A' },
+    { key: 'food',     e: '🍎', label: 'Food',    c: 'var(--k-peach)', rim: '#E8873F' },
+    { key: 'places',   e: '🚗', label: 'Go!',     c: 'var(--k-sky)',   rim: '#3E95CF' },
     { key: 'feelings', e: '😊', label: 'Feelings',c: 'var(--k-berry)', rim: '#E86A86' },
-    { key: 'jobs',     e: '👩‍🚒', label: 'Jobs',  c: 'var(--k-peach)', rim: '#E8873F' },
-    { key: 'world',    e: '🏠', label: 'My World',c: 'var(--k-sky)',   rim: '#3E95CF' },
+    { key: 'music',    e: '🎵', label: 'Music',   c: 'var(--k-sun)',   rim: '#E0A800' },
+    { key: 'stories',  e: '📖', label: 'Stories', c: 'var(--k-grape)', rim: '#9573D6' },
+    { key: 'body',     e: '🧒', label: 'My Body', c: 'var(--k-peach)', rim: '#E8873F' },
+    { key: 'nature',   e: '🌦️', label: 'Nature',  c: 'var(--k-leaf)',  rim: '#5DB24A' },
+    { key: 'helpers',  e: '👩‍🚒', label: 'Helpers', c: 'var(--k-sky)',   rim: '#3E95CF' },
+    { key: 'move',     e: '🤸', label: 'Move',    c: 'var(--k-peach)', rim: '#E8873F' },
   ];
+
   const sum = childSummary(child.id);
   for (const cell of CELLS) {
     const s = SUBJECTS.find(x => x.key === cell.key);

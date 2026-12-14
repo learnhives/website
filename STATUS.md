@@ -90,18 +90,18 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 ## Decisions in force (don't reopen without a real reason)
 - Product and legal decisions D1–D11: `docs/LEGAL-REQUIREMENTS.md`, Section 3.
 - Content rules: `docs/pedagogy-rubric.md`.
-- Launch with all subjects together, thin (Abhi, 13 Dec 2026); rebalanced list from the 13 Dec learning-method assessment (open to adding a couple).
+- Launch with all subjects together, thin (Abhi, 13 Dec 2026); the 14 are final (Abhi, 14 Dec 2026): Sounds & Letters, Numbers, Shapes Patterns & Position, Colours, Animals, Food & Growing, Going Places, Feelings & Friends, Music & Rhymes, Stories, Me & My Body, Nature & Seasons (Sprout+), People Who Help Us (Sprout+), Move & Make. No 15th before launch. The Alphabet lesson becomes Sounds & Letters when it is rebuilt.
 - Learning method (Abhi, 13 Dec 2026): scripted buddy/Buzz lines with 4–6 tap chips per card, no live AI in Kid Mode (D8 stays);
   phonics/literacy for every stage; default 20-minute daily cap; progress adds first-try + date (legal register entry first);
   AI-generated voices as pre-made files, Abhi records phonics sounds; helper languages English, Hindi, Bengali first
   (cards stay English; buddy speech, questions, feedback, stories and parent pages in the parent's language); engine ready for
   any major language. Arabic not a priority.
 - Each lesson = config in `js/lessons/` + thin HTML page over `js/lesson-engine.js`. Fix layout in the engine. No engine rewrite before launch; lessons move to Supabase after launch.
-- Photos for Farm Animals, Wild Animals, Birds, Fruits, Vegetables, Transport; emoji/SVG for the rest. See `docs/image-pipeline.md`.
+- Photos (farm, wild, birds, fruits, vegetables, transport) move into the Animals, Food & Growing and Going Places packs; emoji/SVG for the rest. See `docs/image-pipeline.md`.
 - Plans (indicative until launch): Free, Family $9.99/mo, Family Plus $14.99/mo, trial without a card (D9). Vercel Pro before the first paying family.
 
 ## Open decisions
-- Final subject list (15th "Good Habits" proposed). Buzz model for parent-side use (D4). Repo stays public until launch (Vercel Hobby can't deploy a private org repo). Canonical domain (`learnhives.com` or `www`).
+- Buzz model for parent-side use (D4). Repo stays public until launch (Vercel Hobby can't deploy a private org repo). Canonical domain (`learnhives.com` or `www`).
 
 ## Later (not before launch)
 More Indian languages after EN/HI/BN are verified, then global languages. Pronunciation checking, child voice input (needs consent), personalisation, Fine Motor and Motion & Movement subjects, grade-school expansion.
