@@ -22,7 +22,7 @@
 | Operated from | UAE (Dubai, moving to RAK) | Abhi |
 | Launch markets | UAE and India | Abhi, 2026-10-11 |
 | Users | Parents (adults) create accounts; children aged **2–6** use the app | Product |
-| Database | Supabase, **Tokyo region** (cross-border storage) | Stack |
+| Database | Supabase, **Mumbai region (ap-south-1), India**, new project created 2026-12-14 (the old Tokyo project is abandoned and holds no live data we use) | Stack |
 | Hosting | Vercel | Stack |
 | Payments | Stripe (UAE account, currently sandbox) | Stack |
 | Email | Resend (transactional), Zoho (business mail) | Stack |
@@ -55,7 +55,7 @@
 - General data-protection duties: lawful basis, purpose limitation, security, data-subject rights, cross-border transfer rules. `[VERIFY status of executive regulations]`
 
 ### 2.4 Cross-border transfer
-- Children's data from UAE and India is stored in **Tokyo** (Supabase). Disclosure or other safeguards may be required under DPDP and UAE PDPL. `[VERIFY with lawyer; consider moving region before launch]`
+- Children's data is stored in **Mumbai, India** (Supabase, since 2026-12-14). For Indian families the data stays in India. For UAE families it is still stored outside the UAE, so disclosure or other safeguards may be required under UAE PDPL / child digital safety rules. `[VERIFY with lawyer]`
 
 ### 2.5 Payments, subscriptions & consumer law `[VERIFY all]`
 - Clear price, trial length, what happens at trial end, how to cancel, before the parent commits.
@@ -100,9 +100,11 @@
 |---|---|---|---|---|
 | Email, password (hashed by Supabase Auth) | Parent | Supabase `auth` | Login | Until account deleted |
 | Parent profile, consent flag/timestamp/policy version | Parent | `parent_profiles` | Consent record | Account life + `[VERIFY legal retention]` |
-| Child first name / nickname, stage | Child | `children` | Personalise lessons | Until deleted by parent |
+| Child first name / nickname (max 30 letters), age in whole years (2–6; the stage comes from it), avatar | Child | `children` | Personalise lessons | Until deleted by parent |
+| Deletion log: which parent asked, when, what kind (child / progress / account) and how many child profiles; no child data | Parent | `deletion_log` (SQL in `supabase/schema.sql`) | Proof that a delete request was carried out (D5) | `[VERIFY legal retention]` |
+| Subscription: Stripe customer id, subscription id, status, plan, period end; no card details | Parent | `subscriptions` (written only by the Stripe webhook) | Know which plan a family has | Account life |
 | Lesson progress: subject, stage, item, stars, date, which questions were right first time and up to 5 dates when all were (fixed 'practising / secure' rule, no scoring model) | Child | `lesson_progress` | Parent progress view | Until deleted by parent |
-| Child settings (Abhi 2026-12-13: must follow the family across devices): buddy, scene, helper language, daily limit in minutes; fixed choices, no free text | Child / Parent | `child_settings` (SQL ready in `supabase/progress-tables.sql`; not created yet) | Same set-up on every device | Until the child profile is deleted |
+| Child settings (Abhi 2026-12-13: must follow the family across devices): buddy, scene, helper language, daily limit in minutes; fixed choices, no free text | Child / Parent | `child_settings` (SQL in `supabase/schema.sql`; waits for Abhi's OK and run) | Same set-up on every device | Until the child profile is deleted |
 | Sessions: date, active minutes, extra minutes a grown-up added that day | Child | `lesson_sessions` | Parent progress view, daily limit | Raw 12 months; daily totals kept |
 | Until the tables above exist (full-build preview; OK'd by Abhi 2026-12-13): per-child item progress (seen cards, answered questions, story done, completed, time), daily active seconds in Kid Mode, the child's buddy and scene choice, the hashed Kid Mode PIN and a 'device handed to child' lock flag; keyed by child id, no names in storage keys | Child / Parent | Browser `localStorage` (`lh_p_*`, `lh_min_*`, `lh_prefs_*`, `lh_pin`, `lh_kid_lock`) via `js/progress-store.js` and `js/parent-lock.js`; active child id/name/stage in `sessionStorage` for the tab | Parent progress view, buddy/scene, PIN exit lock (D7); siblings on one device no longer share progress (C26) | Until browser data is cleared or the parent uses 'Clear progress'; moved to Supabase when tables exist |
 | Engine phase 1 additions to the row above (same place, same keys; **all OK'd by Abhi 2026-12-13, who wants them in Supabase so they follow the family across devices; the device copy is temporary until the project is restored**): per item, which questions were right first time and up to 5 dates when all were (a fixed rule shows the parent 'practising' or 'secure'; no scoring model, no comparison with other children, D1); per child, the helper language (en / hi / bn) and the daily limit in minutes inside `lh_prefs_*`; per child per day, extra minutes a grown-up added with the PIN (`lh_extra_*`) | Child / Parent | Browser `localStorage` via `js/progress-store.js` and `js/session.js` | Honest practice record for the parent; buddy speaks the home language; daily screen-time limit | Same as the row above |
@@ -119,7 +121,7 @@
 
 | Service | Receives | Location | Notes |
 |---|---|---|---|
-| Supabase | All account + progress data | Tokyo | Cross-border transfer `[VERIFY]` |
+| Supabase | All account + progress data | Mumbai, India (ap-south-1) | In-country for India; cross-border for UAE families `[VERIFY]` |
 | Vercel | Requests, IP addresses (logs) | Global | Check that Vercel Analytics / Speed Insights are **off** or disclosed (D1) |
 | Stripe | Parent payment data | Global | Parent only, never child data |
 | Resend | Parent email address | `[VERIFY]` | Transactional only, no marketing to children |
@@ -163,7 +165,7 @@
 | C6 | Privacy notice + terms published | All | Not started |
 | C7 | Self-host fonts (remove Google Fonts) | DPDP, PDPL | Not started |
 | C8 | Vercel analytics off or disclosed | DPDP, PDPL | To check |
-| C9 | Cross-border storage reviewed (Tokyo) | DPDP, PDPL | Lawyer |
+| C9 | Cross-border storage reviewed (now Mumbai: UAE families' data is stored in India) | DPDP, PDPL | Lawyer |
 | C10 | Age gate: account holder is an adult | DPDP, UAE CDS | Not started |
 | C11 | Parental controls + reporting channel | UAE CDS | Partly (PIN); reporting not started |
 | C12 | Buzz safety: no personal-data questions, child-safe prompt, no child free text | AI terms, UAE CDS | Partly (prompt rules added on Farm Animals) |
@@ -191,7 +193,7 @@
 
 1. Which verifiable parental consent method is acceptable for a small EdTech with no school partner (India and UAE)?
 2. Is showing a parent their own child's progress (lessons, stars, minutes) "behavioural monitoring" under DPDP Sec. 9?
-3. Does storing data in Supabase Tokyo require extra steps? Should we move region?
+3. Data is now stored in Supabase Mumbai (India). Does storing UAE families' data in India require extra steps or a disclosure?
 4. Do we qualify for any education exemption (DPDP Rule 12 / UAE Cabinet exemption)?
 5. Exact commencement dates and breach-notification timelines.
 6. Required content of privacy notice and terms for both countries; grievance officer requirement.
@@ -219,6 +221,7 @@
 | 2026-10-14 | Security run: Buzz proxy takes fixed requests only (C21 partly, C23); child chat box and mic removed (C20); welcome email needs login and sends once, new field `welcome_email_sent_at` added to Section 4 (C22); child cards escaped and names limited (C25). Section 7 corrected. |
 | 2026-12-13 | Full-site build (site/full-build): on-device storage row added to Section 4 (progress per child, active minutes, buddy/scene, hashed PIN, lock flag), approved by Abhi. Google Fonts removed: fonts self-hosted (Section 5 Google Fonts line now resolved on full-build). Kid Mode exit needs the PIN (D7, on device). |
 | 2026-12-13 | Engine phase 1 (site/full-build): Kid Mode no longer calls the AI (tap chips speak fixed written lines; the proxy is used by the parent view only). Speech stays on the device (browser voices; no audio leaves it). New on-device fields listed in Section 4 (all OK'd by Abhi; to move to Supabase tables `lesson_progress`, `lesson_sessions`, `child_settings` once restored: SQL ready, consent wording and D5 delete flow to be confirmed with Abhi then). No new third party, package or font. |
+| 2026-12-14 | Abhi created a new Supabase project in **Mumbai (ap-south-1)**; the old Tokyo project is abandoned (old test accounts are not carried over). Region lines updated (Sections 1, 2, 5, 8, 9). `supabase/schema.sql` written for Abhi to review and run: `parent_profiles` (consent, D6), `children`, `subscriptions`, `lesson_progress`, `lesson_sessions`, `child_settings`, `deletion_log` (D5), row-level security on all, no access without login. Not run yet; the site still uses on-device storage. |
 
 ---
 
