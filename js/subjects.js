@@ -11,6 +11,9 @@ import { LESSON_CONFIG as places }   from './lessons/places.js';
 import { LESSON_CONFIG as feelings } from './lessons/feelings.js';
 import { LESSON_CONFIG as music }    from './lessons/music.js';
 import { LESSON_CONFIG as stories }  from './lessons/stories.js';
+import { LESSON_CONFIG as body }     from './lessons/body.js';
+import { LESSON_CONFIG as nature }   from './lessons/nature.js';
+import { LESSON_CONFIG as helpers }  from './lessons/helpers.js';
 import { LESSON_CONFIG as move }     from './lessons/move.js';
 
 export const SUBJECTS = [
@@ -24,6 +27,9 @@ export const SUBJECTS = [
   { key: 'feelings', name: 'Feelings & Friends', icon: '😊', url: '/app/lesson.html?s=feelings', config: feelings },
   { key: 'music',    name: 'Music & Rhymes', icon: '🎵', url: '/app/lesson.html?s=music',    config: music },
   { key: 'stories',  name: 'Stories', icon: '📖', url: '/app/lesson.html?s=stories',  config: stories },
+  { key: 'body',     name: 'Me & My Body', icon: '🧒', url: '/app/lesson.html?s=body',     config: body },
+  { key: 'nature',   name: 'Nature & Seasons', icon: '🌦️', url: '/app/lesson.html?s=nature',   config: nature },
+  { key: 'helpers',  name: 'People Who Help Us', icon: '👩‍🚒', url: '/app/lesson.html?s=helpers',  config: helpers },
   { key: 'move',     name: 'Move & Make', icon: '🤸', url: '/app/lesson.html?s=move',     config: move },
 ];
 

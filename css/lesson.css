@@ -622,3 +622,10 @@ body[data-kit] .story-illustration > .kit-mix > svg.kit-draw{max-height:min(18dv
 
 /* Spoken phrase choices (Stories, Music): the words stay clear of the choice's speaker button. */
 #kidActivityWrap .quiz-option:has(.opt-say) .kit-word{display:block;padding:30px 6px 6px;font-size:clamp(16px,3.2dvh,26px);line-height:1.15;letter-spacing:0;}
+/* Spoken phrase choices under a story: as wide as their words, wrapping onto a second row. */
+body[data-kit] #kidActivityWrap .story-q-options:has(.kit-word){flex-wrap:wrap;}
+body[data-kit] #kidActivityWrap .story-q-opt:has(.kit-word){width:auto;max-width:44vw;min-height:48px!important;padding:8px 14px;}
+body[data-kit] #kidActivityWrap .story-q-opt .kit-word{font-size:clamp(16px,4.4vw,22px);line-height:1.15;letter-spacing:0;}
+/* A long story keeps all its words on screen once the question opens. */
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-text{font-size:clamp(14px,2.1dvh,18px);line-height:1.4;}
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix svg.kit-draw{height:10dvh;width:auto;}

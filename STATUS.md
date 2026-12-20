@@ -59,7 +59,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   helper language, the full chip line library. The child page now says Secure / Practising.
 
 ## Known problems
-- 11 of 14 subjects exist; the rest show "coming soon" on the Hive map (Me & My Body, Nature & Seasons, People Who Help Us).
+- All 14 subjects exist as lessons (first pass from the content drafts, 576 cards). Nature & Seasons and People Who Help Us start at Sprout: for a 2-year-old their Hive cells still say "coming soon", which is the wrong wording. Lines written during the build to fill gaps in the drafts are marked `[build]` in `js/lessons/*.js` and wait for Abhi's review.
+- Me & My Body has 10 of about 35 pictures: parts share pictures, "find the part" is replaced by actions, three cards are name cards. Nature & Seasons and People Who Help Us use the nearest picture where one is missing.
 - Cards whose illustration is not drawn yet show a plain name card (road-crossing scenes, some Feelings scenes, some Move & Make poses, Pat-a-cake). In Feelings, answers still count like any other answer; the draft wants them as practice only.
 - Music & Rhymes: the device voice speaks the rhymes (it cannot sing) and instrument sounds are spoken sound words until recordings are approved. Stories: the buddy tells the whole story over one picture, then asks; one picture per sentence, the mid-story "what happens next?" question and read-along for Bloom are not built. Move & Make: the safety line is part of each task, not yet said once per sitting.
 - Phonics sounds use stand-in speech until Abhi records the 42 sounds (`js/phonics.js`). Lines marked `[build]` in the lesson files were written while coding and need Abhi's review. New lesson lines are English only (Hindi and Bengali to follow). Printable worksheets are dropped from the new lessons.
