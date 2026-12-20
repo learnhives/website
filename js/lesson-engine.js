@@ -264,7 +264,7 @@ export function startLesson(config) {
     document.getElementById('cardEmoji').dataset.auto = rendered.autoSpeak || '';
     cardParts = Array.isArray(rendered.speakParts) ? rendered.speakParts : null;   // meet line with recorded sounds
     document.getElementById('cardWord').textContent    = rendered.label;
-    document.getElementById('cardWord').classList.toggle('long', String(rendered.label || '').length > 16);   // a sentence, not a word: smaller type
+    document.getElementById('cardWord').classList.toggle('long', String(rendered.label || '').length > 11);   // a title or sentence, not a word: smaller type, clear of the speaker
     const backText = document.getElementById('cardBackText');
     backText.innerHTML = rendered.backHtml;
     // Wire any in-back speaker button (e.g. numbers card back) — reads its `data-speak` text aloud.

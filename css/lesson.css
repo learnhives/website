@@ -562,3 +562,63 @@ body[data-kit] #kidActivityWrap .card-word.long{font-size:clamp(17px,3.6dvh,28px
 #kidActivityWrap .opt-emoji .kit-mix > svg{width:auto!important;height:auto!important;}
 body[data-kit] .story-q-opt .kit-opt:has(.kit-mix){max-width:none;aspect-ratio:auto;}
 body[data-kit] .story-q-opt .kit-opt .kit-mix > svg{max-width:clamp(30px,10vw,56px);}
+
+/* Position scenes: a bee and a honeypot (in, on, under, next to, between, behind, in front). */
+.kit-scene{--s:clamp(110px,26dvh,220px);position:relative;display:inline-block;width:var(--s);height:var(--s);}
+.kit-scene img{position:absolute;object-fit:contain;}
+.kit-scene .sc-pot{width:56%;height:56%;left:22%;top:26%;z-index:2;}
+.kit-scene .sc-bee{width:34%;height:34%;z-index:3;}
+.kit-scene.pos-in .sc-bee{left:33%;top:8%;z-index:1;}
+.kit-scene.pos-on .sc-bee{left:33%;top:-4%;}
+.kit-scene.pos-on .sc-pot{top:34%;}
+.kit-scene.pos-under .sc-bee{left:33%;top:68%;}
+.kit-scene.pos-under .sc-pot{top:8%;}
+.kit-scene.pos-next .sc-pot{left:4%;}
+.kit-scene.pos-next .sc-bee{left:62%;top:44%;}
+.kit-scene.pos-between .sc-pot{width:36%;height:36%;top:36%;left:0;}
+.kit-scene.pos-between .sc-pot:last-child{left:64%;}
+.kit-scene.pos-between .sc-bee{width:26%;height:26%;left:37%;top:44%;}
+.kit-scene.pos-behind .sc-bee{left:50%;top:10%;z-index:1;}
+.kit-scene.pos-front .sc-bee{width:40%;height:40%;left:30%;top:50%;z-index:4;}
+.kit-opt:has(.kit-scene){width:auto;height:auto;}
+.kit-opt .kit-scene,.story-q-opt .kit-scene{--s:clamp(64px,13dvh,110px);}
+.quiz-image .kit-scene{--s:clamp(96px,20dvh,170px);}
+.kit-back-pic .kit-scene{--s:clamp(90px,20dvh,160px);}
+
+/* Big and small: the same picture at two sizes; a marked one in a line (first, second, third). */
+.kit-size{display:flex;align-items:flex-end;justify-content:center;width:clamp(110px,26dvh,220px);height:clamp(110px,26dvh,220px);}
+.kit-size > *{width:calc(var(--k,1) * 100%)!important;height:calc(var(--k,1) * 100%)!important;object-fit:contain;}
+.kit-opt:has(.kit-size){width:auto;height:auto;}
+.kit-opt .kit-size,.t-card .kit-size,.story-q-opt .kit-size{width:clamp(60px,12dvh,104px);height:clamp(60px,12dvh,104px);}
+.t-card .kit-size{width:100%;height:100%;}
+.kit-mix > .kit-size{flex:1 1 0;min-width:0;width:auto;max-width:clamp(60px,18dvh,150px);height:auto;aspect-ratio:1;}
+.kit-mix > .kit-scene{flex:0 1 auto;--s:clamp(70px,min(26vw,18dvh),150px);}
+.kit-mix > .kit-mark{flex:1 1 0;min-width:0;max-width:clamp(40px,10dvh,80px);border-radius:10px;border:3px solid transparent;padding:1px;opacity:.55;}
+.kit-mix > .kit-mark.on{border-color:var(--honey,#F5A623);opacity:1;background:#fff;}
+.kit-mark img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;display:block;}
+.kit-opt .kit-mix > .kit-mark{max-width:clamp(22px,5.5vw,40px);border-width:2px;}
+.kit-mix > .t-dots{flex:0 1 auto;width:clamp(40px,10dvh,84px);}
+.kit-opt > .t-dots{width:clamp(48px,10dvh,84px);}
+/* A picture already sorted must not swallow a tap meant for its group. */
+.t-bin-in .t-card{pointer-events:none;}
+/* Story choices keep an even width whatever is inside (2, 3 or 4 of them). */
+body[data-kit] #kidActivityWrap .story-q-opt{flex:0 1 auto!important;width:clamp(64px,21vw,120px);min-width:0;box-sizing:border-box;}
+body[data-kit] #kidActivityWrap .story-q-opt:has(.kit-mix){width:clamp(96px,29vw,170px);}
+body[data-kit] #kidActivityWrap .story-q-opt .kit-opt{width:100%;max-width:none;}
+.kit-card > .lh-nopic{width:clamp(150px,34dvh,280px);height:clamp(150px,34dvh,280px);font-size:clamp(18px,3.6dvh,30px);}
+.kit-opt > .lh-nopic{min-height:0;}
+.kit-card > svg.kit-draw{width:clamp(160px,36dvh,300px);height:auto;}
+.quiz-image > svg.kit-draw{width:clamp(130px,26dvh,220px);}
+/* A drawn picture (map, signal) in the story box scales like a photo. */
+body[data-kit] .story-illustration > svg.kit-draw{height:min(20dvh,180px);width:auto;max-width:100%;}
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration > svg.kit-draw{height:10dvh;}
+body[data-kit] .story-illustration > .kit-mix > svg.kit-draw{max-height:min(18dvh,160px);}
+
+/* Word tiles inside order tiles fit the tile; the move picture leaves room for a long instruction. */
+.t-card .kit-word,.t-slot .kit-word{font-size:clamp(11px,3.5vw,17px);letter-spacing:0;line-height:1.1;}
+.t-move-pic{width:clamp(130px,26dvh,260px);height:clamp(130px,26dvh,260px);}
+.t-move-pic > svg,.t-move-pic > .kit-mix,.t-move-pic > .lh-nopic{width:100%;height:100%;}
+#kidActivityWrap .quiz-question{position:relative;z-index:1;}
+
+/* Spoken phrase choices (Stories, Music): the words stay clear of the choice's speaker button. */
+#kidActivityWrap .quiz-option:has(.opt-say) .kit-word{display:block;padding:30px 6px 6px;font-size:clamp(16px,3.2dvh,26px);line-height:1.15;letter-spacing:0;}

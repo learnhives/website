@@ -40,7 +40,7 @@ export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i >
 /** A photo from assets/images, e.g. pic('farm-animals/cow', 'cow'). If the file is missing, a plain card with the name is shown (never an emoji stand-in). */
 export function pic(path, alt = '') {
   const name = alt || path.split('/').pop().replace(/-/g, ' ');
-  return `<img class="lh-pic" src="/assets/images/${path}.png" alt="${esc(name)}" loading="lazy" draggable="false">`;
+  return `<img class="lh-pic" src="/assets/images/${path}.png" alt="${esc(name)}" draggable="false">`;
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('error', (e) => {
@@ -58,6 +58,8 @@ export function group(n, html, rowsOf = null) {
   return `<span class="kit-grp${n === 1 ? ' one few' : n <= 3 ? ' few' : ''}" role="img" aria-label="${n}">` +
     rows.map(r => `<span class="kit-grp-row">${html.repeat(r)}</span>`).join('') + '</span>';
 }
+/** A plain card with the name on it, for a picture that has not been drawn yet (never an emoji stand-in). */
+export const nopic = (name) => `<span class="lh-nopic" role="img" aria-label="${esc(name)}">${esc(name)}</span>`;
 /** Two pictures side by side (more / fewer / same). */
 export const vs = (a, b) => `<span class="kit-vs"><span>${a}</span><span>${b}</span></span>`;
 export const big = (t) => `<span class="kit-big">${esc(t)}</span>`;
@@ -77,6 +79,7 @@ const SHAPES = {
   diamond:   '<polygon points="50,5 90,50 50,95 10,50"/>',
   pentagon:  '<polygon points="50,6 95,39 78,92 22,92 5,39"/>',
   hexagon:   '<polygon points="26,8 74,8 97,50 74,92 26,92 3,50"/>',
+  octagon:   '<polygon points="31,5 69,5 95,31 95,69 69,95 31,95 5,69 5,31"/>',
 };
 export const COLOURS = { red: '#E0403A', yellow: '#F7C600', blue: '#2F7FD8', green: '#3DAA4B', pink: '#F48FB1', orange: '#F28C28', purple: '#8E5BC6', brown: '#8B5A2B', black: '#222222', white: '#FFFFFF', grey: '#9AA0A6' };
 /** A drawn shape, e.g. shape('circle', 'red'). */
@@ -105,6 +108,15 @@ export const find = (question, options, extra = {}) => ({ question, options: shu
 /** How many? numerals, first is right. */
 export const howMany = (question, image, nums, extra = {}) => ({ question, image, options: shuffle(nums.map((n, i) => said(n, i === 0))), ...extra });
 export const qpic = (html) => `<span class="kit-qpic">${html}</span>`;
+/** Things side by side in one line (patterns, sums, pairs). Text parts go in as '<b>+</b>'. */
+export const row = (...parts) => `<span class="kit-mix">${parts.join('')}</span>`;
+/** Where is the bee? pos = in | on | under | next | between | behind | front (bee and honeypot placed by CSS). */
+export function scene(pos) {
+  const pot = '<img class="sc-pot" src="/assets/images/common/honeypot.png" alt="" draggable="false">';
+  const bee = '<img class="sc-bee" src="/assets/images/common/queen-bee.png" alt="" draggable="false">';
+  const label = { in: 'bee in the pot', on: 'bee on the pot', under: 'bee under the pot', next: 'bee next to the pot', between: 'bee between two pots', behind: 'bee behind the pot', front: 'bee in front of the pot' }[pos] || pos;
+  return `<span class="kit-scene pos-${pos}" role="img" aria-label="${label}">${pos === 'between' ? pot + bee + pot : pot + bee}</span>`;
+}
 
 // ── The lesson ──
 export function makeLesson(spec) {

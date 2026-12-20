@@ -43,7 +43,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Grown-up PIN (D7): set on first hand-over, needed to leave Kid Mode; 5 wrong tries = 5-minute rest. Parent pages
   send a locked device back to the Hive. Esc / leaving full screen no longer exits Kid Mode.
 - Progress kept per child (browser storage until the Supabase tables exist). Fonts self-hosted.
-- Lessons built from the curriculum drafts (20 Dec 2026), all four stages each: Sounds & Letters (replaces Alphabet), Numbers, Colours.
+- Lessons built from the curriculum drafts (20 Dec 2026), all four stages each: Sounds & Letters (replaces Alphabet), Numbers,
+  Shapes Patterns & Position, Colours, Animals, Food & Growing, Going Places, Feelings & Friends (launch packs; "after launch" packs not built).
   One lesson page for every subject (`app/lesson.html?s=<key>`), content in `js/lessons/<subject>.js` via `js/lessons/kit.js`.
   New task types in `js/tasks.js`: build, flash, sort, order, beat, move. A story plays once per sitting, with a spoken challenge at the end.
   328 lesson pictures in `assets/images/` (213 Tier 1 pictures added as 512px copies). Layout bugs L1–L6 fixed in the engine.
@@ -58,7 +59,9 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   helper language, the full chip line library. The child page now says Secure / Practising.
 
 ## Known problems
-- 3 of 14 subjects exist; the rest show "coming soon" on the Hive map.
+- 11 of 14 subjects exist; the rest show "coming soon" on the Hive map (Me & My Body, Nature & Seasons, People Who Help Us).
+- Cards whose illustration is not drawn yet show a plain name card (road-crossing scenes, some Feelings scenes, some Move & Make poses, Pat-a-cake). In Feelings, answers still count like any other answer; the draft wants them as practice only.
+- Music & Rhymes: the device voice speaks the rhymes (it cannot sing) and instrument sounds are spoken sound words until recordings are approved. Stories: the buddy tells the whole story over one picture, then asks; one picture per sentence, the mid-story "what happens next?" question and read-along for Bloom are not built. Move & Make: the safety line is part of each task, not yet said once per sitting.
 - Phonics sounds use stand-in speech until Abhi records the 42 sounds (`js/phonics.js`). Lines marked `[build]` in the lesson files were written while coding and need Abhi's review. New lesson lines are English only (Hindi and Bengali to follow). Printable worksheets are dropped from the new lessons.
 - Progress and settings sync to the account (`js/cloud.js`) once the new Supabase project (Mumbai) has its tables and keys; untested against the real project (only against a pretend database); the pages now point at the new project (14 Dec), but real sign up / log in only work once `supabase/schema.sql` is run and the redirect URL is set (use Explore until then).
 - Lesson Kid Mode still shows Buzz in the corner, not the chosen buddy. Hindi and Bengali lines are first drafts (Abhi reviews).

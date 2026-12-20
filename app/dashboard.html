@@ -204,6 +204,15 @@
 
   // ── Child card: this week + per-subject progress, and "Hand to <child>" ──
   async function fillChildCard(child, progEl, handBtn) {
+    // The button works straight away: it does not wait for the lesson files that the progress rows need.
+    handBtn.addEventListener('click', async () => {
+      const [{ stageForAge }, store, lockMod] = await Promise.all([
+        import('/js/subjects.js'), import('/js/progress-store.js'), import('/js/parent-lock.js')])
+      if (!(await lockMod.ensurePin())) return          // first time: the parent sets a 4-digit PIN
+      store.setActiveChild({ id: child.id, name: child.name, stage: stageForAge(child.age) })
+      lockMod.lock()
+      location.href = '/app/kid.html'
+    })
     try {
       const [{ SUBJECTS, STAGE_NAMES, stageForAge, itemsFor }, store] = await Promise.all([
         import('/js/subjects.js'), import('/js/progress-store.js')])
@@ -232,13 +241,6 @@
         bar.appendChild(fill); row.appendChild(bar)
         progEl.appendChild(row)
       }
-      handBtn.addEventListener('click', async () => {
-        const lockMod = await import('/js/parent-lock.js')
-        if (!(await lockMod.ensurePin())) return          // first time: the parent sets a 4-digit PIN
-        store.setActiveChild({ id: child.id, name: child.name, stage })
-        lockMod.lock()
-        location.href = '/app/kid.html'
-      })
     } catch (e) { /* progress is a nice-to-have; the card still works */ }
   }
 
