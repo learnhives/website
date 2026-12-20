@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LearnHives — Alphabet A to Z</title>
+  <title>LearnHives lesson</title>
   <link rel="stylesheet" href="/css/fonts.css" />
 
   <link rel="stylesheet" href="/css/lesson.css" />
   <style>
-    /* Alphabet: per-lesson settings for the shared lesson.css */
-    :root{--header-emoji:'🍯';--strip-cols:13;--strip-cols-sm:7;}
+    /* One page for every subject built with js/lessons/kit.js. The subject comes from the address: ?s=animals */
+    :root{--header-emoji:'🐝';--strip-cols:8;--strip-cols-sm:4;--key-size:13px;--card-word-size:28px;--card-word-lh:1.3;}
+    .item-key{font-size:13px;padding-inline:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    body[data-kit] .worksheet-preview, body[data-kit] .buzz-panel, body[data-kit] .print-btn{display:none;}
+    body[data-kit] .main-grid{display:block;}
+    .stage-tab[hidden]{display:none;}
   </style>
 <script src="/js/preview-mode.js"></script>
 </head>
@@ -23,12 +27,12 @@
   <div class="completion-modal">
     <div class="modal-bees">🐝🌟🍯</div>
     <div class="modal-title" data-i18n="modalTitle">Amazing Work!</div>
-    <div class="modal-subtitle" id="modalSubtitle">You finished the letter!<br>Buzz the Bee is so proud of you!</div>
+    <div class="modal-subtitle" id="modalSubtitle">Finished!<br>Buzz the Bee is so proud of you!</div>
     <div class="modal-xp" data-i18n="modalXP">+50 Honey Points! 🍯</div>
     <div class="modal-stars">⭐⭐⭐</div>
     <div class="modal-actions">
       <button class="modal-btn secondary" onclick="closeModal()" data-i18n="stayHere">Stay Here</button>
-      <button class="modal-btn primary" onclick="closeModal(); nextItem()" data-i18n="nextItem">Next Letter →</button>
+      <button class="modal-btn primary" onclick="closeModal(); nextItem()" data-i18n="nextItem">Next →</button>
     </div>
   </div>
 </div>
@@ -46,20 +50,20 @@
         <div class="child-avatar" id="childAvatarNav">🌱</div>
         <span id="childNameNav">Lily</span>
       </div>
-      <button class="print-btn" onclick="printPack()" data-i18n="printPack">🖨️ Print A–Z Pack</button>
+      <button class="print-btn" onclick="printPack()" data-i18n="printPack">🖨️ Print Pack</button>
     </div>
   </nav>
 
   <!-- HEADER -->
   <div class="lesson-header">
-    <div class="subject-icon-wrap" id="subjectIcon">🍎</div>
+    <div class="subject-icon-wrap" id="subjectIcon"></div>
     <div class="lesson-meta">
-      <div class="lesson-breadcrumb">Alphabet · A to Z</div>
-      <div class="lesson-title" id="lessonTitle">The Letter A</div>
+      <div class="lesson-breadcrumb" id="crumb"></div>
+      <div class="lesson-title" id="lessonTitle"></div>
       <div class="lesson-badges">
         <span class="badge" id="stageBadge">🌱 Seedling</span>
         <span class="badge" id="ageBadge">Age 2–3</span>
-        <span class="badge" id="itemBadge">Letter 1 of 26</span>
+        <span class="badge" id="itemBadge"></span>
       </div>
     </div>
     <div class="stage-selector">
@@ -73,9 +77,9 @@
     </div>
   </div>
 
-  <!-- LETTER STRIP -->
+  <!-- ITEM STRIP -->
   <div class="letter-strip-wrap">
-    <div class="letter-strip-label" data-i18n="pickItem">🔤 Pick a letter to learn</div>
+    <div class="letter-strip-label" data-i18n="pickItem">Pick one to look at</div>
     <div class="item-strip" id="itemStrip"></div>
   </div>
 
@@ -87,7 +91,7 @@
       <span class="star" id="s3">⭐</span>
     </div>
     <div class="progress-track-wrap">
-      <div class="progress-label" id="progressLabel">Letter A Progress</div>
+      <div class="progress-label" id="progressLabel"></div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
     <div class="xp-badge" id="xpBadge">0 🍯</div>
@@ -108,8 +112,8 @@
             <div class="flashcard" id="flashcard" onclick="flipCard()">
               <div class="flashcard-inner">
                 <div class="flashcard-front">
-                  <div class="card-emoji" id="cardEmoji">🍎</div>
-                  <div class="card-word" id="cardWord">APPLE</div>
+                  <div class="card-emoji" id="cardEmoji"></div>
+                  <div class="card-word" id="cardWord"></div>
                   <div class="card-hint" data-i18n="cardHint">Tap to flip!</div>
                 </div>
                 <div class="flashcard-back">
@@ -120,14 +124,14 @@
             </div>
             <div class="flashcard-nav">
               <button class="card-btn" onclick="prevCard()" data-i18n="prevCard">← Prev</button>
-              <span class="card-counter" id="cardCounter">1 / 4</span>
+              <span class="card-counter" id="cardCounter">1 / 2</span>
               <button class="card-btn" onclick="nextCard()" data-i18n="nextCard">Next →</button>
             </div>
           </div>
         </div>
 
         <div class="activity-content" id="tab-quiz">
-          <div class="quiz-image" id="quizImage">🍎</div>
+          <div class="quiz-image" id="quizImage"></div>
           <div class="quiz-question" id="quizQuestion"></div>
           <div class="quiz-options" id="quizOptions"></div>
           <div class="quiz-feedback" id="quizFeedback"></div>
@@ -135,7 +139,7 @@
         </div>
 
         <div class="activity-content" id="tab-story">
-          <div class="story-illustration" id="storyIllustration">🍎</div>
+          <div class="story-illustration" id="storyIllustration"></div>
           <div class="story-text" id="storyText"></div>
           <div class="story-actions">
             <button class="listen-btn" id="listenBtn" onclick="listenStory()" data-i18n="listenBtn">🔊 Listen</button>
@@ -146,8 +150,8 @@
 
       <div class="worksheet-preview">
         <div style="font-size:48px;margin-bottom:8px;">📄</div>
-        <div class="worksheet-title" id="wsTitle">Letter A Worksheet</div>
-        <div class="worksheet-desc">Printable take-home activity for the <strong id="wsStage">Seedling</strong> stage — tracing, drawing, circling, and matching.</div>
+        <div class="worksheet-title" id="wsTitle"></div>
+        <div class="worksheet-desc">Printable take-home activity for the <strong id="wsStage">Seedling</strong> stage — tracing, counting, drawing, and word practice.</div>
         <div class="worksheet-pages">
           <span class="ws-page" data-i18n="wsPageTrace">📝 Trace</span>
           <span class="ws-page" data-i18n="wsPageDraw">🎨 Draw</span>
@@ -178,9 +182,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
   import '/js/cloud.js';   // saves progress to the family's account as the child plays
-  import { LESSON_CONFIG } from '../js/lessons/alphabet.js';
-  import { startLesson } from '../js/lesson-engine.js';
-  startLesson(LESSON_CONFIG);
+  import { SUBJECTS } from '/js/subjects.js';
+  import { startLesson } from '/js/lesson-engine.js';
+  // Only subjects on the list can be opened; anything else in the address falls back to the first one.
+  const want = new URLSearchParams(location.search).get('s');
+  const subject = SUBJECTS.find(x => x.key === want && x.config.kit) || SUBJECTS.find(x => x.config.kit);
+  document.title = 'LearnHives — ' + subject.name;
+  document.getElementById('crumb').textContent = subject.name;
+  document.documentElement.style.setProperty('--subject', subject.config.colour || '#FFE9A8');
+  document.querySelectorAll('.stage-tab').forEach(t => { t.hidden = !subject.config.stages[t.dataset.stage]; });
+  startLesson(subject.config);
 </script>
 </body>
 </html>

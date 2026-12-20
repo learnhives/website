@@ -26,8 +26,10 @@ Anything in `docs/archive/` is history, never current. If a doc and the code dis
 - When a Section 8 checklist item is built, update its status and add a line to the change log (Section 11).
 
 ## Product and content
-- Every lesson = one config file in `js/lessons/` + a thin HTML page over `js/lesson-engine.js`
-  (pattern: `app/lesson-alphabet.html`, `app/lesson-numbers.html`). Fix layout in the engine, never per lesson.
+- Every lesson = one content file in `js/lessons/` built with `js/lessons/kit.js`, registered in `js/subjects.js`.
+  All lessons open in the one page `app/lesson.html?s=<key>` over `js/lesson-engine.js` (task types in `js/tasks.js`).
+  Fix layout in the engine or `css/lesson.css`, never per lesson. Lessons read and write progress only through
+  `js/progress-store.js`.
 - Kid Mode: children tap, never type or speak to Buzz (D8). Leaving Kid Mode needs a parent PIN (D7).
 - No ads, no third-party analytics, no profiling or ranking of children (D1).
 - Never claim what isn't true on any page: no invented numbers, reviews, features or subjects.

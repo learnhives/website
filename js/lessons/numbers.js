@@ -1,404 +1,246 @@
-const NUM_WORDS = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten',
-  'Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+// js/lessons/numbers.js — Numbers, all four stages (launch units).
+// Content: project files, content/02-numbers.md (draft of 14 Dec 2026). Quantity before symbol: Seedling sees
+// amounts, Sprout links amounts and numerals, Blossom builds numbers to 10, Bloom adds and takes away.
+// Number words in print appear only at Bloom (rubric). Lines marked [build] were written while coding to fill
+// a gap in the draft; they follow the same pattern and wait for Abhi's review with the rest.
 
-// Counting object: a real honeypot photo (card front). Size tier mirrors the back photo
-// tiers (getBackPhotoSize) so front and back scale identically. Classes are defined in
-// lesson-engine.js (parent view + Kid Mode); the pot shrinks as the count rises.
-const honeypot = (n) => {
-  const cls =
-    n === 1 ? 'counting-obj-hero' :
-    n <= 4  ? 'counting-obj-lg'   :
-    n <= 6  ? 'counting-obj-md'   :
-    n <= 9  ? 'counting-obj-sm'   :
-    n <= 16 ? 'counting-obj-xs'   :
-              'counting-obj-xxs';
-  return `<img src="/assets/images/common/honeypot.png" alt="honeypot" class="${cls}">`;
+import { makeLesson, pic, group, vs, big, plate, dots, dotLine, frame, opt, said, find, howMany, shuffle } from './kit.js';
+
+const OBJ = {
+  1: ['fruits/apple', 'apple', 'apples'], 2: ['fruits/banana', 'banana', 'bananas'], 3: ['common/queen-bee', 'bee', 'bees'],
+  4: ['farm-animals/duck', 'duck', 'ducks'], 5: ['fruits/mango', 'mango', 'mangoes'], 6: ['fruits/strawberry', 'strawberry', 'strawberries'],
+  7: ['fruits/orange', 'orange', 'oranges'], 8: ['fruits/pear', 'pear', 'pears'], 9: ['vegetables/tomato', 'tomato', 'tomatoes'],
+  10: ['common/honeypot', 'pot', 'pots'],
+};
+const P = (n) => pic(OBJ[n][0], OBJ[n][1]);
+const pot = pic('common/honeypot', 'pot'), apple = P(1), banana = P(2), bee = P(3), duck = P(4), mango = P(5);
+const bird = pic('birds/sparrow', 'bird'), balloon = pic('things/balloon', 'balloon');
+const W = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const fiveAnd = (n) => group(n, P(n), [5, n - 5]);
+const counter = (c) => `<svg viewBox="0 0 100 100" role="img" aria-label="${c} counter"><circle cx="50" cy="50" r="42" fill="${c === 'red' ? '#E0524D' : '#F5B800'}"/></svg>`;
+
+// ── Chips (shared table in the draft) ──
+const COUNT = ['Zero means none at all.', 'Count with me: one!', 'Count with me: one, two!', 'One, two, three!', 'One, two, three, four!',
+  'One, two, three, four, five!', "Let's count to six!", "Let's count to seven!", "Let's count to eight!", "Let's count to nine!", "Let's count to ten!"];
+const FACT = ['An empty plate has zero apples.', 'You have one nose.', 'You have two eyes.', 'A triangle has three sides.', 'A cat has four legs.',
+  'One hand has five fingers.', 'An ant has six legs.', 'A week has seven days.', 'An octopus has eight arms.', 'Nine is one less than ten.', 'You have ten fingers.'];
+const MOVE = ['Show me zero fingers!', 'Touch your nose one time!', 'Clap two times!', 'Jump three times!', 'Stamp four times!',
+  'Wave five fingers!', 'Hop six times!', 'Touch your toes seven times!', 'March eight steps!', 'Nod your head nine times!', 'Wiggle all ten fingers!'];
+const MAKE = ['Zero and five make five.', 'One and four make five.', 'One and one make two.', 'Two and one make three.', 'Two and two make four.',
+  'Three and two make five.', 'Five and one make six.', 'Five and two make seven.', 'Four and four make eight.', 'Nine and one make ten.', 'Five and five make ten.'];
+const CHEER = ['Great counting!', 'You counted carefully!', 'Super number work!', 'Keep going, you can do it!'];
+const chips = (n, make = false) => [
+  ['🔊', `${cap(W[n])}. Say it with me!`, W[n]], ['🔢', COUNT[n]], ['❓', FACT[n]], ['🤸', MOVE[n]],
+  ...(make ? [['🧩', MAKE[n]]] : []), ['⭐', CHEER[n % CHEER.length]],
+];
+
+// ── Question makers ──
+const count = (n, html, name) => ({ type: 'count', question: n === 1 ? `Tap the ${name}!` : `Tap each ${name}. Let's count!`, count: n, item: html });
+const grp = (n, html, ok = false) => ({ ...opt(group(n, html), W[n], ok) });
+const findGrp = (q, html, ns) => find(q, ns.map(n => grp(n, html)));
+const num = (q, image, ns, extra) => howMany(q, image, ns, extra);
+const flashQ = (n, show, ns) => ({ type: 'flash', question: 'How many?', count: n, show, options: shuffle(ns.map((x, i) => said(x, i === 0))) });
+const buildQ = (n) => ({ type: 'build', question: `Put ${W[n]} ${n === 1 ? 'pot' : 'pots'} in the jar.`, count: n, item: pot });
+
+// ── SEEDLING: 1, 2, 3, more, lots ──
+const seedling = {
+  items: [
+    { key: '1', word: 'One', tab: '1', showWord: false, back: '1', pic: group(1, apple), meet: 'One. One apple!', chips: chips(1),
+      quiz: [count(1, apple, 'apple'), findGrp('Find one apple.', apple, [1, 3])] },
+    { key: '2', word: 'Two', tab: '2', showWord: false, back: '2', pic: group(2, banana), meet: 'Two. One, two bananas!', chips: chips(2),
+      quiz: [count(2, apple, 'apple'), findGrp('Find the plate with two.', banana, [2, 1])] },
+    { key: '3', word: 'Three', tab: '3', showWord: false, back: '3', pic: group(3, bee), meet: 'Three. One, two, three bees!', chips: chips(3),
+      quiz: [count(3, bee, 'bee'), findGrp('Find the one with three.', bee, [3, 1])] },
+    { key: 'more', word: 'More', pic: vs(group(1, duck), group(3, duck)), meet: 'This side has more!',
+      chips: [['🔊', 'More. Say it with me!', 'more'], ['🔢', 'One duck. Three ducks. Three is more!'], ['🤸', 'Hold up one finger. Now more!'], ['⭐', 'You spotted more!']],
+      quiz: [findGrp('Which has more?', duck, [3, 1])] },
+    { key: 'lots', word: 'Lots', pic: group(10, pot), meet: 'Lots and lots of pots!',
+      chips: [['🔊', 'Lots! Say it with me!', 'lots'], ['❓', 'Lots means a big, big group.'], ['🤸', 'Stretch your arms wide: lots!'], ['⭐', 'Lots of good trying!']],
+      quiz: [findGrp('Which has lots?', pot, [10, 1])] },
+  ],
+  stories: [
+    { after: '3', pic: group(3, bee), text: 'One little bee, two little bees, three little bees in the honey trees. Buzz, buzz, buzz!',
+      question: { question: 'Where are three bees?', options: [grp(3, bee, true), grp(1, bee)] },
+      challenge: 'Count your shoes: one, two!', grownUp: 'Count real things in twos and threes: socks, spoons, steps. Touch each one as you count.' },
+    { after: 'lots', pic: group(10, apple), text: '{buddy} has one apple. Then {buddy} finds more apples! Now {buddy} has lots.',
+      question: { question: 'Which has lots?', options: [grp(10, apple, true), grp(1, apple)] },
+      challenge: 'Count your shoes: one, two!' },
+  ],
 };
 
-// Decorative real photo shown on the back of each number card (1–20).
-const IMAGE_MAP = {
-  '1':'/assets/images/wild-animals/elephant.png', '2':'/assets/images/farm-animals/horse.png',
-  '3':'/assets/images/farm-animals/dog.png',      '4':'/assets/images/farm-animals/cat.png',
-  '5':'/assets/images/birds/parrot.png',          '6':'/assets/images/fruits/banana.png',
-  '7':'/assets/images/fruits/apple.png',          '8':'/assets/images/fruits/strawberry.png',
-  '9':'/assets/images/fruits/orange.png',         '10':'/assets/images/fruits/mango.png',
-  '11':'/assets/images/vegetables/pumpkin.png',   '12':'/assets/images/vegetables/tomato.png',
-  '13':'/assets/images/fruits/peach.png',         '14':'/assets/images/vegetables/onion.png',
-  '15':'/assets/images/fruits/kiwi.png',          '16':'/assets/images/vegetables/cabbage.png',
-  '17':'/assets/images/vegetables/broccoli.png',  '18':'/assets/images/fruits/coconut.png',
-  '19':'/assets/images/vegetables/beetroot.png',  '20':'/assets/images/fruits/watermelon.png'
+// ── SPROUT: unit 1 (1–5, more, fewer, same) and unit 2 (6–10, ten fingers, one more, count back) ──
+const sproutNum = (n, quiz) => ({
+  key: String(n), word: String(n), pic: n > 5 ? fiveAnd(n) : group(n, P(n)), chips: chips(n), quiz,
+  meet: n > 5 ? `${cap(W[n])}. Five and ${W[n - 5]} more. ${cap(W[n])}!`
+    : `${cap(W[n])}. ${n === 1 ? 'One' : "Let's count: " + W.slice(1, n + 1).join(', ')}. ${cap(W[n])} ${OBJ[n][n === 1 ? 1 : 2]}!`,
+});
+const sprout = {
+  items: [
+    sproutNum(1, [count(1, apple, 'apple'), findGrp('Find one.', apple, [1, 2, 3])]),
+    sproutNum(2, [flashQ(2, dots(2), [2, 1, 3]), num('How many bananas?', group(2, banana), [2, 3, 1])]),
+    sproutNum(3, [flashQ(3, dots(3), [3, 2, 4]), buildQ(3)]),
+    sproutNum(4, [flashQ(4, dots(4), [4, 3, 5]), { ...findGrp('Find four.', duck, [4, 3, 5]), image: big(4) }]),
+    sproutNum(5, [count(5, mango, 'mango'), num('How many mangoes?', group(5, mango), [5, 4, 3]), buildQ(5)]),
+    { key: 'more', word: 'More', pic: vs(group(4, mango), group(2, mango)), meet: 'Four is more than two.',
+      chips: [['🔊', 'More!', 'more'], ['🔢', 'Count both groups. Which is bigger?'], ['❓', 'More means a bigger group.'], ['🤸', 'Hold up more fingers than me: two!'], ['⭐', CHEER[0]]],
+      quiz: [findGrp('Which has more?', mango, [4, 2, 1])] },
+    { key: 'fewer', word: 'Fewer', pic: vs(group(1, P(8)), group(3, P(8))), meet: 'One is fewer than three.',
+      chips: [['🔊', 'Fewer!', 'fewer'], ['🔢', 'One is fewer than three.'], ['❓', 'Fewer means a smaller group.'], ['🤸', 'Show me fewer fingers!'], ['⭐', CHEER[1]]],
+      quiz: [findGrp('Which has fewer?', P(8), [1, 3, 5])] },
+    { key: 'same', word: 'Same', pic: vs(group(2, apple), group(2, apple)), meet: 'Two and two. The same!',
+      chips: [['🔊', 'The same!', 'same'], ['🔢', 'Two here, two there. The same!'], ['🤸', 'Hold two fingers on each hand!'], ['⭐', CHEER[2]]],
+      quiz: [{ ...findGrp('Which is the same as this?', bee, [3, 2, 4]), image: group(3, apple) }] },
+    // Unit 2
+    sproutNum(6, [flashQ(6, frame(6), [6, 5, 7]), buildQ(6)]),
+    sproutNum(7, [count(7, P(7), 'orange'), num('How many oranges?', fiveAnd(7), [7, 6, 8])]),
+    sproutNum(8, [flashQ(8, frame(8), [8, 7, 9])]),
+    sproutNum(9, [{ ...find('Find nine.', [9, 8, 10].map(n => opt(fiveAnd(n), W[n]))), image: big(9) }]),
+    sproutNum(10, [flashQ(10, frame(10), [10, 9, 8])]),
+    { key: 'tenfingers', word: 'Ten fingers', tab: '5 + 5', showWord: false, back: '10', pic: frame(10, 5), meet: 'Ten fingers. Five and five!', chips: chips(10),
+      quiz: [num('Five and five. How many?', frame(10, 5), [10, 5, 8])] },
+    { key: 'onemore', word: 'One more', pic: vs(group(5, pot), group(1, pot)), meet: 'Five, and one more. Six!',
+      chips: [['🔊', 'One more!', 'one more'], ['🔢', 'One more makes the next number.'], ['🤸', 'Jump, then one more jump!'], ['⭐', CHEER[3]]],
+      quiz: [num('What is one more than five?', group(5, pot), [6, 4, 5])] },
+    { key: 'countback', word: 'Count back', pic: group(5, pot), meet: 'Five, four, three, two, one. Zero!',
+      chips: [['🔊', 'Count back!', 'count back'], ['🔢', 'Count back with me: five, four, three, two, one!'], ['🤸', 'Crouch down, then blast off!'], ['⭐', CHEER[0]]],
+      quiz: [num('Count back: three, two… what comes next?', '', [1, 4, 5])] },
+  ],
+  stories: [
+    { after: '4', pic: vs(group(2, mango), group(2, banana)),
+      text: '{buddy} goes to the market. {buddy} gets one mango and two bananas. Then {buddy} gets one more mango. Now there are two mangoes and two bananas!',
+      question: { question: 'How many bananas?', options: [said(2, true), said(1), said(3)] },
+      challenge: 'Find five spoons in the kitchen!', grownUp: "Ask 'Can you give me three?' rather than 'count to three'. Giving the right amount shows real understanding." },
+    { after: 'same', pic: group(5, duck),
+      text: 'Five little ducks went swimming one day, over the hill and far away. Mother duck said, "Quack, quack, quack, quack," and all the five little ducks came back.',
+      question: { question: 'How many ducks came back?', options: [grp(5, duck, true), grp(3, duck), grp(1, duck)] },
+      challenge: 'Find five spoons in the kitchen!' },
+    { after: '9', pic: pic('things/block-tower', 'tower of blocks'),
+      text: 'Aarav and Mei build a tower. They use eight blocks. One more block goes on top. Now the tower has nine blocks!',
+      question: { question: 'How many blocks at the end?', options: [said(9, true), said(8), said(10)] },
+      challenge: 'Count ten steps on the stairs or floor!', grownUp: "Count steps, grapes or buttons to ten, and ask 'How many?' at the end." },
+    { after: 'countback', pic: pic('nature/sticks', 'sticks'),
+      text: 'One, two, buckle my shoe. Three, four, knock at the door. Five, six, pick up sticks. Seven, eight, lay them straight. Nine, ten, a big fat hen.',
+      question: { question: 'What did they do at five, six?', options: [opt(pic('nature/sticks', 'sticks'), 'pick up sticks', true), opt(pic('farm-animals/hen', 'hen'), 'hen'), opt(pic('things/door', 'door'), 'door')] },
+      challenge: 'Count ten steps on the stairs or floor!' },
+  ],
 };
 
-const NUM_EMOJI = {
-  1:'🍎', 2:'🐝', 3:'🌸', 4:'🌟', 5:'🐸',
-  6:'🍓', 7:'🦋', 8:'🦁', 9:'🌈', 10:'🍯',
-  11:'🚀', 12:'🐠', 13:'🌻', 14:'🦊', 15:'🎈',
-  16:'🐬', 17:'🍕', 18:'🦜', 19:'🌙', 20:'🏆'
+// ── BLOSSOM: unit 1 (0–5 in depth) and unit 2 (6–10 with the ten-frame) ──
+const BOND5 = { 1: [1, 0], 2: [1, 1], 3: [2, 1], 4: [3, 1], 5: [3, 2] };
+const blossomNum = (n, quiz) => {
+  const [a, b] = n <= 5 ? BOND5[n] : [5, n - 5];
+  return { key: String(n), word: `${cap(W[n])} is ${W[a]} and ${W[b]}.`, tab: String(n), pic: frame(n, a), chips: chips(n, true), quiz,
+    meet: n <= 5 ? `${cap(W[n])}. ${cap(W[a])} red and ${W[b]} yellow make ${W[n]}.` : `${cap(W[n])}. Five and ${W[b]} make ${W[n]}.` };
+};
+const bond = (key, tab, total, a, quiz) => ({ key, tab, word: `${cap(W[total])} is ${W[a]} and ${W[total - a]}.`, pic: frame(total, a),
+  meet: `${cap(W[a])} and ${W[total - a]} make ${W[total]}.`, chips: chips(total, true), quiz });
+const blossom = {
+  items: [
+    { key: '0', word: 'Zero means none.', tab: '0', pic: plate(), meet: 'Zero. No apples at all.', chips: chips(0, true),
+      quiz: [find('Which plate has zero?', [opt(plate(), 'zero'), grp(1, apple), grp(2, apple)])] },
+    blossomNum(1, [buildQ(1)]),
+    blossomNum(2, [num('One and one make…?', frame(2, 1), [2, 1, 3])]),
+    blossomNum(3, [num('Here are three pots. How many more to make five?', group(3, pot), [2, 1, 3])]),
+    blossomNum(4, [find('Which is more, two or four?', [grp(4, pot), grp(2, pot)])]),
+    blossomNum(5, [flashQ(5, dots(5), [5, 4, 6]), flashQ(5, dotLine(5), [5, 4, 6])]),
+    bond('5a', '4 + 1', 5, 4, [num('Four and one make…?', frame(5, 4), [5, 4, 3])]),
+    bond('5b', '5 + 0', 5, 5, [{ type: 'build', question: 'Make five with red and yellow counters.', count: 5, items: [counter('red'), counter('yellow')] }]),
+    { key: 'onemore', word: 'One more than three is four.', tab: '+1', pic: vs(group(3, pot), group(1, pot)), meet: 'Three, and one more. Four!',
+      chips: [['🔊', 'One more!', 'one more'], ['🧩', 'One more goes up. One less goes down.'], ['🤸', 'Step forward for one more!'], ['⭐', CHEER[1]]],
+      quiz: [num('What is one more than four?', group(4, pot), [5, 3, 4])] },
+    { key: 'oneless', word: 'One less than four is three.', tab: '−1', pic: group(4, pot), meet: 'Four, take one away. Three!',
+      chips: [['🔊', 'One less!', 'one less'], ['🧩', 'One more goes up. One less goes down.'], ['🤸', 'Step back for one less!'], ['⭐', CHEER[2]]],
+      quiz: [num('What is one less than three?', group(3, pot), [2, 4, 1])] },
+    // Unit 2
+    blossomNum(6, [buildQ(6)]),
+    blossomNum(7, [flashQ(7, frame(7), [7, 6, 8])]),
+    blossomNum(8, [num('How many empty spaces?', frame(8), [2, 3, 1]), buildQ(8)]),
+    blossomNum(9, [flashQ(9, frame(9), [9, 8, 10])]),
+    blossomNum(10, [find('Which is fewer, six or nine?', [opt(frame(6), 'six'), opt(frame(9), 'nine')])]),
+    bond('10a', '5 + 5', 10, 5, [num('Five and five make…?', frame(10, 5), [10, 5, 9])]),
+    bond('10b', '9 + 1', 10, 9, [num('Nine and one make…?', frame(10, 9), [10, 9, 8])]),
+    bond('10c', '8 + 2', 10, 8, [num('Eight and two make…?', frame(10, 8), [10, 8, 9])]),
+    { key: 'onemore10', word: 'One more than nine is ten.', tab: '9 + 1', pic: frame(10, 9), meet: 'Nine, and one more. Ten!',
+      chips: [['🔊', 'One more!', 'one more'], ['🧩', 'One more goes up. One less goes down.'], ['🤸', 'Step forward for one more!'], ['⭐', CHEER[3]]],
+      quiz: [num('What is one more than nine?', frame(9), [10, 8, 9])] },
+    { key: 'oneless10', word: 'One less than ten is nine.', tab: '10 − 1', pic: frame(9), meet: 'Ten, take one away. Nine!',
+      chips: [['🔊', 'One less!', 'one less'], ['🧩', 'One more goes up. One less goes down.'], ['🤸', 'Step back for one less!'], ['⭐', CHEER[0]]],
+      quiz: [num('What is one less than seven?', frame(7), [6, 8, 5])] },
+  ],
+  stories: [
+    { after: '4', pic: group(5, P(6)),
+      text: "Zara has five strawberries. She gives two to Omar. 'Thank you!' says Omar. How many does Zara have now? She counts: one, two, three. Three strawberries left!",
+      question: { question: 'How many does Zara have now?', options: [said(3, true), said(5), said(2)] },
+      challenge: 'Hide some spoons under a cup. Can your grown-up guess how many?', grownUp: "Play 'hide and count': show 5 objects, hide some under a cup, ask how many are hiding." },
+    { after: 'oneless', pic: group(5, bird),
+      text: 'Five birds sit on a branch. One bird flies away. Now there are four. Then one more bird flies back. Now there are five again. The birds sing a happy song.',
+      question: { question: 'How many birds at the end?', options: [said(5, true), said(4), said(3)] },
+      challenge: 'Hide some spoons under a cup. Can your grown-up guess how many?' },
+    { after: 'oneless10', pic: group(10, balloon, [5, 5]),
+      text: "Kabir has ten balloons. The wind takes one away. 'Oh!' says Kabir. Now he has nine. His friend Priya gives him one more. Now he has ten again!",
+      question: { question: 'How many balloons at the end?', options: [said(10, true), said(9), said(8)] },
+      challenge: 'Hold up ten fingers. Fold one down. How many are up?' },
+  ],
 };
 
-// Generic number facts — deliberately NOT tied to the IMAGE_MAP photo (the photo is just
-// a decorative count, never "3 horses"). Keeps the spoken/written fact honest.
-const NUM_FACTS = {
-  1:'1 is the first counting number!',
-  2:'You have 2 eyes, 2 ears, and 2 hands!',
-  3:'A triangle has 3 sides!',
-  4:'A square has 4 sides!',
-  5:'You have 5 fingers on one hand!',
-  6:'Insects have 6 legs!',
-  7:'There are 7 days in a week!',
-  8:'An octopus has 8 arms!',
-  9:'A cat has 9 lives!',
-  10:'We have 10 fingers and 10 toes!',
-  11:'A football team has 11 players!',
-  12:'A dozen means 12!',
-  13:'13 is a teenager number!',
-  14:'Two weeks have 14 days!',
-  15:'A quarter hour is 15 minutes!',
-  16:'16 = 4 groups of 4!',
-  17:'17 is a prime number!',
-  18:'18 = 3 groups of 6!',
-  19:'19 is the last teen number!',
-  20:'20 = 2 groups of 10!'
+// ── BLOOM: unit 1 (bonds to 10 and doubles) and unit 2 (add and take away within 10) ──
+const near = (n, also = []) => [n, ...new Set([...also, n - 1, n + 1, n + 2, n - 2].filter(x => x >= 0 && x !== n))].slice(0, 4);
+const bond10 = (a) => {
+  const b = 10 - a;
+  return { key: `b${a}`, tab: `${a} + ${b}`, word: `${cap(W[a])} and ${W[b]} make ten.`, pic: frame(10, a), meet: `${cap(W[a])} and ${W[b]} make ten.`,
+    chips: [['🔊', `${cap(W[a])} and ${W[b]} make ten.`], ['🧩', `Turn it round: ${W[b]} and ${W[a]} make ten too!`], ['🤸', `Hold up ${W[a]} fingers. How many are down?`], ['⭐', CHEER[a % 4]]],
+    quiz: [a === 6 ? num('How many more to make ten?', frame(6), [4, 3, 5, 6])
+      : a === 5 ? num('Five add five equals…?', big('5 + 5'), [10, 9, 11, 5])
+      : num(`${cap(W[a])} and what make ten?`, frame(a), near(b, [a]))] };
+};
+const dbl = (n) => ({ key: `d${n}`, tab: `${n} + ${n}`, word: `Double ${W[n]} is ${W[2 * n]}.`, pic: vs(dots(n), dots(n)), meet: `Double ${W[n]} is ${W[2 * n]}.`,
+  chips: [['🔊', `Double ${W[n]} is ${W[2 * n]}.`], ['❓', 'Doubles are the same number twice.'], ['🤸', `Show ${W[n]} fingers on each hand!`], ['⭐', CHEER[n % 4]]],
+  quiz: [num(`Double ${W[n]} is…?`, vs(dots(n), dots(n)), n === 3 ? [6, 5, 3, 7] : n === 5 ? [10, 5, 8, 9] : near(2 * n, [n]))] });
+const story = (key, tab, word, picture, q, ns) => ({ key, tab, word, pic: picture, meet: word, find: false,
+  chips: [['🔊', word], ['🧩', /take|away|−/.test(word) ? 'Take away makes it smaller.' : 'Add makes it bigger.'], ['⭐', CHEER[tab.length % 4]]],
+  quiz: [num(q, picture, ns)] });
+const bloom = {
+  items: [
+    bond10(10), bond10(9), bond10(8), bond10(7), bond10(6), bond10(5),
+    dbl(1), dbl(2), dbl(3), dbl(4), dbl(5),
+    { key: 'double', tab: 'Double', word: 'Double means two the same.', pic: vs(dots(3), dots(3)), meet: 'Double means two the same.',
+      chips: [['🔊', 'Double means two the same.'], ['❓', 'Doubles are the same number twice.'], ['⭐', CHEER[0]]],
+      quiz: [find('Which one shows a double?', [opt(vs(dots(4), dots(4)), 'double four'), opt(vs(dots(2), dots(3)), 'two and three'), opt(vs(dots(5), dots(1)), 'five and one'), opt(vs(dots(4), dots(3)), 'four and three')])] },
+    { key: 'bonds', tab: 'Bonds', word: 'Bonds make ten.', pic: frame(10, 6), meet: 'Bonds make ten.',
+      chips: [['🔊', 'Bonds make ten.'], ['🧩', 'Turn it round: four and six make ten too!'], ['⭐', CHEER[1]]],
+      quiz: [find('Which pair makes ten?', [said('6 and 4'), said('5 and 4'), said('7 and 2'), said('8 and 1')])] },
+    { key: 'full', tab: 'Full', word: 'Ten-frame full!', pic: frame(10), meet: 'Ten-frame full!',
+      chips: [['🔊', 'Ten-frame full!'], ['❓', 'A full ten-frame holds ten.'], ['⭐', CHEER[2]]],
+      quiz: [num('How many in a full ten-frame?', frame(10), [10, 5, 9, 8])] },
+    // Unit 2: picture problems, then the same with symbols. Problems 5–8 and the symbol cards 11–12 are [build].
+    story('p1', '3 + 2', 'Three ducks. Two more come. Five ducks.', vs(group(3, duck), group(2, duck)), 'Three ducks, and two more come. How many ducks?', [5, 4, 6, 3]),
+    story('p2', '6 − 1', 'Six birds. One flies away. Five birds.', group(6, bird), 'Six birds. One flies away. How many are left?', [5, 6, 7, 4]),
+    story('p3', '4 + 4', 'Four apples and four apples make eight.', vs(group(4, apple), group(4, apple)), 'Four apples and four apples. How many?', [8, 4, 7, 9]),
+    story('p4', '7 − 3', 'Seven pots, take three away. Four left.', group(7, pot), 'Seven pots, take three away. How many are left?', [4, 3, 5, 10]),
+    story('p5', '2 + 3', 'Two bananas and three bananas make five.', vs(group(2, banana), group(3, banana)), 'Two bananas and three bananas. How many?', [5, 4, 6, 3]),
+    story('p6', '5 − 2', 'Five balloons. Two float away. Three left.', group(5, balloon), 'Five balloons. Two float away. How many are left?', [3, 2, 7, 4]),
+    story('p7', '6 + 2', 'Six pots and two pots make eight.', vs(group(6, pot), group(2, pot)), 'Six pots and two pots. How many?', [8, 7, 4, 9]),
+    story('p8', '9 − 4', 'Nine apples, take four away. Five left.', group(9, apple), 'Nine apples, take four away. How many are left?', [5, 4, 6, 13]),
+    story('s1', '3 + 2 =', 'Three add two equals five.', big('3 + 2 = 5'), 'Four add three equals…?', [7, 6, 8, 1]),
+    story('s2', '6 − 1 =', 'Six take away one equals five.', big('6 − 1 = 5'), 'Nine take away two equals…?', [7, 11, 6, 8]),
+    story('s3', '4 + 4 =', 'Four add four equals eight.', big('4 + 4 = 8'), 'Start at five, jump three. Where do you land?', [8, 7, 2, 9]),
+    story('s4', '7 − 3 =', 'Seven take away three equals four.', big('7 − 3 = 4'), 'Eight take away three equals…?', [5, 11, 4, 6]),
+  ],
+  stories: [
+    { after: 'full', pic: vs(group(6, pic('fruits/grapes', 'grapes')), group(4, P(6))),
+      text: "Leo and Aisha make a fruit plate. Leo puts on six grapes. Aisha puts on four strawberries. 'How many fruits now?' asks Leo. They count together. Six and four make ten! 'A full ten!' says Aisha. They share the plate with their friends.",
+      question: { question: 'How many fruits?', options: [said(10, true), said(6), said(4), said(9)] },
+      challenge: 'Hold up ten fingers. Fold some down. How many are up?', grownUp: "Play 'bonds to ten' with fingers: you show 3, your child shows the 7 that make ten." },
+    { after: 's4', pic: group(9, balloon),
+      text: 'Omar has seven balloons for the party. Mia brings two more. Now there are nine! One balloon floats up to the ceiling. Now eight are left to share. Everyone gets one balloon. Everyone smiles. What a happy party!',
+      question: { question: 'How many balloons did Mia bring?', options: [said(2, true), said(7), said(9), said(1)] },
+      challenge: 'Share ten grapes between two plates. How many on each?' },
+  ],
 };
 
-// ── Row layout: how many items go in each (centered) row, per number ──
-// Adaptive balanced rows (not fixed rows-of-5) so the grid reads like dice/domino pips.
-// Each entry sums to its key. Used by BOTH the front honeypots and the back photos.
-const ROW_LAYOUTS = {
-  1:[1],          2:[2],          3:[2,1],        4:[2,2],        5:[2,2,1],
-  6:[2,2,2],      7:[3,2,2],      8:[3,3,2],      9:[3,3,3],      10:[3,3,3,1],
-  11:[3,3,3,2],   12:[3,3,3,3],   13:[4,3,3,3],   14:[4,4,3,3],   15:[4,4,4,3],
-  16:[4,4,4,4],   17:[4,4,4,4,1], 18:[4,4,4,4,2], 19:[4,4,4,4,3], 20:[4,4,4,4,4]
-};
-function getRowLayout(n) {
-  return ROW_LAYOUTS[n] || [n];
-}
-
-// ── Shared grid builder (card FRONT honeypots + card BACK photos) ──
-// Lays out exactly `count` copies of `itemHtml` using getRowLayout(count) — each row centered.
-// `sizeClass` is added to the grid container so engine CSS can size the items inside.
-// Row/item spacing (4px) and item sizing live in lesson-engine.js (.num-grid / .num-grid-row).
-function buildGrid(count, itemHtml, sizeClass = '') {
-  const rows = getRowLayout(count)
-    .map(r => `<div class="num-grid-row">${itemHtml.repeat(r)}</div>`)
-    .join('');
-  return `<div class="num-grid${sizeClass ? ' ' + sizeClass : ''}">${rows}</div>`;
-}
-
-// Card-BACK photo size tier (engine CSS sizes `.num-photo` per tier). Bigger for low counts.
-function getBackPhotoSize(n) {
-  if (n === 1) return 'num-photo-hero'; // single hero
-  if (n <= 4)  return 'num-photo-lg';   // 2–4
-  if (n <= 6)  return 'num-photo-md';   // 5–6
-  if (n <= 9)  return 'num-photo-sm';   // 7–9
-  if (n <= 16) return 'num-photo-xs';   // 10–16
-  return 'num-photo-xxs';               // 17–20
-}
-
-// Rows of 5; for n>10 inserts a blank line after position 10 so "ten block + remainder" reads
-// clearly. Used by the quiz "How many?" image and the printable worksheet (NOT the cards).
-// Returns \n-joined string → .replace(/\n/g,'<br>') for innerHTML.
-function makeGroupedRows(emoji, n) {
-  const rows = [];
-  for (let i = 0; i < n; i += 5) {
-    rows.push(emoji.repeat(Math.min(5, n - i)));
-    if (n > 10 && i + 5 === 10) rows.push(''); // blank separator after the 10th object
-  }
-  return rows.join('\n');
-}
-
-export const LESSON_CONFIG = {
-  subject:   'Numbers',
-  lessonKey: 'numbers',
-  icon:      '🔢',
-
-  stages: {
-    seedling: { label:'🌱 Seedling', age:'Age 2–3', avatar:'🌱',
-      story: (n, d) => `This is the number <strong>${n}</strong>!<br><br>Can you count with me?<br><strong>${Array.from({length:n},(_,i)=>i+1).join('… ')}!</strong><br><br>${d.fact}<br><br>Buzz loves counting! Bzzz! 🐝`,
-      prompt: (n, d) => `You are Buzz the Bee, a warm cheerful tutor for a 2-3 year old in the LearnHives app. The lesson is the number ${n} (${d.word}). Use VERY simple words, very short sentences, lots of emojis, say "bzzz" sometimes. Counting games only. Celebrate everything. Under 50 words. Never anything scary.`
-    },
-    sprout: { label:'🌿 Sprout', age:'Age 3–4', avatar:'🌿',
-      story: (n, d) => `The number <strong>${n}</strong> is called <em>${d.word}</em>! 🔢<br><br>Count with me:<br>${Array.from({length:n},(_,i)=>i+1).join(' · ')}<br><br>${d.fact}<br><br>Can you count ${n} things in the room? 🐝`,
-      prompt: (n, d) => `You are Buzz the Bee, an enthusiastic tutor for a 3-4 year old in LearnHives. Lesson: the number ${n} (${d.word}). Use simple language, counting games, emojis. Under 70 words. Encouraging.`
-    },
-    blossom: { label:'🌸 Blossom', age:'Age 4–5', avatar:'🌸',
-      story: (n, d) => `Let's explore the number <strong>${n}</strong>!<br><br>We write it: <strong style="color:var(--amber)">${n}</strong><br>We say it: <em>${d.word}</em><br><br>${d.fact}<br><br>Can you think of something you see ${n} of? ✏️`,
-      prompt: (n, d) => `You are Buzz the Bee, a fun knowledgeable tutor for a 4-5 year old in LearnHives. Lesson: the number ${n} (${d.word}). Light number sense, counting, simple addition. Ask follow-up questions. Under 90 words.`
-    },
-    bloom: { label:'🌻 Bloom', age:'Age 5–6', avatar:'🌻',
-      story: (n, d) => `The number <strong>${n}</strong> — <em>${d.word}</em>!<br><br>${d.fact}<br><br>${n < 20 ? `Did you know? ${n} + 1 = <strong>${n+1}</strong>! 🌟` : `20 is a big milestone — 2 groups of 10! 🏆`}<br><br>Challenge: how many ways can you make <strong>${n}</strong>? 📚`,
-      prompt: (n, d) => `You are Buzz the Bee, a smart encouraging tutor for a 5-6 year old in LearnHives. Lesson: the number ${n} (${d.word}). Number bonds, simple addition to ${n}, counting on. Challenge with equations. Under 110 words.`
-    }
-  },
-
-  // ── NUMBER DATA (1–20) ──
-  numbers: Object.fromEntries(
-    Array.from({length:20}, (_, i) => {
-      const n = i + 1;
-      return [String(n), { word:NUM_WORDS[n], emoji:NUM_EMOJI[n], fact:NUM_FACTS[n] }];
-    })
-  ),
-
-  // ── Subject-specific UI string overrides ──
-  uiStrings: {
-    en: {
-      pickItem:  '🔢 Pick a number to learn',
-      nextItem:  'Next Number →',
-      printPack: '🖨️ Print Numbers Pack',
-    }
-  },
-
-  // ── Engine interface ──
-
-  // One card per number: combined numeral + word + honey-pot count
-  getCards(key) {
-    return [{ type:'combo' }];
-  },
-
-  renderCard(card, key, stageKey) {
-    const n = parseInt(key);
-    const d = this.numbers[key];
-
-    // ── Card FRONT ── big numeral + the EXACT count of honeypots in centered rows of 5.
-    // Double-digit numerals get a smaller class so the tall glyph doesn't clip off the top.
-    // The number word ("Twenty") is rendered by the engine (cardWord) below this, always visible.
-    const numClass = 'num-big' + (n >= 10 ? ' num-big-2d' : '');
-    const emojiHtml =
-      `<div class="num-combo">` +
-        `<span class="${numClass}">${n}</span>` +
-        buildGrid(n, honeypot(n)) +
-      `</div>`;
-
-    // ── Card BACK ── children's-book page (white bg). Layout (positioned via engine CSS):
-    //   numeral top-left · word top-right · photo grid center (fills) · fact below · speaker bottom-left.
-    // Exactly N photos, ALL the same size (one tier per card). A single per-card cap (from the
-    // widest row) reins the tier size in on narrow cards so the widest row never overflows.
-    const photo = IMAGE_MAP[key];
-    let photoGrid = '';
-    if (photo) {
-      const maxCols = Math.max(...getRowLayout(n));
-      const cap = n > 1 ? ` style="max-width: calc((100% - ${(maxCols - 1) * 4}px) / ${maxCols})"` : '';
-      const img = `<img src="${photo}" alt="" loading="lazy" class="num-photo"${cap}>`;
-      photoGrid = buildGrid(n, img, getBackPhotoSize(n));
-    }
-    const speakText = (d.fact || '').replace(/"/g, '&quot;');
-    // Hero card (count 1) gets a reduced top margin so the lone elephant gets more room.
-    const zoneClass = 'num-photo-zone' + (n === 1 ? ' num-photo-zone-hero' : '');
-    const backHtml =
-      `<div class="num-back">` +
-        `<div class="num-back-numeral">${n}</div>` +
-        `<div class="num-back-word">${d.word}</div>` +
-        `<div class="${zoneClass}">${photoGrid}</div>` +
-        `<div class="num-back-fact">${d.fact}</div>` +
-        `<button class="card-back-speak" type="button" data-speak="${speakText}" aria-label="Listen to the fun fact">🔊</button>` +
-      `</div>`;
-
-    return { emoji: emojiHtml, label: d.word, backHtml };
-  },
-
-  buildQuiz(key, stageKey) {
-    const n    = parseInt(key);
-    const d    = this.numbers[key];
-    const honey    = '🍯';
-    const useHoney = stageKey === 'seedling' || stageKey === 'sprout';
-    const objEmoji = useHoney ? honey : d.emoji;
-    const shuffle  = arr => [...arr].sort(() => Math.random() - 0.5);
-
-    // Distractor pool: nearby numbers scaled by stage difficulty
-    const spread = { seedling:2, sprout:3, blossom:4, bloom:6 }[stageKey] || 3;
-    const pool = new Set();
-    for (let i = Math.max(1, n - spread); i <= Math.min(20, n + spread); i++) {
-      if (i !== n) pool.add(i);
-    }
-    // Guarantee at least 3 distractors
-    for (let x = 1; pool.size < 3; x++) { if (x !== n) pool.add(x); }
-    const getDist = () => shuffle([...pool]).slice(0, 3);
-
-    // Quantity first (rubric: non-readers; assessment Section 9). Number words in print are for Bloom only.
-    const pot      = '<img src="/assets/images/common/honeypot.png" alt="">';
-    const potGrid  = x => buildGrid(x, pot, 'num-opt-grid');
-
-    // Count: tap each pot once; each tap says the next number.
-    const qCount = { type: 'count', question: 'Tap each pot to count!', count: n, item: pot };
-
-    // How many? See the pots, pick the numeral (every choice can be heard).
-    const qHowMany = {
-      question: 'How many pots?',
-      image: buildGrid(n, pot, 'num-q-grid'),
-      options: shuffle([
-        { e: String(n), l: String(n), c: true },
-        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
-      ])
-    };
-
-    // Find the group: see and hear the numeral, pick the group with that many (to 10; small pots beyond that are unfair).
-    // The groups are not read out (say: false): the child counts them.
-    const qFindGroup = {
-      question: `Find ${n}!`,
-      image: `<span class="num-quiz-big">${n}</span>`,
-      options: shuffle([
-        { e: potGrid(n), l: String(n), say: false, c: true },
-        ...getDist().map(x => ({ e: potGrid(x), l: String(x), say: false, c: false }))
-      ].filter(o => Number(o.l) <= 12))
-    };
-
-    // Numeral recognition (hear it, find it): used above 10.
-    const qNumeral = {
-      question: `Find the number ${n}!`,
-      image: '🔊',
-      options: shuffle([
-        { e: String(n), l: String(n), c: true },
-        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
-      ])
-    };
-
-    // Bloom only: read the number word, find the numeral.
-    const qWord = {
-      question: `Find the number "${d.word}"!`,
-      image: `<span class="num-quiz-big">${d.word}</span>`,
-      options: shuffle([
-        { e: String(n), l: String(n), c: true },
-        ...getDist().map(x => ({ e: String(x), l: String(x), c: false }))
-      ])
-    };
-
-    const third = stageKey === 'bloom' ? qWord : (n <= 10 ? qFindGroup : qNumeral);
-    return [qCount, n <= 10 || stageKey !== 'bloom' ? qHowMany : qNumeral, third];
-  },
-
-  getQuickPrompts(key) {
-    const n = parseInt(key);
-    const d = this.numbers[key];
-    return [
-      { t:`🔢 Count to ${n}`, m:`Count from 1 to ${n} with me!` },
-      { t:`💬 ${d.word}`,     m:`Tell me about the number ${n}!` },
-      { t:'🌟 Fun fact',       m:`Tell me a fun fact about the number ${n}` },
-      { t:'🟢 Easier',         m:'Can you explain that in an easier way?' },
-      { t:'🔴 Harder',         m:'Can you make it a bit harder for me?' }
-    ];
-  },
-
-  renderWorksheet(key, stageKey, isLast) {
-    return _buildNumberHTML(key, parseInt(key), this.numbers[key], this.stages[stageKey], stageKey, isLast);
-  },
-
-  // Seedling & Sprout: 1–10 only. Blossom & Bloom: 1–20.
-  getItems(stageKey) {
-    return (stageKey === 'seedling' || stageKey === 'sprout')
-      ? this.items.slice(0, 10)
-      : this.items;
-  },
-
-  getItemTitle(key)            { return `The Number ${key}`; },
-  getItemDisplayName(key)      { return `the number ${key}`; },
-  getProgressLabel(key)        { return `Number ${key} Progress`; },
-  getItemBadge(key, stageKey)  {
-    const items = stageKey ? this.getItems(stageKey) : this.items;
-    return `Number ${items.indexOf(key)+1} of ${items.length}`;
-  },
-  getWorksheetTitle(key)       { return `Number ${key} Worksheet`; },
-  getItemEmoji(key)            { return NUM_EMOJI[parseInt(key)]; },
-  // Story illustration = the real photo (same asset the card back uses), not an emoji.
-  // Falls back to the emoji glyph if no photo is mapped.
-  getStoryIllustration(key) {
-    const photo = IMAGE_MAP[key];
-    if (!photo) return NUM_EMOJI[parseInt(key)];
-    return `<img src="${photo}" alt="${this.numbers[key].word}" loading="lazy" ` +
-      `style="max-width:50%;max-height:30dvh;object-fit:contain;background:transparent;border:none;display:block;margin:0 auto;">`;
-  },
-  getStory(key, stageKey)      { return this.stages[stageKey].story(parseInt(key), this.numbers[key]); },
-  getBuzzPrompt(key, stageKey) { return this.stages[stageKey].prompt(parseInt(key), this.numbers[key]); },
-
-  // One picture question after the story: which group (or numeral, above 10) was the story about?
-  getStoryQuestion(key) {
-    const n = parseInt(key);
-    const pot = '<img src="/assets/images/common/honeypot.png" alt="">';
-    const others = [n + 1, n - 1, n + 2, n - 2].filter(x => x >= 1 && x <= 20 && x !== n);
-    const pic = x => n <= 10 && x <= 12 ? buildGrid(x, pot, 'num-opt-grid') : `<span class="num-quiz-big">${x}</span>`;
-    const opts = [{ e: pic(n), l: String(n), c: true }, ...others.map(x => ({ e: pic(x), l: String(x), c: false }))];
-    return { question: `Which one is ${n}?`, options: opts.sort(() => Math.random() - 0.5) };
-  },
-
-  getGreeting(key, stageKey) {
-    const n = parseInt(key);
-    const d = this.numbers[key];
-    if (stageKey === 'seedling')
-      return `Bzzz! 🐝 Hi! Let's learn the number <strong>${n}</strong>! ${d.emoji} Can you count to ${n}? Tap a chip to hear more!`;
-    return `Hi explorer! 🐝 Today we're learning the number <strong>${n}</strong> — it's called "${d.word}". Ask me anything about ${n}!`;
-  },
-};
-
-// Ordered item key list (computed once after object is fully defined)
-LESSON_CONFIG.items = Object.keys(LESSON_CONFIG.numbers);
-
-// ── Worksheet renderer (numbers-specific; called via config.renderWorksheet) ──
-function _buildNumberHTML(key, n, d, s, stageKey, isLast) {
-  const pgBreak  = isLast ? '' : ' style="page-break-after:always"';
-  const honey    = '🍯';
-  const useHoney = stageKey === 'seedling' || stageKey === 'sprout';
-  const objEmoji = useHoney ? honey : d.emoji;
-
-  // Activity 1: Trace the numeral
-  const guideBox = `<div class="ws-trace-box"><span class="ws-guide">${n}</span></div>`;
-  const emptyBox = `<div class="ws-trace-box"></div>`;
-  let act1;
-  if (stageKey === 'seedling')     act1 = `<div class="ws-trace-row">${guideBox.repeat(5)}</div>`;
-  else if (stageKey === 'sprout')  act1 = `<div class="ws-trace-row">${guideBox}${guideBox}${emptyBox}${emptyBox}${emptyBox}</div>`;
-  else if (stageKey === 'blossom') act1 = `<div class="ws-trace-row">${guideBox}${emptyBox}${emptyBox}${emptyBox}${emptyBox}</div>`;
-  else act1 = `<div class="ws-trace-row-bloom">${guideBox}<div class="ws-hw-area"><div class="ws-hw-baseline"></div><div class="ws-hw-baseline dashed"></div><div class="ws-hw-baseline"></div></div></div>`;
-
-  // Activity 2: Count objects and circle the right number — full true count, \n → <br> for innerHTML
-  const objRows = makeGroupedRows(objEmoji, n).replace(/\n/g, '<br>');
-  const nearbySet = new Set([Math.max(1,n-2), Math.max(1,n-1), n, Math.min(20,n+1), Math.min(20,n+2)]);
-  const nearbyNums = [...nearbySet].sort((a,b) => a-b);
-  const act2 = `<div class="ws-count-objects">${objRows}</div>
-    <div class="ws-section-note">Circle the number that shows how many!</div>
-    <div class="ws-circle-row">${nearbyNums.map(x=>`<span class="ws-ci">${x}</span>`).join('')}</div>`;
-
-  // Activity 3: Draw / create
-  let drawContent;
-  if (stageKey === 'seedling')     drawContent = `<div class="ws-draw-emoji">${objEmoji.repeat(Math.min(n,5))}</div><div class="ws-draw-label">Colour ${n} objects! 🎨</div>`;
-  else if (stageKey === 'sprout')  drawContent = `<div class="ws-draw-label">Draw ${n} ${objEmoji}. 🖍️</div>`;
-  else if (stageKey === 'blossom') drawContent = `<div class="ws-draw-label">Draw ${n} of your favourite thing! ✏️</div>`;
-  else drawContent = `<div class="ws-draw-label">Draw ${n} things, then write: ${n} + 1 = ____</div><div class="ws-write-line"></div>`;
-  const act3 = `<div class="ws-draw-box">${drawContent}</div>`;
-
-  // Activity 4: Word practice
-  let act4;
-  if (stageKey === 'seedling') {
-    act4 = `<div class="ws-circle-answer"><div class="ws-answer-item"><span style="font-size:40px">${n}</span><div class="ws-answer-label">${d.word}</div></div></div>`;
-  } else {
-    const letterBoxes = d.word.split('').map(ch => `<div class="ws-trace-box"><span class="ws-guide">${ch}</span></div>`).join('');
-    let extra = '';
-    if (stageKey === 'blossom') extra = `<div class="ws-words-note">⭐ Can you write it without looking?</div>`;
-    if (stageKey === 'bloom' && n < 20) extra = `<div class="ws-write-prompt">Write: <strong>${n} + 1 = ___</strong> <span class="ws-write-line-inline"></span></div>`;
-    act4 = `<div class="ws-trace-row">${letterBoxes}</div>${extra}`;
-  }
-
-  const t2title = `Count the ${objEmoji} and circle the number`;
-  const t3title = stageKey === 'seedling' ? `Colour ${n} objects`
-    : stageKey === 'sprout'  ? `Draw ${n} objects`
-    : `Draw`;
-  const t4title = stageKey === 'seedling' ? `${d.word} — say it!`
-    : `Trace the word "${d.word}"`;
-
-  return `<div class="ws-letter-section"${pgBreak}>
-    <div class="ws-print-header">
-      <div class="ws-print-logo">🐝</div>
-      <div>
-        <div class="ws-print-title">LearnHives · Number ${n} · ${s.label}</div>
-        <div class="ws-print-sub">${s.age} · "${d.word}" · ${d.emoji}</div>
-      </div>
-    </div>
-    <div class="ws-name-line">
-      <div class="ws-name-field">Name: _______________</div>
-      <div class="ws-name-field">Date: _______________</div>
-      <div class="ws-name-field">🌟 Stars: _______________</div>
-    </div>
-    <div class="ws-section"><div class="ws-section-title">1. Trace the number ${n}</div>${act1}</div>
-    <div class="ws-section"><div class="ws-section-title">2. ${t2title}</div>${act2}</div>
-    <div class="ws-section"><div class="ws-section-title">3. ${t3title}</div>${act3}</div>
-    <div class="ws-section"><div class="ws-section-title">4. ${t4title}</div>${act4}</div>
-    <div class="ws-footer">🐝 LearnHives · learnhives.com · Great work! 🌟</div>
-  </div>`;
-}
+export const LESSON_CONFIG = makeLesson({
+  key: 'numbers', subject: 'Numbers', icon: '🔢', colour: '#CFE6FA',
+  fallbackChips: [['🔢', "Let's count it together!"], ['🔊', 'Say the number with me!'], ['⭐', 'Good counting! Keep going.']],
+  stages: { seedling, sprout, blossom, bloom },
+});

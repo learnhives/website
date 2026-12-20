@@ -4,7 +4,7 @@
 The code and git history beat anything written here; if they disagree, fix this page.
 Old plans are in `docs/archive/` (history only).
 
-_Last updated: 14 Dec 2026_
+_Last updated: 20 Dec 2026_
 
 ---
 
@@ -43,7 +43,10 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Grown-up PIN (D7): set on first hand-over, needed to leave Kid Mode; 5 wrong tries = 5-minute rest. Parent pages
   send a locked device back to the Hive. Esc / leaving full screen no longer exits Kid Mode.
 - Progress kept per child (browser storage until the Supabase tables exist). Fonts self-hosted.
-- Lessons built: Alphabet (Seedling/Sprout) and Numbers (all stages). Layout bugs L1–L6 fixed in the engine.
+- Lessons built from the curriculum drafts (20 Dec 2026), all four stages each: Sounds & Letters (replaces Alphabet), Numbers, Colours.
+  One lesson page for every subject (`app/lesson.html?s=<key>`), content in `js/lessons/<subject>.js` via `js/lessons/kit.js`.
+  New task types in `js/tasks.js`: build, flash, sort, order, beat, move. A story plays once per sitting, with a spoken challenge at the end.
+  328 lesson pictures in `assets/images/` (213 Tier 1 pictures added as 512px copies). Layout bugs L1–L6 fixed in the engine.
 - Engine phase 1, first part (13 Dec): helper language (English / Hindi / Bengali, any script; `js/lang.js`, `js/i18n/`),
   one speech module (`js/speech.js`: British voice, slower for the young, no emojis read, recorded clips can plug in),
   sittings (`js/session.js`: warm-up + new items by stage, resume, daily limit with goodbye screen), quiz choices
@@ -55,12 +58,12 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   helper language, the full chip line library. The child page now says Secure / Practising.
 
 ## Known problems
-- Only 2 of 14 subjects exist; the rest show "coming soon" on the Hive map.
+- 3 of 14 subjects exist; the rest show "coming soon" on the Hive map.
+- Phonics sounds use stand-in speech until Abhi records the 42 sounds (`js/phonics.js`). Lines marked `[build]` in the lesson files were written while coding and need Abhi's review. New lesson lines are English only (Hindi and Bengali to follow). Printable worksheets are dropped from the new lessons.
 - Progress and settings sync to the account (`js/cloud.js`) once the new Supabase project (Mumbai) has its tables and keys; untested against the real project (only against a pretend database); the pages now point at the new project (14 Dec), but real sign up / log in only work once `supabase/schema.sql` is run and the redirect URL is set (use Explore until then).
 - Lesson Kid Mode still shows Buzz in the corner, not the chosen buddy. Hindi and Bengali lines are first drafts (Abhi reviews).
 - Lesson questions and stories are still English only (the engine accepts translations; content comes in Feb).
 - Seedling stories are longer than the rubric's 3 sentences (content pass in January).
-- Live Alphabet content predates the rubric (wolf/lion for the youngest stages, "hunt", US spelling, long stories).
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi
@@ -91,13 +94,13 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 ## Decisions in force (don't reopen without a real reason)
 - Product and legal decisions D1–D11: `docs/LEGAL-REQUIREMENTS.md`, Section 3.
 - Content rules: `docs/pedagogy-rubric.md`.
-- Launch with all subjects together, thin (Abhi, 13 Dec 2026); the 14 are final (Abhi, 14 Dec 2026): Sounds & Letters, Numbers, Shapes Patterns & Position, Colours, Animals, Food & Growing, Going Places, Feelings & Friends, Music & Rhymes, Stories, Me & My Body, Nature & Seasons (Sprout+), People Who Help Us (Sprout+), Move & Make. No 15th before launch. The Alphabet lesson becomes Sounds & Letters when it is rebuilt.
+- Launch with all subjects together, thin (Abhi, 13 Dec 2026); the 14 are final (Abhi, 14 Dec 2026): Sounds & Letters, Numbers, Shapes Patterns & Position, Colours, Animals, Food & Growing, Going Places, Feelings & Friends, Music & Rhymes, Stories, Me & My Body, Nature & Seasons (Sprout+), People Who Help Us (Sprout+), Move & Make. No 15th before launch.
 - Learning method (Abhi, 13 Dec 2026): scripted buddy/Buzz lines with 4–6 tap chips per card, no live AI in Kid Mode (D8 stays);
   phonics/literacy for every stage; default 20-minute daily cap; progress adds first-try + date (legal register entry first);
   AI-generated voices as pre-made files, Abhi records phonics sounds; helper languages English, Hindi, Bengali first
   (cards stay English; buddy speech, questions, feedback, stories and parent pages in the parent's language); engine ready for
   any major language. Arabic not a priority.
-- Each lesson = config in `js/lessons/` + thin HTML page over `js/lesson-engine.js`. Fix layout in the engine. No engine rewrite before launch; lessons move to Supabase after launch.
+- Each lesson = content file in `js/lessons/` (kit) shown by the one page `app/lesson.html` over `js/lesson-engine.js`. Fix layout in the engine. No engine rewrite before launch; lessons move to Supabase after launch.
 - Photos (farm, wild, birds, fruits, vegetables, transport) move into the Animals, Food & Growing and Going Places packs; emoji/SVG for the rest. See `docs/image-pipeline.md`.
 - Plans (indicative until launch): Free, Family $9.99/mo, Family Plus $14.99/mo, trial without a card (D9). Vercel Pro before the first paying family.
 

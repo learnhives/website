@@ -9,7 +9,13 @@
 //         speak: [parts] a custom spoken prompt, e.g. phonics: ['Which one starts with', { clip: '/assets/audio/phonics/s.mp3', text: 'sss' }]
 //                or blending: [{ clip: c.mp3, text: 'c', pause: 350 }, { clip: a.mp3, text: 'a', pause: 350 }, { clip: t.mp3, text: 't' }]
 //     count: { type: 'count', question, count, item } tap each object once to count
+//     build / flash / sort / order / beat / move: see js/tasks.js (each has its own fields)
+//     any choice question may set read: true (READ tasks): the words are shown but only spoken after a first try
 //   The engine trims choices to the stage's number (2 / 3 / 3 / 4), speaks the question, and records first-try.
+//   getStory(key, stage) may return '' : that item has no story (stories belong to a sitting, not to every item)
+//   getChallenge(key, stage) -> 'Find something red!' an off-screen idea spoken at the end of the sitting (optional)
+//   renderCard(...) may return autoSpeak: 'Cow. Moo!' the meet line, spoken when the card opens in Kid Mode,
+//       or speakParts: [parts] when the line holds recorded sounds (js/phonics.js); a chip may give parts too
 //   getStoryQuestion(key, stage) -> { question, options } one picture question after the story (optional)
 //   getChips(key, stage) -> [{ icon, say: { en, hi, bn }, then }] the buddy's tap chips for this item (optional)
 
@@ -20,6 +26,7 @@ import { say, stopSpeech, clean as cleanSpeech } from './speech.js';
 import { helperLang, translator, applyLang, pick, pickedLang } from './lang.js';
 import { KID_STRINGS } from './i18n/kid.js';
 import { CHOICES, planSession, capReached } from './session.js';
+import { TASKS } from './tasks.js';
 
 export function startLesson(config) {
 
@@ -98,6 +105,10 @@ export function startLesson(config) {
   // Falls back to config.items so alphabet (no getItems) is unaffected.
   const getStageItems = (stage) => config.getItems?.(stage) ?? config.items;
 
+  // Kit lessons (js/lessons/kit.js) have one story per sitting: in a sitting it plays after the last item only.
+  function hasStory() { return (!config.kit || !SESSION_QUEUE || sessionIdx >= SESSION_QUEUE.length - 1)
+    && !!config.getStory(currentKey, currentStage); }
+
   // ── STATE ──
   let currentKey   = getStageItems(currentStage)[0];
   let currentCard  = 0, currentQuestion = 0, answered = false, wrongAttempts = 0;
@@ -105,27 +116,29 @@ export function startLesson(config) {
   let seenCards = new Set(), answeredQuestions = new Set(), storyDone = false, completionShown = false;
   let firstTry = new Set(), ftDays = [];      // questions right first time (this go), and days when all were
   let itemCompleted = false;                  // stays true once finished, so a second visit never un-finishes it
+  let cardParts = null;
   let SESSION_QUEUE = null, sessionIdx = 0;   // Kid Mode sitting opened from the Hive: [{ key, review }]
 
   // ── KID MODE STATE ──
   const KID = { active: false, step: 'cards', lastMoved: null, holdTimer: null, buzzLineIdx: 0, wobbleTimer: null, wiggleTimer: null, isThinking: false, storyTimer: null };
 
   // ── INIT ──
-  document.addEventListener('DOMContentLoaded', () => {
+  // A page may load its lesson after the document is ready (app/lesson.html picks the subject from the address).
+  const boot = () => {
     document.body.dataset.theme = currentTheme;
+    if (config.kit) document.body.dataset.kit = '1';   // lessons built with js/lessons/kit.js share one card look
     document.body.dataset.lesson = config.lessonKey; // lets CSS target per-lesson chrome (e.g. numbers card back)
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    if (_params.get('preview') === '1') {
-      document.body.classList.add('preview-mode');
-      document.querySelectorAll('.stage-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.stage === currentStage));
-    }
+    if (_params.get('preview') === '1') document.body.classList.add('preview-mode');
+    document.querySelectorAll('.stage-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.stage === currentStage));
     buildItemStrip();
     loadItem(getStageItems(currentStage)[0]);
     window.onbeforeprint = buildWorksheet;
     injectKidModeDom();
     // Opened from "Hand to <child>": go straight into Kid Mode (the lesson is the child's screen).
     if (FROM_HIVE) { lock(); enterKidMode(); }
-  });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else queueMicrotask(boot);   // after the rest of this function has run
 
   // ── ITEM STRIP ──
   function buildItemStrip() {
@@ -135,7 +148,7 @@ export function startLesson(config) {
       const b = document.createElement('button');
       b.className = 'item-key' + (key === currentKey ? ' active' : '');
       b.id = 'key-' + key;
-      b.textContent = key;
+      b.textContent = config.getItemLabel?.(key) ?? key;
       b.onclick = () => loadItem(key);
       if (isItemDone(key)) b.classList.add('done');
       strip.appendChild(b);
@@ -212,7 +225,7 @@ export function startLesson(config) {
     } else {
       storyIll.textContent = config.getItemEmoji(currentKey);
     }
-    document.getElementById('storyText').innerHTML          = config.getStory(currentKey, stage);
+    document.getElementById('storyText').innerHTML          = config.getStory(currentKey, stage) || '';
     document.getElementById('storyQuestion')?.remove();
     document.getElementById('wsTitle').textContent          = config.getWorksheetTitle(currentKey);
     document.getElementById('wsStage').textContent          = s.label.replace(/^[^\s]+\s/, '');
@@ -248,7 +261,10 @@ export function startLesson(config) {
     // Front speaker text: prefer an explicit `frontSpeak` (e.g. alphabet, whose label is blank),
     // else fall back to the visible label. Read by the Kid-Mode #kidCardSpeaker button.
     document.getElementById('cardEmoji').dataset.speak = rendered.frontSpeak || rendered.label || '';
+    document.getElementById('cardEmoji').dataset.auto = rendered.autoSpeak || '';
+    cardParts = Array.isArray(rendered.speakParts) ? rendered.speakParts : null;   // meet line with recorded sounds
     document.getElementById('cardWord').textContent    = rendered.label;
+    document.getElementById('cardWord').classList.toggle('long', String(rendered.label || '').length > 16);   // a sentence, not a word: smaller type
     const backText = document.getElementById('cardBackText');
     backText.innerHTML = rendered.backHtml;
     // Wire any in-back speaker button (e.g. numbers card back) — reads its `data-speak` text aloud.
@@ -308,6 +324,7 @@ export function startLesson(config) {
       return;
     }
     const q = quizSet[currentQuestion];
+    KID.readParts = null;
     if (KID.active) kidCalm(true);
     // A question may come as plain English or as { en, hi, bn, ... }; in Kid Mode the helper language is used.
     const qLang = KID.active ? pickedLang(q.question, HELPER) : 'en';
@@ -315,32 +332,84 @@ export function startLesson(config) {
     const qEl = document.getElementById('quizQuestion');
     qEl.textContent = qText; applyLang(qEl, qLang);
     const imgEl = document.getElementById('quizImage');
-    imgEl.innerHTML = q.image ?? '';
-    imgEl.hidden = q.type === 'count' || q.image == null || q.image === '';
+    imgEl.innerHTML = (q.type === 'beat' || q.type === 'move') ? '' : (q.image ?? '');
+    imgEl.hidden = q.type === 'count' || q.type === 'beat' || q.type === 'move' || q.image == null || q.image === '';   // beat and move draw their own picture
     document.getElementById('quizFeedback').textContent = '';
     document.getElementById('nextQBtn').disabled = true;
     answered = false; wrongAttempts = 0;
     const optEl = document.getElementById('quizOptions'); optEl.innerHTML = '';
     optEl.classList.toggle('is-count', q.type === 'count');
+    optEl.classList.remove('t-done');
+    optEl.classList.toggle('is-task', !!TASKS[q.type]);
+    optEl.dataset.task = TASKS[q.type] ? q.type : '';
     if (q.type === 'count') { renderCountTask(q, optEl); speakQuestion(q, qText, qLang); return; }
-    q.options.forEach(opt => {
+    if (TASKS[q.type]) { TASKS[q.type](q, optEl, taskApi()); speakQuestion(q, qText, qLang); return; }
+    renderChoices(q.options, optEl);
+    speakQuestion(q, qText, qLang);
+  }
+
+  // Picture / numeral choices. Used by plain choice questions and by tasks that end in a choice (flash).
+  function renderChoices(options, host, onDone) {
+    let wrongLeft = (CHOICES[currentStage] || 4) - 1;
+    (options || []).filter(o => o.c || wrongLeft-- > 0).forEach(opt => {
       const b = document.createElement('button');
       b.className = 'quiz-option';
-      b.innerHTML = `<span class="opt-emoji">${opt.e}</span>${opt.l}`;
-      b.onclick = () => answerQuiz(b, opt.c);
+      b.innerHTML = `<span class="opt-emoji">${opt.e}</span>${opt.l ?? ''}`;
+      b.onclick = () => { const was = answered; answerQuiz(b, opt.c); if (!was && answered) onDone?.(); };
       if (opt.c) b.dataset.c = '1';
+      b.dataset.l = opt.l ?? '';
       // Non-readers: every choice can be heard before choosing (small speaker on the choice).
       // opt.say === false: a picture choice that must not be read out (e.g. a group to count: saying it gives the answer).
       const heard = opt.say === false ? '' : cleanSpeech(opt.say || opt.l || opt.e);
-      if (KID.active && heard) {
+      b.dataset.say = heard;
+      b.dataset.reveal = cleanSpeech(opt.say || opt.name || opt.l || '');
+      if (KID.active && heard && !quizSet[currentQuestion]?.read) {
         const sp = document.createElement('span');
         sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Listen'); sp.textContent = '🔊';
-        sp.addEventListener('click', e => { e.stopPropagation(); speakContent(heard); });
+        sp.addEventListener('click', e => { e.stopPropagation(); if (opt.sayParts) say(opt.sayParts, { stage: currentStage }); else speakContent(heard); });
         b.appendChild(sp);
       }
-      optEl.appendChild(b);
+      host.appendChild(b);
     });
-    speakQuestion(q, qText, qLang);
+  }
+
+  // What a task (js/tasks.js) may ask the engine to do.
+  function taskApi() {
+    return {
+      stage: currentStage, kid: KID.active,
+      speak: (text) => speakContent(text),
+      choices: renderChoices,
+      // A miss: "try again" (helper language), then an optional plain-English hint such as "That is two. We need three."
+      miss: (hint) => {
+        wrongAttempts++;
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'quiz-feedback feedback-wrong';
+        if (KID.active) {
+          const l = kline('tryAgain');
+          fb.innerHTML = '<span class="qfb-emoji">🤔</span><span class="qfb-text"></span>';
+          showHelper(fb.querySelector('.qfb-text'), l.text);
+          say(hint ? [{ text: hint, lang: 'en' }, helperPart(l)] : helperPart(l), { stage: currentStage });
+        } else fb.innerHTML = '<span class="qfb-emoji">🤔</span>' + (hint || t('feedbackTryAgain'));
+      },
+      // The task is finished. firstTry = no misses on the way; word = English words to say first ("three").
+      finish: (first = true, word = '') => {
+        if (answered) return;
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'quiz-feedback feedback-correct';
+        answered = true;
+        document.getElementById('nextQBtn').disabled = false;
+        answeredQuestions.add(currentQuestion);
+        if (first) firstTry.add(currentQuestion);
+        if (KID.active) {
+          const l = kline('correct');
+          fb.innerHTML = '<span class="qfb-emoji">⭐</span><span class="qfb-text"></span>';
+          showHelper(fb.querySelector('.qfb-text'), l.text);
+          say(word ? [{ text: word, lang: 'en' }, helperPart(l)] : helperPart(l), { stage: currentStage });
+        } else fb.innerHTML = '<span class="qfb-emoji">⭐</span>' + t('feedbackCorrect');
+        recordAttempt();
+        recomputeProgress();
+      },
+    };
   }
 
   // The question is spoken, and a speaker beside it says it again (non-readers must be able to re-hear it).
@@ -361,6 +430,8 @@ export function startLesson(config) {
   function speakQuestion(q, qText, qLang) {
     if (!KID.active) return;
     const parts = questionParts(q, qText, qLang);
+    // READ tasks: the child reads the words first. They are spoken only after a first try (see answerQuiz).
+    if (q.read) { KID.readParts = parts; return; }
     const qEl = document.getElementById('quizQuestion');
     const again = document.createElement('button');
     again.type = 'button'; again.className = 'q-say'; again.setAttribute('aria-label', 'Listen again'); again.textContent = '🔊';
@@ -434,12 +505,13 @@ export function startLesson(config) {
       btn.classList.add('wrong');
       wrongAttempts++;
       if (wrongAttempts >= 2) {
-        document.querySelectorAll('.quiz-option').forEach((b, i) => {
+        document.querySelectorAll('.quiz-option').forEach(b => {
           b.disabled = true;
-          if (quizSet[currentQuestion].options[i]?.c) b.classList.add('correct');
+          if (b.dataset.c === '1') b.classList.add('correct');
         });
-        const correctOpt = quizSet[currentQuestion].options.find(o => o.c);
-        const correctLabel = correctOpt?.l || '';
+        const rightBtn = document.querySelector('.quiz-option[data-c="1"]');
+        const correctOpt = { say: rightBtn?.dataset.reveal };
+        const correctLabel = rightBtn?.dataset.l || '';
         fb.className = 'quiz-feedback feedback-correct';
         if (KID.active) {
           const l = kline('reveal');
@@ -455,6 +527,9 @@ export function startLesson(config) {
       } else {
         fb.className = 'quiz-feedback feedback-wrong';
         quizFeedback(fb, '🤔', 'tryAgain', 'feedbackTryAgain');
+        if (KID.active && quizSet[currentQuestion]?.read && KID.readParts) {
+          const parts = KID.readParts; setTimeout(() => say(parts, { stage: currentStage }), 1400);
+        }
         // Youngest stage: after one miss the right choice gently pulses, so the child ends on success.
         if (KID.active && currentStage === 'seedling') {
           document.querySelector('.quiz-option[data-c="1"]')?.classList.add('hint-pulse');
@@ -493,7 +568,7 @@ export function startLesson(config) {
       // post-story celebration (kidShowDone) blocks and waits for the child.
       renderQuiz();
       kidBuzzJump();
-      setTimeout(() => kidShowStep('story'), 1500);
+      setTimeout(() => kidShowStep(hasStory() ? 'story' : 'done'), 1500);
       return;
     }
     renderQuiz();
@@ -662,13 +737,15 @@ export function startLesson(config) {
   }
 
   // ── PROGRESS ──
+
   function recomputeProgress(save = true) {
     const totalCards     = config.getCards(currentKey).length;
     const totalQuestions = quizSet.length || 1;
+    const noStory = !hasStory();              // an item without a story is finished after its cards and questions
     const xp = Math.round(
       (seenCards.size / totalCards) * 40 +
-      (answeredQuestions.size / totalQuestions) * 40 +
-      (storyDone ? 1 : 0) * 20
+      (quizSet.length ? answeredQuestions.size / totalQuestions : 1) * 40 +
+      (storyDone || noStory ? 1 : 0) * 20
     );
     document.getElementById('xpBadge').textContent = xp + ' 🍯';
     document.getElementById('progressFill').style.width = xp + '%';
@@ -844,6 +921,10 @@ export function startLesson(config) {
         recomputeProgress();
         startCardWobble();
         ensureKidSpeakerBtn();
+        // The meet line ("Cow. Moo!") is spoken when the card opens, so a non-reader hears what it is.
+        const meet = document.getElementById('cardEmoji')?.dataset.auto;
+        const mp = cardParts;
+        if (mp || meet) setTimeout(() => { if (KID.active && KID.step === 'cards') { if (mp) say(mp, { stage: currentStage }); else speakContent(meet); } }, 600);
       }
       if (step === 'quiz') {
         currentQuestion = 0; answered = false; wrongAttempts = 0;
@@ -879,7 +960,7 @@ export function startLesson(config) {
         nextCard();
         updateKidNav();
       } else {
-        kidShowStep('quiz');
+        kidShowStep(quizSet.length ? 'quiz' : hasStory() ? 'story' : 'done');
       }
     } else if (KID.step === 'story' && storyDone) {
       kidShowStep('done');
@@ -911,7 +992,14 @@ export function startLesson(config) {
       showHelper(label, l.text);
       if (nextBtn) nextBtn.style.display = last ? 'none' : '';
       if (exitBtn) { exitBtn.style.display = last ? '' : 'none'; showHelper(exitBtn, _kt('backToHive')); }
-      say(helperPart(l), { stage: currentStage });
+      // The sitting ends with one off-screen idea ("Find something red!") when the lesson has one.
+      const challenge = last && !capped ? config.getChallenge?.(currentKey, currentStage) : '';
+      document.getElementById('kidChallenge')?.remove();
+      if (challenge) {
+        const c = document.createElement('p'); c.id = 'kidChallenge'; c.className = 'kid-challenge'; c.textContent = challenge;
+        label.after(c);
+      }
+      say(challenge ? [helperPart(l), { text: challenge, lang: 'en' }] : helperPart(l), { stage: currentStage });
       if (last) {
         if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
         spawnConfetti();
@@ -1023,7 +1111,8 @@ export function startLesson(config) {
   function kidChipAction(chip) {
     kidDismissChips();
     const parts = [];
-    if (chip.line) parts.push(helperPart(chip.line));
+    if (chip.parts) parts.push(...chip.parts);
+    else if (chip.line) parts.push(helperPart(chip.line));
     else if (chip.say != null) parts.push({ text: pick(chip.say, HELPER), lang: pickedLang(chip.say, HELPER), fallback: pick(chip.say, 'en') });
     if (chip.then) parts.push({ text: chip.then, lang: 'en' });
     say(parts, { stage: currentStage });
@@ -1096,6 +1185,7 @@ export function startLesson(config) {
     btn.innerHTML = '🔊';
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      if (cardParts) { say(cardParts, { stage: currentStage }); return; }
       const speak = document.getElementById('cardEmoji')?.dataset.speak?.trim();
       const word  = speak || document.getElementById('cardWord')?.textContent?.trim();
       if (word) speakQuiz(word);
@@ -1870,9 +1960,9 @@ export function startLesson(config) {
 
       /* ── Hint toast ── */
       #kidHint {
-        position: fixed; top: 62px; left: 12px;
+        position: fixed; top: 16px; left: 62px;   /* beside the lock it explains; never over a question */
         background: rgba(58,42,10,.88); color: white;
-        padding: 10px 22px; border-radius: 100px;
+        padding: 8px 16px; border-radius: 100px;
         font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 700;
         z-index: 10000; opacity: 0; transition: opacity .35s;
         pointer-events: none; white-space: nowrap;

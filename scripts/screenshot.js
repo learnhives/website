@@ -1,4 +1,4 @@
-// Usage: node scripts/screenshot.js app/lesson-numbers.html [more pages...]
+// Usage: node scripts/screenshot.js 'app/lesson.html?s=numbers' [more pages...]
 // Serves the project locally, screenshots each page at 3 widths (full page),
 // plus the Quiz tab and Kid Mode if present. Output: screenshots/<page-name>/<width>-<view>.png
 const { chromium } = require('playwright');

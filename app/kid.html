@@ -59,7 +59,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
   import { getActiveChild, childSummary, getPrefs } from '/js/progress-store.js';
-  import { SUBJECTS, stageForAge, itemsFor } from '/js/subjects.js';
+  import { SUBJECTS, stageForAge, itemsFor, lessonUrl } from '/js/subjects.js';
   import { mountWorld, buddySVG, buddyByName, speakAs, cheer, BUDDIES } from '/js/kid-world.js';
   import { askPin, lock, isLocked } from '/js/parent-lock.js';
   import { helperLang, translator, applyLang } from '/js/lang.js';
@@ -94,7 +94,7 @@
 
   // The 14 launch subjects (Abhi, 14 Dec 2026: rebalanced list), one colour each (kid palette). A subject opens when its lesson exists for this stage.
   const CELLS = [
-    { key: 'alphabet', e: '🔤', label: 'ABC',     c: 'var(--k-sun)',   rim: '#E0A800' },
+    { key: 'sounds',   e: '🔤', label: 'Sounds',    c: 'var(--k-sun)',   rim: '#E0A800' },
     { key: 'numbers',  e: '🔢', label: '123',     c: 'var(--k-sky)',   rim: '#3E95CF' },
     { key: 'shapes',   e: '🔷', label: 'Shapes',  c: 'var(--k-grape)', rim: '#9573D6' },
     { key: 'colours',  e: '🎨', label: 'Colours', c: 'var(--k-berry)', rim: '#E86A86' },
@@ -132,7 +132,7 @@
     b.addEventListener('click', () => {
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       if (!cell.subject) { say('soonNamed'); return; }
-      setTimeout(() => { location.href = cell.subject.url + '?kid=1'; }, 300);
+      setTimeout(() => { location.href = lessonUrl(cell.subject, 'kid=1'); }, 300);
     });
     return b;
   }

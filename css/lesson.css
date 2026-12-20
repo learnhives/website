@@ -376,3 +376,189 @@ body:not(.kid-active) #cardEmoji{margin-bottom:0;}
 .story-q-opt.hint-pulse{animation:lhHint 1.1s ease-in-out infinite;border-color:var(--leaf,#66BB6A);}
 @media (prefers-reduced-motion:reduce){.story-q-opt.hint-pulse{animation:none;box-shadow:0 0 0 6px rgba(102,187,106,.45);}}
 #storyQuestion .num-opt-grid img{width:clamp(26px,5dvh,40px);}
+
+/* ── Extra task types (js/tasks.js): build, flash, sort, order, beat, move ── */
+.quiz-options.is-task,#kidActivityWrap .quiz-options.is-task{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.t-shake{animation:tShake .35s;}
+@keyframes tShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.t-ok{width:64px;height:64px;border-radius:50%;border:0;background:var(--leaf,#66BB6A);color:#fff;font:700 30px/1 'Fredoka',sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);touch-action:manipulation;}
+.t-ok:disabled{opacity:.45;cursor:default;}
+.t-ok-big{width:84px;height:84px;font-size:40px;}
+/* pictures inside tasks keep one size */
+.t-card img,.t-in img,.t-add img,.t-bin-head img,.t-move-pic img,.t-beat-pic img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;}
+/* build */
+.t-jar{--ti:clamp(40px,min(11vw,7dvh),64px);display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:6px;width:min(88vw,420px);min-height:calc(var(--ti) * 2 + 26px);padding:10px;
+  border:4px solid var(--honey,#F5A623);border-top-width:10px;border-radius:14px 14px 34px 34px;background:rgba(255,255,255,.85);}
+.t-in{width:var(--ti);height:var(--ti);padding:2px;border:0;background:none;font-size:calc(var(--ti) * .7);line-height:1;cursor:pointer;touch-action:manipulation;}
+.t-ghost{opacity:.55;}
+.t-supply{display:flex;gap:14px;justify-content:center;}
+.t-add{position:relative;width:clamp(72px,18vw,96px);height:clamp(72px,18vw,96px);padding:8px;border-radius:20px;border:3px dashed var(--comb,#F5D78A);background:#fff;font-size:44px;line-height:1;cursor:pointer;touch-action:manipulation;}
+.t-plus{position:absolute;top:-10px;inset-inline-end:-10px;width:30px;height:30px;border-radius:50%;background:var(--honey,#F5A623);color:#fff;font:700 22px/30px 'Fredoka',sans-serif;}
+/* flash */
+.t-flash{position:relative;width:clamp(150px,34vw,220px);height:clamp(150px,34vw,220px);border-radius:24px;background:#fff;border:3px solid var(--comb,#F5D78A);display:flex;align-items:center;justify-content:center;}
+.t-flash-pic{opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}
+.t-flash.showing .t-flash-pic{opacity:1;}
+.t-look{position:absolute;inset:0;border:0;border-radius:21px;background:var(--wax,#FFE9A8);font-size:56px;cursor:pointer;}
+.t-flash.showing .t-look{display:none;}
+.t-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;width:min(92vw,460px);}
+.t-dots{display:inline-grid;gap:8%;width:70%;aspect-ratio:1;}
+.t-dice{grid-template-columns:repeat(3,1fr);}
+.t-rows{grid-template-columns:repeat(5,1fr);aspect-ratio:auto;gap:6px;}
+.t-line{display:flex;gap:6px;width:86%;aspect-ratio:auto;justify-content:center;}
+.t-line i{flex:1;max-width:18%;}
+.quiz-image .t-dots,.kit-card .t-dots,.kit-vs .t-dots{width:clamp(70px,16dvh,130px);}
+.quiz-image .t-frame,.kit-card .t-frame{width:clamp(150px,34dvh,300px);}
+.quiz-option .t-frame,.story-q-opt .t-frame{width:clamp(70px,14dvh,120px);}
+.kit-card svg{max-height:100%;}
+.kit-vs svg{width:clamp(60px,14dvh,120px);height:auto;}
+.t-dots i{aspect-ratio:1;border-radius:50%;}
+.t-dots i.on{background:var(--k-berry-deep,#D9486B);}
+.t-frame{display:inline-grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:4px;background:#2B2111;border-radius:8px;width:min(86%,240px);}
+.t-frame i{aspect-ratio:1;background:#fff;border-radius:4px;position:relative;}
+.t-frame i.on::after{content:'';position:absolute;inset:14%;border-radius:50%;background:#E0524D;}
+.t-frame i.on.b::after{background:#F5B800;}
+/* sort + order */
+.t-bins{display:flex;gap:12px;justify-content:center;width:min(94vw,620px);}
+.t-bin{flex:1;min-height:clamp(120px,24dvh,200px);padding:8px;border-radius:20px;border:3px solid var(--comb,#F5D78A);background:rgba(255,255,255,.9);cursor:pointer;display:flex;flex-direction:column;gap:6px;touch-action:manipulation;}
+.t-bin-head{display:flex;align-items:center;justify-content:center;gap:6px;font:700 clamp(15px,2.6dvh,20px)/1.1 'Fredoka',sans-serif;color:var(--text-dark,#2B2111);font-size:26px;}
+.t-bin-head img{width:44px;height:44px;}
+.t-bin-head b{font-size:clamp(15px,2.6dvh,20px);}
+.t-bin-in{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;}
+.t-bin-in .t-card{--tc:clamp(40px,8dvh,60px);border-style:solid;}
+.t-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:clamp(64px,13dvh,96px);width:min(94vw,620px);}
+.t-card{--tc:clamp(64px,min(20vw,13dvh),100px);width:var(--tc);height:var(--tc);padding:5px;border-radius:16px;border:3px dashed var(--comb,#F5D78A);background:#fff;font-size:calc(var(--tc) * .55);line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .15s;color:var(--text-dark,#2B2111);}
+.t-card:disabled{opacity:1;cursor:default;}
+.t-card.sel{border:4px solid var(--honey,#F5A623);transform:scale(1.12);box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.t-card.hint-pulse{animation:lhHint 1.1s ease-in-out infinite;border-color:var(--leaf,#66BB6A);}
+.t-slots{display:flex;gap:10px;justify-content:center;}
+.t-slot{--tc:clamp(64px,min(20vw,13dvh),100px);position:relative;width:calc(var(--tc) + 8px);height:calc(var(--tc) + 8px);border-radius:18px;border:3px solid var(--honey,#F5A623);background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;}
+.t-slot b{position:absolute;top:-12px;inset-inline-start:-8px;width:28px;height:28px;border-radius:50%;background:var(--honey,#F5A623);color:#fff;font:700 16px/28px 'Fredoka',sans-serif;text-align:center;z-index:1;}
+.t-slot .t-card{border:0;}
+/* beat */
+.t-beat{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.t-beat-pic{width:clamp(90px,18dvh,150px);height:clamp(90px,18dvh,150px);}
+.t-lights{display:flex;gap:8px;min-height:22px;flex-wrap:wrap;justify-content:center;max-width:300px;}
+.t-lights i{width:20px;height:20px;border-radius:50%;background:var(--honey,#F5A623);}
+.t-drum{width:clamp(120px,26dvh,190px);height:clamp(120px,26dvh,190px);border-radius:50%;border:5px solid var(--honey,#F5A623);background:#fff;padding:14px;cursor:pointer;touch-action:manipulation;}
+.t-drum img{width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.t-drum.hit{animation:tHit .18s;}
+@keyframes tHit{50%{transform:scale(.9)}}
+.t-drum.pulse{animation:tPulse var(--beat,.75s) ease-in-out infinite;}
+@keyframes tPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.6)}50%{box-shadow:0 0 0 16px rgba(245,166,35,0)}}
+/* move */
+.t-move{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.t-move-pic{width:clamp(150px,34dvh,300px);height:clamp(150px,34dvh,300px);border-radius:24px;overflow:hidden;background:#fff;}
+.kid-challenge{margin:6px auto 0;max-width:min(88vw,460px);text-align:center;font:600 clamp(16px,2.8dvh,22px)/1.3 'Fredoka',sans-serif;color:#2B2111;background:rgba(255,255,255,.88);border-radius:16px;padding:10px 14px;}
+@media (prefers-reduced-motion:reduce){.t-shake,.t-drum.hit,.t-drum.pulse,.t-card.hint-pulse{animation:none;}.t-card.hint-pulse{box-shadow:0 0 0 6px rgba(102,187,106,.45);}}
+
+/* ── Lesson kit (js/lessons/kit.js): photo cards, groups of photos, drawn shapes and swatches ── */
+.lh-pic{object-fit:contain;max-width:100%;max-height:100%;}
+.lh-nopic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:64px;padding:6px;border-radius:14px;background:var(--subject,#FFE9A8);color:#2B2111;font:700 clamp(13px,2.4dvh,20px)/1.15 'Fredoka',sans-serif;text-align:center;}
+.kit-card{display:flex;align-items:center;justify-content:center;width:100%;height:clamp(150px,38dvh,340px);}
+.kit-card > img,.kit-card > svg{height:100%;width:auto;max-width:100%;}
+.kit-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;padding:8px;text-align:center;}
+.kit-back-pic{height:clamp(70px,16dvh,130px);display:flex;justify-content:center;}
+.kit-back-pic img,.kit-back-pic svg{height:100%;width:auto;}
+.kit-back-words{font:700 clamp(22px,5dvh,40px)/1.15 'Baloo 2','Fredoka',sans-serif;color:#2B2111;}
+.kit-grp{display:inline-flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;max-width:100%;}
+.kit-grp-row{display:flex;gap:3px;justify-content:center;}
+.kit-grp img,.kit-grp svg{width:var(--g,48px);height:var(--g,48px);object-fit:contain;display:block;}
+.kit-card .kit-grp{--g:clamp(38px,min(17vw,9dvh),96px);}
+.kit-card .kit-grp.few{--g:clamp(70px,min(26vw,15dvh),150px);}
+.quiz-image .kit-grp{--g:clamp(34px,7vw,60px);}
+.quiz-option .kit-grp,.story-q-opt .kit-grp{--g:clamp(20px,4dvh,34px);}
+.quiz-option .kit-grp.few,.story-q-opt .kit-grp.few{--g:clamp(30px,6dvh,48px);}
+.kit-vs{display:flex;gap:18px;align-items:center;justify-content:center;}
+.kit-vs > *{padding:8px;border-radius:16px;background:rgba(255,255,255,.7);}
+.kit-opt{display:block;width:clamp(64px,13dvh,110px);height:clamp(64px,13dvh,110px);margin:0 auto;}
+.kit-opt img,.kit-opt svg{width:100%;height:100%;object-fit:contain;}
+.quiz-image .kit-qpic{display:inline-block;width:clamp(110px,24dvh,200px);height:clamp(110px,24dvh,200px);}
+.quiz-image .kit-qpic img,.quiz-image .kit-qpic svg{width:100%;height:100%;object-fit:contain;}
+.kit-big{font:700 clamp(54px,14dvh,120px)/1 'Baloo 2','Fredoka',sans-serif;color:var(--honey-dark,#D97706);}
+.kit-word{font:700 clamp(30px,7dvh,60px)/1.1 'Baloo 2','Fredoka',sans-serif;color:#2B2111;letter-spacing:.02em;}
+.quiz-option .kit-word{font-size:clamp(20px,4dvh,30px);}
+.kit-letter{font:700 clamp(90px,26dvh,220px)/1 'Baloo 2','Fredoka',sans-serif;color:var(--honey-dark,#D97706);}
+.kit-letter small{font-size:.5em;margin-inline-start:.15em;}
+.story-s.reading{background:var(--wax,#FFE9A8);border-radius:6px;}
+body[data-kit] .card-emoji{font-size:inherit;margin:0;width:100%;}
+body[data-kit] .flashcard,body[data-kit] .flashcard-inner{aspect-ratio:unset;height:auto;min-height:clamp(240px,52dvh,460px);}
+body[data-kit] #kidActivityWrap .quiz-option .opt-emoji{font-size:inherit;}
+/* kit fixes: groups inside choices keep their own picture size; a single picture fills the card */
+.kit-opt:has(.kit-grp),.kit-opt:has(.kit-vs),.kit-opt:has(.t-frame),.kit-opt:has(.kit-big){width:auto;height:auto;min-height:clamp(48px,9dvh,80px);display:flex;align-items:center;justify-content:center;}
+.kit-opt .kit-grp img,.kit-opt .kit-grp svg{width:var(--g);height:var(--g);}
+.quiz-option .kit-grp,.story-q-opt .kit-grp{--g:clamp(18px,min(5.2vw,3.6dvh),32px);}
+.quiz-option .kit-grp.few,.story-q-opt .kit-grp.few{--g:clamp(26px,min(7.5vw,6dvh),48px);}
+.quiz-option .kit-vs svg,.story-q-opt .kit-vs svg{width:clamp(34px,8vw,56px);}
+.quiz-option .kit-vs,.story-q-opt .kit-vs{gap:6px;}
+.quiz-option .kit-vs > *,.story-q-opt .kit-vs > *{padding:3px;}
+.story-q-opt{max-width:46vw;}
+.story-q-opt .kit-opt{width:clamp(56px,11dvh,96px);height:clamp(56px,11dvh,96px);}
+.story-q-opt .kit-opt:has(.kit-grp){width:auto;height:auto;}
+.story-q-opt .kit-big{font-size:clamp(30px,6dvh,48px);}
+.kit-card .kit-grp.one{--g:min(62vw,34dvh,320px);}
+.kit-card .kit-vs .kit-grp{--g:clamp(30px,min(11vw,7dvh),72px);}
+.kit-card .kit-vs .kit-grp.few{--g:clamp(40px,min(14vw,9dvh),90px);}
+.kit-card .kit-big{font-size:clamp(40px,9dvh,84px);white-space:nowrap;}
+.kid-challenge{white-space:normal;max-width:min(70vw,460px);}
+.quiz-option .kit-big{font-size:clamp(34px,7dvh,64px);line-height:1.1;}
+.quiz-image .kit-vs .kit-grp{--g:clamp(26px,5.5vw,48px);}
+.quiz-option .kit-grp,.story-q-opt .kit-grp{--g:clamp(22px,min(5.6vw,4dvh),36px);}
+.quiz-option .kit-grp.few,.story-q-opt .kit-grp.few{--g:clamp(38px,min(10.5vw,7dvh),64px);}
+.quiz-option{min-width:0;}
+.quiz-option .t-dots,.story-q-opt .t-dots{width:clamp(38px,9vw,60px);}
+body[data-kit] .story-illustration > img.lh-pic{max-height:min(22dvh,200px);width:auto;}
+body[data-kit] .story-illustration{max-height:26dvh;overflow:hidden;}
+body[data-kit] .story-q-options{flex-wrap:nowrap;gap:8px;}
+body[data-kit] .story-q-opt{min-width:0;flex:0 1 auto;}
+
+/* Letter beside its picture (Sounds & Letters cards and choices). */
+.kit-lp{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);max-width:100%;}
+.kit-lp .kit-letter{font-size:clamp(70px,20dvh,170px);}
+.kit-lp-pic{display:block;width:clamp(90px,24dvh,200px);aspect-ratio:1;flex:0 1 auto;min-width:0;}
+.kit-lp-pic img,.kit-lp-pic .lh-nopic{width:100%;height:100%;object-fit:contain;}
+.quiz-option .kit-lp .kit-letter{font-size:clamp(34px,8dvh,64px);}
+.quiz-option .kit-lp-pic{width:clamp(44px,10dvh,84px);}
+
+/* Drum picture stays inside its circle; four story choices share one row. */
+.t-drum{display:grid;place-items:center;overflow:hidden;}
+.t-drum img{width:100%;height:auto;aspect-ratio:1;max-height:100%;}
+body[data-kit] .story-q-opt{flex:1 1 0;max-width:clamp(96px,26vw,150px);}
+body[data-kit] .story-q-opt .kit-opt{width:100%;height:auto;aspect-ratio:1;max-width:96px;}
+body[data-kit] .story-q-opt .kit-opt:has(.kit-grp){aspect-ratio:auto;max-width:none;}
+/* While the story question is open the picture shrinks so the whole story stays readable. */
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration{max-height:13dvh;padding:6px;margin:6px 0;}
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration > img.lh-pic{max-height:11dvh;}
+
+/* A row of paint splashes and pictures (colour mixing, patterns, shades). */
+.kit-mix{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,12px);max-width:100%;}
+.kit-mix > svg,.kit-mix > img,.kit-mix > .lh-nopic{flex:1 1 0;min-width:0;width:auto;max-width:clamp(60px,18dvh,150px);height:auto;aspect-ratio:1;object-fit:contain;}
+.kit-mix > b{font:700 clamp(18px,4dvh,34px)/1 'Baloo 2','Fredoka',sans-serif;color:#2B2111;flex:0 0 auto;}
+.kit-mix > .kit-word{flex:0 0 auto;}
+.quiz-image .kit-mix > svg,.quiz-image .kit-mix > img{max-width:clamp(40px,10dvh,84px);}
+.quiz-image > svg{width:clamp(80px,18dvh,150px);height:auto;}
+.kit-opt:has(.kit-mix){width:auto;height:auto;}
+.kit-opt .kit-mix > svg,.kit-opt .kit-mix > img{max-width:clamp(26px,6dvh,48px);}
+.kit-opt .kit-mix > b{font-size:clamp(14px,3dvh,22px);}
+.kit-back-pic .kit-mix > svg,.kit-back-pic .kit-mix > img{max-width:clamp(50px,14dvh,110px);}
+
+/* Two choices use one row; kit pictures never spill out of a choice. */
+#kidActivityWrap .quiz-options:has(> .quiz-option:nth-child(2):last-child){grid-template-rows:1fr;}
+body[data-kit] #kidActivityWrap .quiz-options:not(.is-task):not(.is-count){flex:0 1 auto;grid-template-rows:none;grid-auto-rows:auto;}
+#kidActivityWrap .quiz-option{overflow:hidden;}
+#kidActivityWrap .quiz-option .kit-opt{max-height:100%;}
+#kidActivityWrap .quiz-option .kit-opt img,#kidActivityWrap .quiz-option .kit-opt > svg{max-height:100%;}
+/* Five or more things to put in order: smaller tiles, and they may wrap. */
+.t-slots{flex-wrap:wrap;row-gap:18px;max-width:100%;}
+.is-task:has(.t-slot:nth-child(5)) .t-slot,.is-task:has(.t-slot:nth-child(5)) .t-card{--tc:clamp(44px,min(13.5vw,10dvh),84px);}
+/* Story choices: a fixed, even size. */
+body[data-kit] .story-q-opt{flex:0 1 clamp(64px,22vw,120px);max-width:none;}
+body[data-kit] .story-q-opt:has(.kit-mix){flex-basis:clamp(96px,29vw,170px);}
+body[data-kit] .story-q-opt .kit-opt .kit-mix > svg{max-width:clamp(22px,7vw,44px);}
+/* A long card sentence keeps clear of the speaker. */
+body[data-kit] #kidActivityWrap .card-word.long{font-size:clamp(17px,3.6dvh,28px);padding-inline-start:44px;}
+/* Drawn choices (paint splashes, shapes) are as big as photo choices. */
+#kidActivityWrap .opt-emoji .kit-opt > svg{width:100%!important;height:100%!important;}
+#kidActivityWrap .opt-emoji .kit-mix > svg{width:auto!important;height:auto!important;}
+body[data-kit] .story-q-opt .kit-opt:has(.kit-mix){max-width:none;aspect-ratio:auto;}
+body[data-kit] .story-q-opt .kit-opt .kit-mix > svg{max-width:clamp(30px,10vw,56px);}
