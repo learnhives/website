@@ -2,7 +2,7 @@
 // welcome + intro: spoken once when a sitting starts · celebrate: when the sitting ends · bye: when the child goes back to the Hive.
 // Source: the "Subject lines" table of each content draft (project files, content/01 … 14). Rubric: Buzz says at most 2 short sentences.
 // The Animals, Food & Growing and Going Places drafts have no such table: their lines are marked [build] and wait for Abhi's review.
-// English only for now.
+// Hindi and Bengali first drafts of the same lines: js/lessons/lines-hi-bn.js.
 
 export const LINES = {
   sounds: {

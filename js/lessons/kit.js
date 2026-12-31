@@ -24,6 +24,7 @@ import { buddyByName } from '../kid-world.js';
 import { dots, dotLine, frame } from '../tasks.js';
 import { soundParts, soundText, hasSound } from '../phonics.js';
 import { LINES } from './lines.js';
+import { LINES_T } from './lines-hi-bn.js';
 import { MORE_CHIPS, SAFE_CHIPS } from './more-chips.js';
 
 export { dots, dotLine, frame };
@@ -206,6 +207,8 @@ export function makeLesson(spec) {
     },
     /** Buzz's line for this subject and stage: 'welcome' | 'intro' | 'celebrate' | 'bye' (js/lessons/lines.js). */
     getLine: (name, stage) => LINES[spec.key]?.[stage]?.[name] || '',
+    /** The same line in a helper language ('' when there is no draft yet: the engine then speaks the English). */
+    getLineIn: (name, stage, lang) => LINES_T[lang]?.[LINES[spec.key]?.[stage]?.[name]] || '',
     getChallenge: (key, stage) => {
       return storyFor(key, stage)?.challenge || '';
     },
