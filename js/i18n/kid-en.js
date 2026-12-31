@@ -4,6 +4,7 @@ export default {
   correct: ["Yes! That's right!", 'You found it!', 'You looked carefully. Well done!'],
   tryAgain: ['Have another look.', 'Nearly! Try again.'],
   reveal: 'It is this one.',
+  findOut: "Let's find out!",
   quizDone: 'You tried every one. Well done!',
   storyTime: 'Story time. Listen.',
   itemDone: 'Well done! You worked hard.',

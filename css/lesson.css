@@ -629,3 +629,13 @@ body[data-kit] #kidActivityWrap .story-q-opt .kit-word{font-size:clamp(16px,4.4v
 /* A long story keeps all its words on screen once the question opens. */
 body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-text{font-size:clamp(14px,2.1dvh,18px);line-height:1.4;}
 body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix svg.kit-draw{height:10dvh;width:auto;}
+
+/* Stories: the part of a story not told yet stays hidden while the child guesses what happens next. */
+.story-s.unread{visibility:hidden;}
+.story-q-opt.picked{background:#FFF3D6;border-color:var(--amber,#F5A623);}
+/* Read-along (Bloom): words can be tapped once the story has been told. */
+.story-text.can-tap .story-w,#storyText.can-tap .story-w{cursor:pointer;border-radius:6px;padding:1px 0;}
+#storyText .story-w.said{background:var(--wax,#FFE9A8);box-shadow:0 0 0 3px var(--wax,#FFE9A8);}
+/* A two-part story picture (buddy beside a photo) shrinks whole when the question opens, instead of being cut. */
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix > img,
+body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix > svg{height:10dvh;width:auto;max-width:42%;}

@@ -179,10 +179,19 @@ export function makeLesson(spec) {
       return rows.map(([icon, line, then]) => hasSound(line) ? { icon, parts: soundParts(fill(line)), then } : { icon, say: fill(line), then });
     },
 
-    getStory: (key, stage) => { const s = storyFor(key, stage); return s ? esc(fill(s.text)) : ''; },
-    getStoryIllustration: (key, stage) => storyFor(key, stage)?.pic || '',
+    // Story-first lessons (spec.storyFirst, the Stories subject): each item carries its own story
+    // { text, pic?, pics?: [one per sentence], predict?: { after, question, options }, question }.
+    storyFirst: !!spec.storyFirst,
+    tapWords: (stage) => !!spec.tapWords?.includes(stage),
+    getStory: (key, stage) => { const s = spec.storyFirst ? item(key, stage).story : storyFor(key, stage); return s ? esc(fill(s.text)) : ''; },
+    getStoryIllustration: (key, stage) => spec.storyFirst ? (item(key, stage).story?.pic || item(key, stage).pic || '') : storyFor(key, stage)?.pic || '',
+    getStoryPictures: (key, stage) => spec.storyFirst ? (item(key, stage).story?.pics || null) : null,
+    getStoryPredict: (key, stage) => {
+      const q = spec.storyFirst ? item(key, stage).story?.predict : null; if (!q) return null;
+      return { ...q, question: fill(q.question), options: shuffle(q.options) };
+    },
     getStoryQuestion: (key, stage) => {
-      const q = storyFor(key, stage)?.question; if (!q) return null;
+      const q = (spec.storyFirst ? item(key, stage).story : storyFor(key, stage))?.question; if (!q) return null;
       return { ...q, question: fill(q.question), options: shuffle(q.options) };
     },
     /** Buzz's line for this subject and stage: 'welcome' | 'intro' | 'celebrate' | 'bye' (js/lessons/lines.js). */

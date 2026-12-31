@@ -1,9 +1,10 @@
 // js/lessons/stories.js — Stories, all four stages. Each card is one story.
 // Content: project files, content/10-stories.md (draft of 14 Dec 2026). Sentence limits 3 / 4 / 6 / 8 as in the rubric.
-// How it works for now: the card shows the story's picture and the buddy tells the whole story; then the questions come.
-// NOT BUILT YET (needs engine work and about 50 more scene pictures): one picture per sentence with the sentence
-// highlighted, the "What happens next?" question asked in the middle of a Blossom story (asked afterwards as "what happened"
-// instead), picture retell for Blossom, read-along with tap-a-word for Bloom.
+// How it works (storyFirst): a title card, then the story told one sentence at a time with the sentence highlighted,
+// then one question on the story screen, then any other questions. Blossom stories stop in the middle for
+// "What happens next?" (any guess is accepted, then the story carries on). Bloom is read-along: after the telling,
+// a tap on a word says it. Each story has ONE picture for now; `story.pics` (one picture per sentence) is ready in the
+// engine and waits for the Tier 2 scene pictures (prompts 40 to 114). NOT BUILT YET: picture retell for Blossom.
 // Seedling and Sprout stories star the six buddies (drawings from js/kid-world.js) beside a photo.
 // Lines marked [build] were written while coding to fill a gap in the draft and wait for Abhi's review.
 
@@ -27,7 +28,9 @@ const heard = (list) => list.map((w, i) => ({ e: wordTile(w), l: '', say: w, c: 
 const retell = (list) => ({ type: 'order', question: 'Tell the story again. Tap the words in order.', items: list.map(w => ({ e: wordTile(w), l: w })) });
 const chips = (text, see, ask, action, star = 'Lovely listening!') =>
   [['📖', text], ['👀', see], ['🤔', ask], ...(action ? [['🤸', action]] : []), ['⭐', star]];
-const story = (key, title, picture, text, c, quiz) => ({ key, tab: title, word: title, pic: picture, find: false, meet: text, chips: chips(text, ...c), quiz });
+// quiz[0] is asked on the story screen, the rest afterwards. predict = [last words before the stop, question, right guess, other guess].
+const story = (key, title, picture, text, c, quiz, predict = null) => ({ key, tab: title, word: title, pic: picture, find: false, meet: `Story time! ${title}.`, chips: chips(text, ...c),
+  story: { text, question: quiz[0], predict: predict ? { afterText: predict[0], question: predict[1], options: heard([predict[2], predict[3]]) } : null }, quiz: quiz.slice(1) });
 const end = (after, challenge, grownUp) => [{ after, text: '', challenge, grownUp }];   // no extra story at the end of a sitting, only the goodbye idea
 
 // ── SEEDLING ── 3 short sentences, one question with 2 pictures
@@ -86,29 +89,39 @@ const sprout = {
 };
 
 // ── BLOSSOM ── 6 sentences, one "what happened" question
-const bl = (key, title, text, ask, q, opts) => story(key, title, S(key), text, ['Look at the picture. What can you see?', ask, null, 'You told the story back. Brilliant!'], [find(q, opts)]);
+const bl = (key, title, text, ask, q, opts, predict) => story(key, title, S(key), text, ['Look at the picture. What can you see?', ask, null, 'You told the story back. Brilliant!'], [find(q, opts)], predict);
 const blossom = {
   items: [
     bl('lost-kite', 'The Lost Kite', 'Ravi and Aisha fly a red kite. The wind pulls it higher and higher. Snap, the string breaks! The kite lands in a tall tree. A park helper brings a long ladder. Down comes the kite, and everyone cheers!',
-      'Have you ever lost something?', 'How did they get the kite down?', heard(['with a ladder', 'they cried', 'they jumped'])),
+      'Have you ever lost something?', 'How did they get the kite down?', heard(['with a ladder', 'they cried', 'they jumped']),
+      ['tall tree.', 'How will they get the kite?', 'with a ladder', 'they cry']),
     bl('baking-nani', 'Baking with Nani', "Omar bakes bread with his nani. They mix flour, water and yeast. Omar squishes and pushes the dough. They leave it to grow big and puffy. Then it goes in the hot oven, with Nani's help. The kitchen smells wonderful!",
-      'What would you like to bake?', 'What did they do with the dough?', heard(['baked it', 'threw it away', 'painted it'])),
+      'What would you like to bake?', 'What did they do with the dough?', heard(['baked it', 'threw it away', 'painted it']),
+      ['big and puffy.', 'What will they do next?', 'bake it', 'throw it away']),
     bl('rainy-den', 'The Rainy Day Den', 'It is raining, so Mei cannot go out. She feels a bit sad. Then she has an idea! She puts a blanket over two chairs. Now she has a cosy den. She reads her book inside, warm and happy.',
-      'What would you put in a den?', "What was Mei's idea?", heard(['make a den', 'go to sleep', 'play in the rain'])),
+      'What would you put in a den?', "What was Mei's idea?", heard(['make a den', 'go to sleep', 'play in the rain']),
+      ['has an idea!', 'What is her idea?', 'make a den', 'go to sleep']),
     bl('leos-bike', "Leo's Bike", 'Leo has a new bike and a blue helmet. He wobbles at first. His grown-up holds the back of the seat. Leo pushes the pedals round and round. Then his grown-up lets go, and Leo keeps going! "I did it!" he shouts.',
-      'What is something you learned to do?', 'What happened at the end?', heard(['Leo rode by himself', 'the bike flew', 'Leo went home'])),
+      'What is something you learned to do?', 'What happened at the end?', heard(['Leo rode by himself', 'the bike flew', 'Leo went home']),
+      ['back of the seat.', 'What will happen?', 'Leo rides', 'the bike flies']),
     bl('carrots', "Clover's Carrots", 'Clover plants carrot seeds in spring. She waters them every day. Green leaves pop up from the soil. Clover waits and waits. At last she pulls one up: a big orange carrot! She shares the carrots with all her friends.',
-      'What would you like to grow?', 'What did Clover pull up?', pics([['carrot', 'a carrot'], ['boots', 'a boot'], ['potato', 'a potato']])),
+      'What would you like to grow?', 'What did Clover pull up?', pics([['carrot', 'a carrot'], ['boots', 'a boot'], ['potato', 'a potato']]),
+      ['waits and waits.', 'What will she find?', 'a carrot', 'a shoe']),
     bl('market-day', 'Market Day', 'Kabir goes to the market with his auntie. They need five tomatoes. Kabir counts them into the bag. The shopkeeper gives them two mangoes too. "Thank you!" says Kabir. They walk home with a heavy, happy bag.',
-      'What do you buy at the market?', 'What did Kabir count?', pics([['tomato', 'tomatoes'], ['mango', 'mangoes'], ['apple', 'apples']])),
+      'What do you buy at the market?', 'What did Kabir count?', pics([['tomato', 'tomatoes'], ['mango', 'mangoes'], ['apple', 'apples']]),
+      ['five tomatoes.', 'What will Kabir do?', 'count tomatoes', 'sleep']),
     bl('vet', 'Biscuit Visits the Vet', 'Biscuit has a sore paw. Zara takes him to the vet. The vet looks gently at the paw. She finds a little thorn and takes it out. She puts on a soft bandage. Soon Biscuit is wagging his tail again!',
-      'Who helps animals get better?', 'What did the vet do?', heard(['helped the paw', 'went home', 'had a nap'])),
+      'Who helps animals get better?', 'What did the vet do?', heard(['helped the paw', 'went home', 'had a nap']),
+      ['at the paw.', 'What will the vet do?', 'help the paw', 'go home']),
     bl('sandcastle', 'The Sandcastle', 'Layla and Sam go to the beach. They build a big sandcastle with a bucket. Sam adds shells for windows. Then a wave comes closer and closer. Whoosh, the wave splashes the castle! They laugh and start a new one further up the beach.',
-      'What would you build at the beach?', 'What did the wave do?', heard(['splashed the castle', 'built a castle', 'flew away'])),
+      'What would you build at the beach?', 'What did the wave do?', heard(['splashed the castle', 'built a castle', 'flew away']),
+      ['closer and closer.', 'What will the wave do?', 'splash the castle', 'build a castle']),
     bl('festival-lights', 'Festival of Lights', "In Aisha's street, it is a time for lights. Aisha's family is getting ready for Eid. Next door, Arjun's family is getting ready for Diwali. Both families hang bright lights outside. They share plates of food over the wall. \"Happy Eid and happy Diwali!\" they call.",
-      'Which celebrations do you know?', 'What did the families share?', heard(['food', 'toys', 'hats'])),
+      'Which celebrations do you know?', 'What did the families share?', heard(['food', 'toys', 'hats']),
+      ['lights outside.', 'What will the families do?', 'share food', 'go to sleep']),
     bl('friendly-owl', 'The Friendly Owl', 'At night, Mittens hears a sound: hoo, hoo. She feels a little scared. She looks out of the window. It is just an owl sitting on a branch! "Goodnight, owl," says Mittens. She snuggles down and falls asleep.',
-      'What sounds do you hear at night?', 'What made the sound?', pics([['owl', 'an owl'], ['cow', 'a cow'], ['crow', 'a crow']])),
+      'What sounds do you hear at night?', 'What made the sound?', pics([['owl', 'an owl'], ['cow', 'a cow'], ['crow', 'a crow']]),
+      ['out of the window.', 'What made the sound?', 'an owl', 'a cow']),
   ],
   stories: end('friendly-owl', 'Tell the story at home!', "Stop halfway through a book and ask 'What do you think will happen?' Any guess is a good guess."),
 };
@@ -146,7 +159,7 @@ const bloom = {
 };
 
 export const LESSON_CONFIG = makeLesson({
-  key: 'stories', subject: 'Stories', icon: '📖', colour: '#E4D7F5',
+  key: 'stories', subject: 'Stories', icon: '📖', colour: '#E4D7F5', storyFirst: true, tapWords: ['bloom'],
   fallbackChips: [['👀', 'Look at the picture. What can you see?'], ['⭐', 'Lovely listening!']],
   stages: { seedling, sprout, blossom, bloom },
 });

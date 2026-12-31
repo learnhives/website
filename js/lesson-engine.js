@@ -106,7 +106,9 @@ export function startLesson(config) {
   const getStageItems = (stage) => config.getItems?.(stage) ?? config.items;
 
   // Kit lessons (js/lessons/kit.js) have one story per sitting: in a sitting it plays after the last item only.
-  function hasStory() { return (!config.kit || !SESSION_QUEUE || sessionIdx >= SESSION_QUEUE.length - 1)
+  // Story-first lessons (the Stories subject): every item IS a story. Order there: title card, story, then questions.
+  const STORY_FIRST = !!config.storyFirst;
+  function hasStory() { return (STORY_FIRST || !config.kit || !SESSION_QUEUE || sessionIdx >= SESSION_QUEUE.length - 1)
     && !!config.getStory(currentKey, currentStage); }
 
   // ── STATE ──
@@ -568,7 +570,7 @@ export function startLesson(config) {
       // post-story celebration (kidShowDone) blocks and waits for the child.
       renderQuiz();
       kidBuzzJump();
-      setTimeout(() => kidShowStep(hasStory() ? 'story' : 'done'), 1500);
+      setTimeout(() => kidShowStep(!STORY_FIRST && hasStory() ? 'story' : 'done'), 1500);
       return;
     }
     renderQuiz();
@@ -584,7 +586,11 @@ export function startLesson(config) {
       const parts = text.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || (text ? [text] : []);
       el.textContent = '';
       parts.map(x => x.trim()).filter(Boolean).forEach(x => {
-        const sp = document.createElement('span'); sp.className = 'story-s'; sp.textContent = x + ' ';
+        const sp = document.createElement('span'); sp.className = 'story-s';
+        if (config.tapWords?.(currentStage)) {
+          // Read-along: each word is its own piece, so a child who is starting to read can tap one to hear it.
+          x.split(' ').forEach(wd => { const ws = document.createElement('span'); ws.className = 'story-w'; ws.textContent = wd; sp.append(ws, ' '); });
+        } else sp.textContent = x + ' ';
         el.appendChild(sp);
       });
     }
@@ -596,12 +602,18 @@ export function startLesson(config) {
     const btn = document.getElementById('listenBtn');
     const label = () => KID.active ? _kt('listenAgain') : t('listenBtn');
     if (btn) { btn.classList.add('speaking'); btn.textContent = t('listenSpeaking'); }
-    const mark = i => spans.forEach((sp, n) => sp.classList.toggle('reading', n === i));
+    // One picture per sentence when the lesson has them (config.getStoryPictures); else the story's one picture stays.
+    const pics = config.getStoryPictures?.(currentKey, currentStage) || null;
+    const ill = document.getElementById('storyIllustration');
+    const mark = i => { spans.forEach((sp, n) => sp.classList.toggle('reading', n === i));
+      if (pics && pics[i] && ill && ill.dataset.pic !== String(i)) { ill.innerHTML = pics[i]; ill.dataset.pic = String(i); } };
+    const textEl = document.getElementById('storyText'); textEl.classList.remove('can-tap');
     let finished = false;
     const finish = () => {
       if (finished) return; finished = true;
       clearTimeout(KID.storyTimer);
-      mark(-1);
+      mark(-1); spans.forEach(sp => sp.classList.remove('unread'));
+      textEl.classList.add('can-tap');
       if (btn) { btn.classList.remove('speaking'); btn.textContent = label(); if (KID.active) applyLang(btn, HELPER); }
       // Kid Mode: one picture question about the story (when the lesson has one) before moving on.
       if (KID.active && KID.step === 'story' && !storyDone && showStoryQuestion()) return;
@@ -609,18 +621,37 @@ export function startLesson(config) {
       recomputeProgress();
       if (KID.active && KID.step === 'story') updateKidNav();
     };
-    const words = spans.reduce((n, sp) => n + sp.textContent.split(/\s+/).length, 0);
-    clearTimeout(KID.storyTimer);
-    // If the device cannot speak (or never reports the end), the arrow still appears after a fair reading time.
-    KID.storyTimer = setTimeout(finish, 4000 + words * 700);
-    const ok = say(spans.map(sp => ({ text: sp.textContent, lang: 'en' })), { stage: currentStage, onpart: mark, onend: finish });
-    if (!ok) finish();
+    const part = sp => ({ text: sp.textContent, lang: 'en' });
+    const wordsIn = list => list.reduce((n, sp) => n + sp.textContent.split(/\s+/).length, 0);
+    // Tell sentences [from, to). If the device cannot speak (or never reports the end), carry on after a fair reading time.
+    const tell = (from, to, then) => {
+      const list = spans.slice(from, to); let moved = false;
+      const go = () => { if (moved) return; moved = true; clearTimeout(KID.storyTimer); then(); };
+      clearTimeout(KID.storyTimer);
+      KID.storyTimer = setTimeout(go, 4000 + wordsIn(list) * 700);
+      const ok = say(list.map(part), { stage: currentStage, onpart: i => mark(from + i), onend: go });
+      if (!ok) go();
+    };
+    // "What happens next?": the story stops after a set sentence, the rest stays hidden until the child has guessed.
+    const predict = KID.active && KID.step === 'story' && !storyDone ? config.getStoryPredict?.(currentKey, currentStage) : null;
+    document.getElementById('storyQuestion')?.remove();
+    // The stop is given as a sentence count (after) or as the last words before it (afterText).
+    const cut = !predict ? 0 : predict.afterText ? spans.findIndex(sp => sp.textContent.includes(predict.afterText)) + 1 : predict.after;
+    if (predict && cut > 0 && cut < spans.length) {
+      spans.forEach((sp, n) => sp.classList.toggle('unread', n >= cut));
+      tell(0, cut, () => {
+        mark(-1);
+        const resume = () => { spans.forEach(sp => sp.classList.remove('unread')); tell(cut, spans.length, finish); };
+        if (!(KID.active && KID.step === 'story') || !showStoryQuestion(predict, resume)) resume();
+      });
+    } else tell(0, spans.length, finish);
   }
 
   // config.getStoryQuestion(key, stage) -> { question: string | {en,hi,bn}, options: [{ e, l, c, say }] }
   // Picture choices, spoken question, never a wrong-answer dead end: after one miss the right one pulses.
-  function showStoryQuestion() {
-    const q = config.getStoryQuestion?.(currentKey, currentStage);
+  // With q and then: a question in the middle of the story (any guess is a good guess); the story carries on after it.
+  function showStoryQuestion(q = null, then = null) {
+    q = q || config.getStoryQuestion?.(currentKey, currentStage);
     if (!q || !Array.isArray(q.options) || q.options.length < 2) return false;
     document.getElementById('storyQuestion')?.remove();
     const box = document.createElement('div'); box.id = 'storyQuestion'; box.className = 'story-q';
@@ -633,6 +664,15 @@ export function startLesson(config) {
       b.setAttribute('aria-label', cleanSpeech(o.l || ''));
       if (o.c) b.dataset.c = '1';
       b.addEventListener('click', () => {
+        if (then) {
+          // A guess is never wrong: mark the choice, say "Let's find out!" and tell the rest of the story.
+          row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          b.classList.add('picked');
+          let moved = false; const go = () => { if (moved) return; moved = true; box.remove(); then(); };
+          if (!say(helperPart(kline('findOut')), { stage: currentStage, onend: go })) go();
+          setTimeout(go, 3000);
+          return;
+        }
         if (o.c) {
           row.querySelectorAll('button').forEach(x => { x.disabled = true; });
           b.classList.add('correct');
@@ -967,10 +1007,10 @@ export function startLesson(config) {
         nextCard();
         updateKidNav();
       } else {
-        kidShowStep(quizSet.length ? 'quiz' : hasStory() ? 'story' : 'done');
+        kidShowStep(STORY_FIRST && hasStory() ? 'story' : quizSet.length ? 'quiz' : hasStory() ? 'story' : 'done');
       }
     } else if (KID.step === 'story' && storyDone) {
-      kidShowStep('done');
+      kidShowStep(STORY_FIRST && quizSet.length ? 'quiz' : 'done');
     }
     // The quiz advances via its own button.
   }
@@ -1233,7 +1273,7 @@ export function startLesson(config) {
   }
 
   function updateKidDots() {
-    const FLOW = ['cards', 'quiz', 'story'];
+    const FLOW = STORY_FIRST ? ['cards', 'story', 'quiz'] : ['cards', 'quiz', 'story'];
     const idx  = FLOW.indexOf(KID.step);
     FLOW.forEach((s, i) => {
       const dot = document.getElementById('kidDot' + i);
@@ -2166,6 +2206,11 @@ export function startLesson(config) {
     document.getElementById('kidLockBtn').addEventListener('pointerleave', kidLockEnd);
     document.getElementById('kidLockBtn').addEventListener('pointercancel',kidLockEnd);
     // A child can leave a sitting for another honeycomb at any time (finished items are already saved).
+    // Read-along stories: once the story has been told, a tap on a word says that word.
+    document.getElementById('storyText').addEventListener('click', e => {
+      const w = e.target.closest?.('.story-w');
+      if (w && e.currentTarget.classList.contains('can-tap')) { w.classList.add('said'); setTimeout(() => w.classList.remove('said'), 700); speakContent(w.textContent.replace(/[^\p{L}\p{N}'’-]/gu, '')); }
+    });
     const hiveBtn = document.getElementById('kidHiveBtn');
     hiveBtn.hidden = !FROM_HIVE;
     hiveBtn.addEventListener('click', () => { stopSpeech(); location.href = '/app/kid.html'; });
