@@ -639,3 +639,6 @@ body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix
 /* A two-part story picture (buddy beside a photo) shrinks whole when the question opens, instead of being cut. */
 body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix > img,
 body[data-kit] #kidActivityWrap:has(#storyQuestion) .story-illustration .kit-mix > svg{height:10dvh;width:auto;max-width:42%;}
+
+/* Story question: the word choice being read out. */
+.story-q-opt.saying { outline: 3px solid #F4B942; outline-offset: 2px; }

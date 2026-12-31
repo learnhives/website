@@ -103,7 +103,10 @@ export function startLesson(config) {
   // Lines inside the lesson (questions, challenges, chips) in the helper language: js/lessons/i18n/<subject>.js,
   // loaded only when the helper language is not English. L(line) gives { en, <lang> } when there is a draft, else the line.
   let lessonLoc = null;
-  if (HELPER !== 'en') import('./lessons/i18n/index.js').then(m => m.loadLessonLines(config.lessonKey, HELPER)).then(f => { lessonLoc = f; }).catch(() => {});
+  if (HELPER !== 'en') import('./lessons/i18n/index.js').then(m => m.loadLessonLines(config.lessonKey, HELPER)).then(f => { lessonLoc = f; const st = document.getElementById('storyText'); if (st && st.textContent.trim() && !st.querySelector('.story-s')) storySentences(); }).catch(() => {});
+  // A phrase choice on a word tile ("with a ladder") in the helper language, when there is a draft. Lesson words have none and stay English.
+  const phraseOf = (opt) => { const en = typeof opt?.say === 'string' && /class="kit-word"/.test(opt.e || '') ? opt.say : ''; const t = en && lessonLoc ? lessonLoc(en) : ''; return t ? { text: t, lang: HELPER, fallback: en } : null; };
+  const showPhrase = (b, ph) => { const w = ph && b.querySelector('.kit-word'); if (w) { w.textContent = ph.text; applyLang(w, HELPER); } };
   const L = (x) => { if (typeof x !== 'string' || !lessonLoc) return x; const t = lessonLoc(x); return t ? { en: x, [HELPER]: t } : x; };
   /** Speak lesson content (English) at this stage's pace. */
   function speakContent(text, opts = {}) { return say({ text, lang: 'en' }, { stage: currentStage, ...opts }); }
@@ -236,6 +239,7 @@ export function startLesson(config) {
       storyIll.textContent = config.getItemEmoji(currentKey);
     }
     document.getElementById('storyText').innerHTML          = config.getStory(currentKey, stage) || '';
+    if (lessonLoc) storySentences(); // helper language: show the story in that language from the start
     document.getElementById('storyQuestion')?.remove();
     document.getElementById('wsTitle').textContent          = config.getWorksheetTitle(currentKey);
     document.getElementById('wsStage').textContent          = s.label.replace(/^[^\s]+\s/, '');
@@ -372,12 +376,14 @@ export function startLesson(config) {
       // Non-readers: every choice can be heard before choosing (small speaker on the choice).
       // opt.say === false: a picture choice that must not be read out (e.g. a group to count: saying it gives the answer).
       const heard = opt.say === false ? '' : cleanSpeech(opt.say || opt.l || opt.e);
+      const ph = quizSet[currentQuestion]?.read ? null : phraseOf(opt); showPhrase(b, ph);
       b.dataset.say = heard;
-      b.dataset.reveal = cleanSpeech(opt.say || opt.name || opt.l || '');
+      b.dataset.reveal = ph ? ph.text : cleanSpeech(opt.say || opt.name || opt.l || '');
+      if (ph) b.dataset.revealLang = HELPER;
       if (KID.active && heard && !quizSet[currentQuestion]?.read) {
         const sp = document.createElement('span');
         sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Listen'); sp.textContent = '🔊';
-        sp.addEventListener('click', e => { e.stopPropagation(); if (opt.sayParts) say(opt.sayParts, { stage: currentStage }); else speakContent(heard); });
+        sp.addEventListener('click', e => { e.stopPropagation(); if (opt.sayParts) say(opt.sayParts, { stage: currentStage }); else if (ph) say(ph, { stage: currentStage }); else speakContent(heard); });
         b.appendChild(sp);
       }
       host.appendChild(b);
@@ -521,14 +527,14 @@ export function startLesson(config) {
           if (b.dataset.c === '1') b.classList.add('correct');
         });
         const rightBtn = document.querySelector('.quiz-option[data-c="1"]');
-        const correctOpt = { say: rightBtn?.dataset.reveal };
+        const correctOpt = { say: rightBtn?.dataset.reveal, lang: rightBtn?.dataset.revealLang || 'en' };
         const correctLabel = rightBtn?.dataset.l || '';
         fb.className = 'quiz-feedback feedback-correct';
         if (KID.active) {
           const l = kline('reveal');
           fb.innerHTML = '<span class="qfb-emoji">✅</span><span class="qfb-text"></span>';
           showHelper(fb.querySelector('.qfb-text'), l.text);
-          say([helperPart(l), { text: correctOpt?.say || correctLabel, lang: 'en' }], { stage: currentStage });
+          say([helperPart(l), { text: correctOpt?.say || correctLabel, lang: correctOpt.lang }], { stage: currentStage });
         } else {
           fb.innerHTML = '<span class="qfb-emoji">✅</span>' + t('feedbackReveal', correctLabel);
         }
@@ -677,9 +683,13 @@ export function startLesson(config) {
     const head = document.createElement('div'); head.className = 'story-q-text'; showHelper(head, qText); applyLang(head, qLang);
     const row = document.createElement('div'); row.className = 'story-q-options';
     let wrongLeft = (CHOICES[currentStage] || 3) - 1;
+    const spoken = [];
     q.options.filter(o => o.c || wrongLeft-- > 0).forEach(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'story-q-opt'; b.innerHTML = o.e;
       b.setAttribute('aria-label', cleanSpeech(o.l || ''));
+      const ph = phraseOf(o); showPhrase(b, ph);
+      // Word choices are read out after the question (no reading needed); picture choices are not.
+      if (typeof o.say === 'string' && /class="kit-word"/.test(o.e || '')) spoken.push({ b, part: ph || { text: o.say, lang: 'en' } });
       if (o.c) b.dataset.c = '1';
       b.addEventListener('click', () => {
         if (then) {
@@ -706,7 +716,9 @@ export function startLesson(config) {
     });
     box.append(head, row);
     document.querySelector('#tab-story .story-actions')?.before(box);
-    say({ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, { stage: currentStage });
+    const mark = (i) => spoken.forEach((x, n) => x.b.classList.toggle('saying', n === i - 1));
+    say([{ text: qText, lang: qLang, fallback: pick(q.question, 'en') }, ...spoken.map(x => ({ ...x.part, pause: 250 }))], { stage: currentStage, onpart: mark, onend: () => mark(-1) });
+    setTimeout(() => mark(-1), 9000);
     return true;
   }
 
