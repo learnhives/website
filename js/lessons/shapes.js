@@ -186,7 +186,7 @@ const bloom = {
       [find('Which hand is the right hand?', [named(hand('right'), 'the right hand', true), named(hand('left'), 'the left hand')])]),
     bm('first-third', 'first, third', 'First, second, third in the line.', row(P('duck'), P('duck'), P('duck')), [['❓', 'First means at the front of the line.'], ['🤸', 'Line up your toys. Who is first?']],   // [build] chips
       [find('Which duck is third?', [named(ducks(3), 'the third duck', true), named(ducks(1), 'the first duck'), named(ducks(2), 'the second duck'), named(ducks(4), 'the fourth duck')])]),
-    bm('growing-pattern', 'growing', 'Each row grows by one.', row(dots(1), dots(2), dots(3)), [['❓', 'A growing pattern gets bigger each time.'], ['🤸', 'Clap once. Clap twice. Clap three times!']],   // [build] chips
+    bm('growing-pattern', 'growing', 'Each row grows by one.', row(dots(1), dots(2), dots(3)), [['❓', 'A growing pattern gets bigger each time.'], ['🤸', 'Clap once, then twice. Then clap three times!']],   // [build] chips
       [find('One dot, two dots, three dots. What comes next?', [4, 3, 5, 2].map((n, i) => named(dots(n), `${n} dots`, i === 0)), { image: pattern([dots(1), dots(2), dots(3)]) })]),
     bm('heavier-lighter', 'heavier', 'The melon is heavier than the grape.', row(P('watermelon'), `<span class="kit-size" style="--k:.5">${P('grapes')}</span>`), [['❓', 'Heavy things are hard to lift.'], ['🏠', 'Hold two things. Which is heavier?']],   // [build] chips
       [find('Which is heavier?', things(['watermelon', 'grapes', 'strawberry', 'cherry']))]),

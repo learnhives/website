@@ -24,6 +24,7 @@ import { buddyByName } from '../kid-world.js';
 import { dots, dotLine, frame } from '../tasks.js';
 import { soundParts, soundText, hasSound } from '../phonics.js';
 import { LINES } from './lines.js';
+import { MORE_CHIPS, SAFE_CHIPS } from './more-chips.js';
 
 export { dots, dotLine, frame };
 
@@ -174,7 +175,16 @@ export function makeLesson(spec) {
 
     getChips(key, stage) {
       const it = item(key, stage);
-      const rows = it.chips && it.chips.length ? it.chips : (spec.fallbackChips || []);
+      let rows = it.chips && it.chips.length ? [...it.chips] : [...(spec.fallbackChips || [])];
+      // Every card has 4 to 6 chips: extra lines for this card go in before the last (cheer) chip,
+      // then the subject's fallback lines and the safe lines fill any gap.
+      const extra = MORE_CHIPS[spec.key]?.[stage]?.[key] || [];
+      if (extra.length) rows.splice(Math.max(rows.length - 1, 0), 0, ...extra);
+      for (const r of [...(spec.fallbackChips || []), ...SAFE_CHIPS]) {
+        if (rows.length >= 4) break;
+        if (!rows.some(x => x[1] === r[1] || x[0] === r[0])) rows.splice(Math.max(rows.length - 1, 0), 0, r);
+      }
+      rows = rows.slice(0, 6);
       // A line with sounds in it ([s]) is spoken in parts, so a recorded sound can be used.
       return rows.map(([icon, line, then]) => hasSound(line) ? { icon, parts: soundParts(fill(line)), then } : { icon, say: fill(line), then });
     },

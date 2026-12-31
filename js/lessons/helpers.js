@@ -83,7 +83,7 @@ const blossom = {
     helper('librarian', [find('Who helps you find books?', who(['librarian', 'vet', 'lifeguard']))], 0),
     helper('lifeguard', [find('Who keeps swimmers safe?', who(['lifeguard', 'shopkeeper', 'bus driver']))], 1),
     { key: 'lost', tab: 'if you are lost', word: 'If you are lost', pic: O('lost', 'a child with a shop worker'), find: false, meet: 'If you are lost: stay still. Find a helper.',
-      chips: [['🔊', 'Stay still. Find a helper. Say it with me!'], ['❓', 'Look for someone in a uniform or a shop worker.'], ['🤸', 'Practise: stand still and wave!'], ['⭐', 'You know how to stay safe!']],
+      chips: [['🔊', 'Stay still and find a helper. Say it with me!'], ['❓', 'Look for someone in a uniform or a shop worker.'], ['🤸', 'Practise: stand still and wave!'], ['⭐', 'You know how to stay safe!']],
       quiz: [find('If you are lost in a shop, who could help?', [named(P('shopkeeper'), 'a shop worker', true), named(O('pigeon', 'a pigeon'), 'a pigeon'), named(O('duck', 'a toy duck'), 'a toy duck')]),   // "a toy duck" [build] for "nobody"
         { type: 'move', question: 'Practise: stand still and wave! Tap the tick when you have done it.', image: O('lost', 'a child with a shop worker') }] },
     { key: 'where', tab: 'who works where', word: 'Who works where?', pic: row(O('school'), O('hospital'), O('library')), find: false, meet: 'Who works where? Each helper has a place.',

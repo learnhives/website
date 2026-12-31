@@ -113,7 +113,7 @@ const sprout = {
 const bl = (n, quiz, i, phrase) => { const [, sound, fact, , home, move, young] = A[n];
   const word = phrase || `A baby ${n} is a ${young}.`;
   return { key: n, tab: n, word, pic: P(n), meet: `${cap(n)}. ${sound}`, findQ: `Find the ${n}.`,
-    chips: [['🔊', `${cap(n)}. Say it with me!`, n], ['👂', sound], ['❓', fact], ['🏠', home], ['🤸', move], ['🍼', `A baby ${n} is called a ${young}.`], ['⭐', CHEER[i % 4]]], quiz }; };
+    chips: [['🔊', `${cap(n)}. Say it with me!`, n], ['❓', fact], ['🏠', home], ['🤸', move], ['🍼', `A baby ${n} is called a ${young}.`], ['⭐', CHEER[i % 4]]], quiz }; };
 const blossom = {
   items: [
     bl('lion', [find('Which one lives in a pride?', pics(['lion', 'tiger', 'fox'])), { question: 'A baby lion is a…?', image: P('lion'), options: words(['cub', 'calf', 'foal']) }], 0, 'A lion lives in a pride.'),

@@ -53,7 +53,7 @@ const seedling = {
     { key: '3', word: 'Three', tab: '3', showWord: false, back: '3', pic: group(3, bee), meet: 'Three. One, two, three bees!', chips: chips(3),
       quiz: [count(3, bee, 'bee'), findGrp('Find the one with three.', bee, [3, 1])] },
     { key: 'more', word: 'More', pic: vs(group(1, duck), group(3, duck)), meet: 'This side has more!',
-      chips: [['🔊', 'More. Say it with me!', 'more'], ['🔢', 'One duck. Three ducks. Three is more!'], ['🤸', 'Hold up one finger. Now more!'], ['⭐', 'You spotted more!']],
+      chips: [['🔊', 'More. Say it with me!', 'more'], ['🔢', 'One duck here, three ducks there. Three is more!'], ['🤸', 'Hold up one finger. Now more!'], ['⭐', 'You spotted more!']],
       quiz: [findGrp('Which has more?', duck, [3, 1])] },
     { key: 'lots', word: 'Lots', pic: group(10, pot), meet: 'Lots and lots of pots!',
       chips: [['🔊', 'Lots! Say it with me!', 'lots'], ['❓', 'Lots means a big, big group.'], ['🤸', 'Stretch your arms wide: lots!'], ['⭐', 'Lots of good trying!']],
