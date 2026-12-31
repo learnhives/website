@@ -23,6 +23,7 @@ import { getActiveChild, getPrefs } from '../progress-store.js';
 import { buddyByName } from '../kid-world.js';
 import { dots, dotLine, frame } from '../tasks.js';
 import { soundParts, soundText, hasSound } from '../phonics.js';
+import { LINES } from './lines.js';
 
 export { dots, dotLine, frame };
 
@@ -183,6 +184,8 @@ export function makeLesson(spec) {
       const q = storyFor(key, stage)?.question; if (!q) return null;
       return { ...q, question: fill(q.question), options: shuffle(q.options) };
     },
+    /** Buzz's line for this subject and stage: 'welcome' | 'intro' | 'celebrate' | 'bye' (js/lessons/lines.js). */
+    getLine: (name, stage) => LINES[spec.key]?.[stage]?.[name] || '',
     getChallenge: (key, stage) => {
       return storyFor(key, stage)?.challenge || '';
     },

@@ -5,7 +5,7 @@
 // PICTURES: only 10 of about 35 exist (face, whole body, hands and feet, five senses, washing hands, brushing teeth).
 // Until the rest are drawn, several parts share one picture, "Find the …" on a highlighted body is replaced by an
 // action ("Touch your knees!"), and a few cards show a plain name card. NOT BUILT YET: highlights on body parts,
-// close-ups (elbow, wrist, ankle …), growing (baby, child, grown-up), the five hand-washing steps, lungs diagram.
+// close-ups (elbow, wrist, ankle …), growing (baby, child, grown-up), the five hand-washing steps.
 // Lines marked [build] were written while coding to fill a gap in the draft and wait for Abhi's review.
 
 import { makeLesson, pic, nopic, named, find, howMany, row, wordTile, shape } from './kit.js';
@@ -41,7 +41,11 @@ const B = {
 };
 const your = (p) => `your ${p}`;
 const NOTOUCH = ['heart', 'lungs', 'bones', 'teeth'];
-const partPic = (p) => p === 'heart' ? shape('heart', 'red') : p === 'lungs' ? nopic('Lungs') : P(B[p][2], p);
+// A simple, friendly drawing of two lungs (not an anatomical picture).
+const LUNGS = '<svg class="kit-draw" viewBox="0 0 100 100" role="img" aria-label="lungs"><rect x="46" y="8" width="8" height="34" rx="4" fill="#F2A5A0"/>' +
+  '<path d="M50 38 q-6 4 -10 10" stroke="#F2A5A0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50 38 q6 4 10 10" stroke="#F2A5A0" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+  '<path d="M40 30 q-26 6 -28 44 q0 16 14 14 q16 -2 18 -14 z" fill="#F48FB1"/><path d="M60 30 q26 6 28 44 q0 16 -14 14 q-16 -2 -18 -14 z" fill="#F48FB1"/></svg>';
+const partPic = (p) => p === 'heart' ? shape('heart', 'red') : p === 'lungs' ? LUNGS : P(B[p][2], p);
 const part = (p, quiz, i = 0, meet = null) => ({ key: p, word: p, pic: partPic(p), find: false, meet: meet || (p === 'teeth' ? 'Teeth! Show me your teeth.' : `${cap(p)}! Touch ${your(p)}.`),
   chips: [['🔊', `${cap(p)}. Say it with me!`, p], ...(NOTOUCH.includes(p) ? [] : [['👉', `Touch ${your(p)}!`]]), ['❓', B[p][0]], ['🤸', B[p][1]], ['⭐', STARS[i % 3]]], quiz });
 const sense = (p, ok = false) => named(P(B[p][2], p), p, ok);      // eyes, nose, mouth, ears, hands as picture choices

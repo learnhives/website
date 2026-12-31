@@ -4,7 +4,7 @@
 The code and git history beat anything written here; if they disagree, fix this page.
 Old plans are in `docs/archive/` (history only).
 
-_Last updated: 20 Dec 2026_
+_Last updated: 31 Dec 2026_
 
 ---
 
@@ -71,15 +71,13 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi
-1. Supabase (new project `hxlmtxrijazoimvatrfq`, Mumbai): read and run `supabase/schema.sql` in the SQL Editor (7 tables, all locked to the logged-in parent). In Authentication → URL Configuration set Site URL `https://learnhives.com` and add the redirect URL `https://website-git-site-full-build-learn-hives-projects.vercel.app/**`.
-2. Vercel → Project → Settings → Environment Variables (Production and Preview), then redeploy:
-   `SUPABASE_URL` = `https://hxlmtxrijazoimvatrfq.supabase.co` · `SUPABASE_ANON_KEY` = the new **publishable** key ·
-   `SUPABASE_SERVICE_ROLE_KEY` = the new **secret** key (never share it in chat). Unchanged, just check they exist:
-   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
-   (Publishable key received 14 Dec; the pages on `site/full-build` use it.)
-2a. After the 14 Dec end-to-end fixes: a real sign-up test on the preview (never run against the real Supabase); check the Supabase redirect list covers `/app/update-password.html` on the preview and on learnhives.com; decide D5 (delete a child / account, and whether "Clear progress" also clears the account copy) and D6 (consent, legal pages); `main` still serves the old app pages under `/app/` (they point at the abandoned Supabase project).
-3. Branch protection on `main` (require a PR, block force pushes). Remove `learnhives-legacy` from the org.
-4. Say "start" for the engine work in the project chat.
+1. A real sign-up test on the preview (sign up, confirm the email, log in, reset the password, add a child, open a lesson, check the same child on a second device). No result is recorded yet, and Claude cannot run it: the Supabase host is blocked from the build machine.
+2. Decide D5 (delete a child / account, and whether "Clear progress" also clears the account copy), D6 (consent wording, legal pages) and D9 (trial wording, card or no card).
+3. Record the 42 phonics sounds; review the lines marked `[build]` and the Hindi and Bengali drafts.
+4. Tier 2 pictures (made by Abhi): the exact list is in the project files, `content/missing-pictures.md`.
+5. Branch protection on `main` (require a PR, block force pushes). Remove `learnhives-legacy` from the org only after nothing depends on it.
+
+Done by Abhi (reported 14 Dec 2026, not checked by Claude): `supabase/schema.sql` run on the Mumbai project `hxlmtxrijazoimvatrfq`; Auth Site URL and preview redirect set; `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` set in Vercel and redeployed; "start" for the engine work. Still to confirm in the sign-up test: the redirect list covers `/app/update-password.html`. `main` still serves the old app pages under `/app/` (they point at the abandoned Supabase project) until launch.
 
 ## Before launch (check every line before `site/full-build` is merged to `main`)
 1. Pricing: plan prices (indicative Free / $9.99 / $14.99), what each plan includes, trial length, card or no card (D9; `docs/no-card-trial-plan.md`).

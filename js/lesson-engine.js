@@ -924,7 +924,14 @@ export function startLesson(config) {
         // The meet line ("Cow. Moo!") is spoken when the card opens, so a non-reader hears what it is.
         const meet = document.getElementById('cardEmoji')?.dataset.auto;
         const mp = cardParts;
-        if (mp || meet) setTimeout(() => { if (KID.active && KID.step === 'cards') { if (mp) say(mp, { stage: currentStage }); else speakContent(meet); } }, 600);
+        // A sitting from the Hive opens with Buzz's two short lines for this subject, said once.
+        let hello = [];
+        if (SESSION_QUEUE && sessionIdx === 0 && !KID.introSaid) {
+          KID.introSaid = true;
+          hello = ['welcome', 'intro'].map(n => config.getLine?.(n, currentStage)).filter(Boolean).map(text => ({ text, lang: 'en', pause: 250 }));
+        }
+        if (mp || meet || hello.length) setTimeout(() => { if (KID.active && KID.step === 'cards') {
+          say([...hello, ...(mp || (meet ? [{ text: meet, lang: 'en' }] : []))], { stage: currentStage }); } }, 600);
       }
       if (step === 'quiz') {
         currentQuestion = 0; answered = false; wrongAttempts = 0;
@@ -987,9 +994,12 @@ export function startLesson(config) {
     if (SESSION_QUEUE) {
       const capped = capReached(CHILD.id);
       const last = capped || sessionIdx >= SESSION_QUEUE.length - 1;
-      const l = kline(capped ? 'capDone' : last ? 'sessionDone' : 'itemDone');
+      let l = kline(capped ? 'capDone' : last ? 'sessionDone' : 'itemDone');
+      // The end of a sitting uses Buzz's own line for this subject ("You kept the beat. Brilliant!") when there is one.
+      const cheerLine = last && !capped ? config.getLine?.('celebrate', currentStage) : '';
+      if (cheerLine) l = { text: cheerLine, en: cheerLine };
       if (emoji) emoji.textContent = last ? '🏆' : '⭐';
-      showHelper(label, l.text);
+      if (cheerLine) { label.textContent = cheerLine; applyLang(label, 'en'); } else showHelper(label, l.text);
       if (nextBtn) nextBtn.style.display = last ? 'none' : '';
       if (exitBtn) { exitBtn.style.display = last ? '' : 'none'; showHelper(exitBtn, _kt('backToHive')); }
       // The sitting ends with one off-screen idea ("Find something red!") when the lesson has one.
@@ -999,7 +1009,8 @@ export function startLesson(config) {
         const c = document.createElement('p'); c.id = 'kidChallenge'; c.className = 'kid-challenge'; c.textContent = challenge;
         label.after(c);
       }
-      say(challenge ? [helperPart(l), { text: challenge, lang: 'en' }] : helperPart(l), { stage: currentStage });
+      const endPart = cheerLine ? { text: cheerLine, lang: 'en' } : helperPart(l);   // the subject lines are English for now
+      say(challenge ? [endPart, { text: challenge, lang: 'en' }] : endPart, { stage: currentStage });
       if (last) {
         if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
         spawnConfetti();
@@ -2155,7 +2166,13 @@ export function startLesson(config) {
     document.getElementById('kidFwdBtn').addEventListener('click',  kidAdvance);
     document.getElementById('kidNextItemBtn').addEventListener('click', kidNextItem);
     document.getElementById('kidDoneExitBtn').addEventListener('click', () => {
-      if (FROM_HIVE) location.href = '/app/kid.html'; else requestKidExit();
+      if (!FROM_HIVE) { requestKidExit(); return; }
+      // Buzz says goodbye for this subject, then the Hive opens (at once if there is nothing to say or no voice).
+      const bye = config.getLine?.('bye', currentStage);
+      let gone = false; const go = () => { if (!gone) { gone = true; location.href = '/app/kid.html'; } };
+      if (!bye) { go(); return; }
+      say({ text: bye, lang: 'en' }, { stage: currentStage, onend: go });
+      setTimeout(go, 3500);
     });
   }
 
