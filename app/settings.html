@@ -105,6 +105,7 @@
   import { KID_STRINGS } from '/js/i18n/kid.js';
   import { canSpeak } from '/js/speech.js';
   import { capMinutes } from '/js/session.js';
+  import { setParentLang } from '/js/parent-i18n.js';
 
   const db = supabase.createClient('https://hxlmtxrijazoimvatrfq.supabase.co', 'sb_publishable_P7_yHPLBXBgt8Ud5JgrrbA_NXBNdv0P');
   const $ = (id) => document.getElementById(id);
@@ -118,6 +119,7 @@
 
   function render() {
     const prefs = getPrefs(child.id);
+    setParentLang(helperLang(child.id));          // the page itself follows this child's helper language
     const bWrap = $('buddies'); bWrap.innerHTML = '';
     for (const b of BUDDIES) {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bud';
@@ -142,6 +144,7 @@
       btn.textContent = l.native === l.name ? l.name : `${l.native} · ${l.name}`;
       btn.addEventListener('click', () => {
         setPrefs(child.id, { lang: l.code });
+        setParentLang(l.code);
         lWrap.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
         const kt = translator(l.code, KID_STRINGS), en = translator('en', KID_STRINGS);
         const b = getPrefs(child.id).buddy || BUDDIES[0].name;

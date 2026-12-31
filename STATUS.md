@@ -57,8 +57,9 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   number words only for Bloom. Every question has a listen-again speaker; a lesson can give a spoken prompt with recorded sounds (phonics, blending);
   the story ends with one picture question. Chip line library done (1 Jan 2027):
   every one of the 576 cards has 4 to 6 written chips (`js/lessons/more-chips.js` fills thin cards, safe lines as a last resort);
-  the full list is in the project files (`content/tap-chip-library.md`) for Abhi's review. Still to do in phase 1: parent pages in the
-  helper language. The child page now says Secure / Practising.
+  the full list is in the project files (`content/tap-chip-library.md`) for Abhi's review. Parent pages in the helper language done (1 Jan 2027): My children, a child's progress, Settings and the PIN pad
+  show in Hindi or Bengali when that is the child's helper language (`js/parent-i18n.js`, lines in `js/i18n/parent.js`; first drafts, Abhi reviews;
+  nothing new is stored). Home, log-in, sign-up and Plans stay in English. The child page now says Secure / Practising.
 
 ## Known problems
 - All 14 subjects exist as lessons (first pass from the content drafts, 576 cards). Nature & Seasons and People Who Help Us start at Sprout: for a 2-year-old their Hive cells say "This one is for when you are bigger!". Lines written during the build to fill gaps in the drafts are marked `[build]` in `js/lessons/*.js` and wait for Abhi's review.
