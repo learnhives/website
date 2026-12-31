@@ -1,0 +1,30 @@
+// Sounds & Letters: questions and challenges in Hindi and Bengali (first drafts). Letter sounds and lesson words stay in English.
+export const PATTERNS = [
+  [/^Which one starts with (.+)\?$/, { hi: m => `कौन सा ${m[1]} से शुरू होता है?`, bn: m => `কোনটা ${m[1]} দিয়ে শুরু হয়?` }],
+  [/^Which one ends with (.+)\?$/, { hi: m => `कौन सा ${m[1]} पर ख़त्म होता है?`, bn: m => `কোনটা ${m[1]} দিয়ে শেষ হয়?` }],
+  [/^Which one rhymes with (.+)\?$/, { hi: m => `किसकी तुक ${m[1]} से मिलती है?`, bn: m => `কোনটার সঙ্গে ${m[1]}-এর মিল আছে?` }],
+  [/^(\w(?:-\w)+) Tap the picture!$/, { hi: m => `${m[1]} तस्वीर पर टैप करो!`, bn: m => `${m[1]} ছবিতে ট্যাপ করো!` }],
+  [/^(.+)! Who says (.+)\?$/, { hi: m => `${m[1]}! ${m[2]} कौन बोलता है?`, bn: m => `${m[1]}! ${m[2]} কে বলে?` }],
+  [/^I spy something that starts with (.+)!$/, { hi: m => `मुझे कुछ दिख रहा है जो ${m[1]} से शुरू होता है!`, bn: m => `আমি এমন কিছু দেখছি যা ${m[1]} দিয়ে শুরু হয়!` }],
+  [/^Find something at home that starts with (.+)!$/, { hi: m => `घर में कुछ ऐसा ढूँढो जो ${m[1]} से शुरू होता है!`, bn: m => `বাড়িতে এমন কিছু খোঁজো যা ${m[1]} দিয়ে শুরু হয়!` }],
+  [/^Find something that starts with (.+)!$/, { hi: m => `कुछ ऐसा ढूँढो जो ${m[1]} से शुरू होता है!`, bn: m => `এমন কিছু খোঁজো যা ${m[1]} দিয়ে শুরু হয়!` }],
+  [/^Read this word to your grown-up: (.+)!$/, { hi: m => `यह शब्द अपने बड़ों को पढ़कर सुनाओ: ${m[1]}!`, bn: m => `এই শব্দটা বড়দের পড়ে শোনাও: ${m[1]}!` }],
+];
+export const ROWS = [
+  ['Where is the train?', 'train कहाँ है?', 'train কোথায়?'],
+  ['Which one is loud? Boom!', 'कौन सा ज़ोर से बजता है? Boom!', 'কোনটা জোরে বাজে? Boom!'],
+  ['Who said buzz buzz?', 'buzz buzz किसने कहा?', 'buzz buzz কে বলল?'],
+  ['Here is big S. Find little s.', 'यह बड़ा S है। छोटा s ढूँढो।', 'এটা বড় S। ছোট s খুঁজে বের করো।'],
+  ['What did the parrot have?', 'तोते के पास क्या था?', 'টিয়ার কাছে কী ছিল?'],
+  ['Clap the word with me. Tap the drum for each part!', 'मेरे साथ शब्द पर ताली बजाओ। हर हिस्से पर ढोल पर टैप करो!', 'আমার সঙ্গে শব্দটার তালে হাততালি দাও। প্রতিটা ভাগে ঢোলে ট্যাপ করো!'],
+  ['Who was in the nest?', 'घोंसले में कौन था?', 'বাসায় কে ছিল?'],
+  ['What was in the pot?', 'बर्तन में क्या था?', 'পাত্রে কী ছিল?'],
+  ['What did they look at?', 'उन्होंने क्या देखा?', 'তারা কী দেখল?'],
+  ['Where did they sit?', 'वे कहाँ बैठे?', 'তারা কোথায় বসল?'],
+  ['Who did the hen meet?', 'मुर्गी किससे मिली?', 'মুরগি কার সঙ্গে দেখা করল?'],
+  ['Read the word. Tap the picture.', 'शब्द पढ़ो। तस्वीर पर टैप करो।', 'শব্দটা পড়ো। ছবিতে ট্যাপ করো।'],
+  ['Where did the chick sit?', 'चूज़ा कहाँ बैठा?', 'ছানাটা কোথায় বসল?'],
+  ['Where did they have lunch?', 'उन्होंने दोपहर का खाना कहाँ खाया?', 'তারা দুপুরের খাবার কোথায় খেল?'],
+  ['Who sat in the boat?', 'नाव में कौन बैठा?', 'নৌকায় কে বসল?'],
+  ['Listen! What can you hear at home?', 'सुनो! घर में क्या-क्या सुनाई देता है?', 'শোনো! বাড়িতে কী কী শুনতে পাও?'],
+];

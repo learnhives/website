@@ -61,7 +61,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
   show in Hindi or Bengali when that is the child's helper language (`js/parent-i18n.js`, lines in `js/i18n/parent.js`; first drafts, Abhi reviews;
   nothing new is stored). Home, log-in, sign-up and Plans stay in English.
   Buzz's subject lines (welcome, intro, celebration, goodbye) are drafted in Hindi and Bengali too (`js/lessons/lines-hi-bn.js`);
-  questions and tap chips inside lessons are still English only. All Hindi and Bengali drafts are listed for Abhi in the project files
+  questions and take-home challenges inside lessons are drafted for all 14 subjects (`js/lessons/i18n/<subject>.js`, loaded only
+  when the helper language is not English; the lesson word stays English inside the sentence); tap chips and stories are still English only. All Hindi and Bengali drafts are listed for Abhi in the project files
   (`content/hindi-bengali-drafts-for-review.md`). The child page now says Secure / Practising.
 
 ## Known problems

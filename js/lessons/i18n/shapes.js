@@ -1,0 +1,31 @@
+// Shapes, Patterns & Position: questions and challenges in Hindi and Bengali (first drafts). Shape words stay in English.
+export const PATTERNS = [
+  [/^How many (sides|corners) does an? (\w+) have\?$/, { hi: m => `${m[2]} में कितने ${m[1] === 'sides' ? 'sides (भुजाएँ)' : 'corners (कोने)'} होते हैं?`, bn: m => `${m[2]}-এর কয়টা ${m[1] === 'sides' ? 'sides (বাহু)' : 'corners (কোণ)'} আছে?` }],
+  [/^Which shape has (\w+) sides\?$/, { hi: m => `किस shape में ${m[1]} sides होते हैं?`, bn: m => `কোন shape-এর ${m[1]}-টা sides আছে?` }],
+  [/^Where is the bee\? Find the bee (\w+) the pot\.$/, { hi: m => `bee कहाँ है? pot के ${m[1]} वाली bee ढूँढो।`, bn: m => `bee কোথায়? pot-এর ${m[1]} থাকা bee খুঁজে বের করো।` }],
+];
+export const ROWS = [
+  ['Which is round?', 'कौन सा round (गोल) है?', 'কোনটা round (গোল)?'],
+  ['Which is big?', 'कौन सा big (बड़ा) है?', 'কোনটা big (বড়)?'],
+  ['Which ball is small?', 'कौन सी ball small (छोटी) है?', 'কোন ball-টা small (ছোট)?'],
+  ['Which is small?', 'कौन सा small (छोटा) है?', 'কোনটা small (ছোট)?'],
+  ['What shape was the window?', 'खिड़की किस shape की थी?', 'জানালাটা কোন shape-এর ছিল?'],
+  ['Which one is not a triangle?', 'इनमें से कौन सा triangle नहीं है?', 'এর মধ্যে কোনটা triangle নয়?'],
+  ['Where was Buzz?', 'Buzz कहाँ था?', 'Buzz কোথায় ছিল?'],
+  ['What did Aisha build?', 'Aisha ने क्या बनाया?', 'Aisha কী বানাল?'],
+  ['Which one can roll?', 'इनमें से कौन सा लुढ़क सकता है?', 'এর মধ্যে কোনটা গড়াতে পারে?'],
+  ['Does it roll or does it stack? Tap the group.', 'यह लुढ़कता है या एक के ऊपर एक रखा जाता है? सही समूह पर टैप करो।', 'এটা গড়ায়, না একটার ওপর একটা রাখা যায়? ঠিক দলে ট্যাপ করো।'],
+  ['Which is taller?', 'कौन सा ज़्यादा ऊँचा है?', 'কোনটা বেশি উঁচু?'],
+  ['Which is longer?', 'कौन सा ज़्यादा लंबा है?', 'কোনটা বেশি লম্বা?'],
+  ['What did Mei find?', 'Mei को क्या मिला?', 'Mei কী খুঁজে পেল?'],
+  ['What shape are the cells?', 'छत्ते के खाने किस shape के हैं?', 'মৌচাকের ঘরগুলো কোন shape-এর?'],
+  ['Which picture is symmetrical?', 'कौन सी तस्वीर दोनों तरफ़ से एक जैसी (symmetrical) है?', 'কোন ছবিটা দুই পাশে একরকম (symmetrical)?'],
+  ['Which hand is the right hand?', 'कौन सा हाथ right hand (दायाँ) है?', 'কোন হাতটা right hand (ডান)?'],
+  ['Which duck is third?', 'कौन सी duck third (तीसरी) है?', 'কোন duck-টা third (তৃতীয়)?'],
+  ['Which is heavier?', 'कौन सा ज़्यादा भारी है?', 'কোনটা বেশি ভারী?'],
+  ['Smallest to biggest. Tap the smallest first.', 'सबसे छोटे से सबसे बड़े तक। पहले सबसे छोटे पर टैप करो।', 'সবচেয়ে ছোট থেকে সবচেয়ে বড়। আগে সবচেয়ে ছোটটায় ট্যাপ করো।'],
+  ['Find something round at home!', 'घर में कोई गोल चीज़ ढूँढो!', 'বাড়িতে গোল কিছু খোঁজো!'],
+  ['Make a pattern with spoons and forks!', 'चम्मचों और काँटों से एक पैटर्न बनाओ!', 'চামচ আর কাঁটাচামচ দিয়ে একটা নকশা বানাও!'],
+  ['Build a tower with cubes or boxes. How tall can it go?', 'cubes या डिब्बों से एक मीनार बनाओ। यह कितनी ऊँची बन सकती है?', 'cube বা বাক্স দিয়ে একটা টাওয়ার বানাও। কত উঁচু হতে পারে?'],
+  ['Find three things and line them up from shortest to longest!', 'तीन चीज़ें ढूँढो और उन्हें सबसे छोटी से सबसे लंबी तक लगाओ!', 'তিনটে জিনিস খোঁজো আর সবচেয়ে ছোট থেকে সবচেয়ে লম্বা করে সাজাও!'],
+];

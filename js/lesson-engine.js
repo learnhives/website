@@ -100,6 +100,11 @@ export function startLesson(config) {
     const t = HELPER !== 'en' ? config.getLineIn?.(name, currentStage, HELPER) : ''; return t ? { text: t, lang: HELPER, fallback: en, en } : { text: en, lang: 'en', en }; };
   /** Show a helper-language line in an element (right font and reading direction). */
   function showHelper(el, text) { if (!el) return; el.textContent = text; applyLang(el, HELPER); }
+  // Lines inside the lesson (questions, challenges, chips) in the helper language: js/lessons/i18n/<subject>.js,
+  // loaded only when the helper language is not English. L(line) gives { en, <lang> } when there is a draft, else the line.
+  let lessonLoc = null;
+  if (HELPER !== 'en') import('./lessons/i18n/index.js').then(m => m.loadLessonLines(config.lessonKey, HELPER)).then(f => { lessonLoc = f; }).catch(() => {});
+  const L = (x) => { if (typeof x !== 'string' || !lessonLoc) return x; const t = lessonLoc(x); return t ? { en: x, [HELPER]: t } : x; };
   /** Speak lesson content (English) at this stage's pace. */
   function speakContent(text, opts = {}) { return say({ text, lang: 'en' }, { stage: currentStage, ...opts }); }
 
@@ -312,6 +317,7 @@ export function startLesson(config) {
     // The rubric's number of choices per stage (2 / 3 / 3 / 4) is enforced here, whatever the lesson supplies.
     const max = CHOICES[currentStage] || 4;
     quizSet = config.buildQuiz(currentKey, currentStage).map(q => {
+      q = { ...q, question: L(q.question) };
       if (!Array.isArray(q.options) || q.options.length <= max) return q;
       let wrongLeft = max - 1;
       return { ...q, options: q.options.filter(o => o.c || wrongLeft-- > 0) };
@@ -656,6 +662,7 @@ export function startLesson(config) {
   function showStoryQuestion(q = null, then = null) {
     q = q || config.getStoryQuestion?.(currentKey, currentStage);
     if (!q || !Array.isArray(q.options) || q.options.length < 2) return false;
+    q = { ...q, question: L(q.question) };
     document.getElementById('storyQuestion')?.remove();
     const box = document.createElement('div'); box.id = 'storyQuestion'; box.className = 'story-q';
     const qLang = pickedLang(q.question, HELPER), qText = pick(q.question, qLang);
@@ -1046,14 +1053,15 @@ export function startLesson(config) {
       if (nextBtn) nextBtn.style.display = last ? 'none' : '';
       if (exitBtn) { exitBtn.style.display = last ? '' : 'none'; showHelper(exitBtn, _kt('backToHive')); }
       // The sitting ends with one off-screen idea ("Find something red!") when the lesson has one.
-      const challenge = last && !capped ? config.getChallenge?.(currentKey, currentStage) : '';
+      const challengeEn = last && !capped ? config.getChallenge?.(currentKey, currentStage) : '';
+      const challengeL = L(challengeEn), chLang = pickedLang(challengeL, HELPER), challenge = pick(challengeL, chLang);
       document.getElementById('kidChallenge')?.remove();
       if (challenge) {
-        const c = document.createElement('p'); c.id = 'kidChallenge'; c.className = 'kid-challenge'; c.textContent = challenge;
+        const c = document.createElement('p'); c.id = 'kidChallenge'; c.className = 'kid-challenge'; c.textContent = challenge; applyLang(c, chLang);
         label.after(c);
       }
       const endPart = cheer || helperPart(l);
-      say(challenge ? [endPart, { text: challenge, lang: 'en' }] : endPart, { stage: currentStage });
+      say(challenge ? [endPart, { text: challenge, lang: chLang, fallback: challengeEn }] : endPart, { stage: currentStage });
       if (last) {
         if (km?.classList.contains('kw-host')) { setCalm(km, false); burst(km); }
         spawnConfetti();
@@ -1128,7 +1136,7 @@ export function startLesson(config) {
   // Otherwise these three safe lines are used.
   function kidChips() {
     const own = config.getChips?.(currentKey, currentStage);
-    if (Array.isArray(own) && own.length) return own.slice(0, 6);
+    if (Array.isArray(own) && own.length) return own.slice(0, 6).map(c => typeof c.say === 'string' ? { ...c, say: L(c.say) } : c);
     const name = cleanSpeech(document.getElementById('cardEmoji')?.dataset.speak || config.getItemDisplayName(currentKey));
     return [
       { icon: '🔊', line: kline('chipSay'), then: name },
