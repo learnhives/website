@@ -26,4 +26,10 @@ export default {
   chipSay: 'আমার সঙ্গে বলো!',
   chipCheer: 'তুমি খুব ভালো করছ। চালিয়ে যাও!',
   chipCalm: 'ধীরে ধীরে করো। আমি এখানেই আছি।',
+  nextQuestion: 'পরের প্রশ্ন →',
+  speaking: '🔊 বলছি…',
+  // labels a screen reader says (not shown)
+  aListen: 'শোনো', aListenAgain: 'আবার শোনো', aCount: 'গুনতে ট্যাপ করো', aNext: 'এগোও', aNextCard: 'পরের কার্ড', aPrevCard: 'আগের কার্ড',
+  aHive: 'মৌচাকে ফিরে যাও', aLock: 'কিড মোড থেকে বেরোতে 3 সেকেন্ড চেপে ধরুন', aBuddy: name => `${name} হ্যালো বলছে। আমাকে ট্যাপ করো!`,
+  aReady: 'তৈরি', aTakeOut: 'একটা বের করো', aAddOne: 'একটা যোগ করো', aLookAgain: 'আবার দেখো', aDrum: 'ঢোলে ট্যাপ করো', aDone: 'হয়ে গেছে',
 };

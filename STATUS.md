@@ -76,7 +76,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Lesson Kid Mode shows the child's chosen buddy in the corner (Buzz when no buddy is chosen). Hindi and Bengali lines are first drafts (Abhi reviews).
 - Lesson questions, tap chips and stories have Hindi and Bengali first drafts (1 Jan 2027); none is checked by a native speaker yet.
 - Rubric check of all 14 subjects (1 Jan 2027, `docs/pedagogy-rubric.md`): stories, tap chips and card labels now fit the stage limits; no banned word, no American spelling, Buzz lines are two sentences or fewer. Kept on purpose, for Abhi to confirm: rhyme and story titles on Seedling and Sprout cards are longer than 1 to 2 words ("Twinkle, Twinkle, Little Star", "The Lost Sock"), the Sprout card "in, on, under" has three words, and a bear, a fox and a snake appear as words below Blossom (a rhyme, a colour and a playdough shape), not as fierce animals.
-- Known small gap: the "Next Question" button label is still English in Hindi and Bengali.
+- Kid Mode buttons and screen-reader labels in lessons are in the helper language too (1 Jan 2027). Take-one-out and add-one buttons made after a task starts keep an English screen-reader label.
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi

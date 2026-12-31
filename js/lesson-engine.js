@@ -284,6 +284,7 @@ export function startLesson(config) {
     // Wire any in-back speaker button (e.g. numbers card back) — reads its `data-speak` text aloud.
     // stopPropagation so tapping it doesn't flip the card. Shared by parent view + Kid Mode.
     const backSpeak = backText.querySelector('.card-back-speak');
+    if (HELPER !== 'en') backSpeak?.setAttribute('aria-label', _kt('aListen'));
     if (backSpeak) {
       backSpeak.addEventListener('click', e => {
         e.stopPropagation();
@@ -358,10 +359,14 @@ export function startLesson(config) {
     optEl.classList.toggle('is-task', !!TASKS[q.type]);
     optEl.dataset.task = TASKS[q.type] ? q.type : '';
     if (q.type === 'count') { renderCountTask(q, optEl); speakQuestion(q, qText, qLang); return; }
-    if (TASKS[q.type]) { TASKS[q.type](q, optEl, taskApi()); speakQuestion(q, qText, qLang); return; }
+    if (TASKS[q.type]) { TASKS[q.type](q, optEl, taskApi()); taskLabels(optEl); speakQuestion(q, qText, qLang); return; }
     renderChoices(q.options, optEl);
     speakQuestion(q, qText, qLang);
   }
+
+  // What a screen reader says for the buttons of a task, in the helper language.
+  const TASK_ARIA = { 'Ready': 'aReady', 'Take one out': 'aTakeOut', 'Add one': 'aAddOne', 'Look again': 'aLookAgain', 'Tap the drum': 'aDrum', 'Done': 'aDone' };
+  function taskLabels(host) { if (HELPER === 'en') return; host.querySelectorAll('button[aria-label]').forEach(b => { const k = TASK_ARIA[b.getAttribute('aria-label')]; if (k) b.setAttribute('aria-label', _kt(k)); }); }
 
   // Picture / numeral choices. Used by plain choice questions and by tasks that end in a choice (flash).
   function renderChoices(options, host, onDone) {
@@ -382,7 +387,7 @@ export function startLesson(config) {
       if (ph) b.dataset.revealLang = HELPER;
       if (KID.active && heard && !quizSet[currentQuestion]?.read) {
         const sp = document.createElement('span');
-        sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Listen'); sp.textContent = '🔊';
+        sp.className = 'opt-say'; sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', _kt('aListen')); sp.textContent = '🔊';
         sp.addEventListener('click', e => { e.stopPropagation(); if (opt.sayParts) say(opt.sayParts, { stage: currentStage }); else if (ph) say(ph, { stage: currentStage }); else speakContent(heard); });
         b.appendChild(sp);
       }
@@ -451,7 +456,7 @@ export function startLesson(config) {
     if (q.read) { KID.readParts = parts; return; }
     const qEl = document.getElementById('quizQuestion');
     const again = document.createElement('button');
-    again.type = 'button'; again.className = 'q-say'; again.setAttribute('aria-label', 'Listen again'); again.textContent = '🔊';
+    again.type = 'button'; again.className = 'q-say'; again.setAttribute('aria-label', _kt('aListenAgain')); again.textContent = '🔊';
     again.addEventListener('click', () => say(parts, { stage: currentStage }));
     qEl.appendChild(again);
     setTimeout(() => { if (KID.step === 'quiz') say(parts, { stage: currentStage }); }, 400);
@@ -472,7 +477,7 @@ export function startLesson(config) {
     for (let i = 0; i < n; i++) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'count-obj'; b.innerHTML = q.item || '🍯';
-      b.setAttribute('aria-label', 'Tap to count');
+      b.setAttribute('aria-label', _kt('aCount'));
       b.addEventListener('click', () => {
         if (b.classList.contains('counted')) return;
         k++; b.classList.add('counted'); b.dataset.n = String(k);
@@ -624,7 +629,7 @@ export function startLesson(config) {
     const spans = storySentences();
     const btn = document.getElementById('listenBtn');
     const label = () => KID.active ? _kt('listenAgain') : t('listenBtn');
-    if (btn) { btn.classList.add('speaking'); btn.textContent = t('listenSpeaking'); }
+    if (btn) { btn.classList.add('speaking'); btn.textContent = KID.active ? _kt('speaking') : t('listenSpeaking'); }
     // One picture per sentence when the lesson has them (config.getStoryPictures); else the story's one picture stays.
     const pics = config.getStoryPictures?.(currentKey, currentStage) || null;
     const ill = document.getElementById('storyIllustration');
@@ -1264,7 +1269,7 @@ export function startLesson(config) {
     if (!front) return;
     const btn = document.createElement('button');
     btn.id = 'kidCardSpeaker';
-    btn.setAttribute('aria-label', 'Listen');
+    btn.setAttribute('aria-label', _kt('aListen'));
     btn.innerHTML = '🔊';
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -2107,6 +2112,12 @@ export function startLesson(config) {
       <div id="kidBuzz" role="button" tabindex="0" aria-label="Buzz says hi — tap me!"></div>
     `;
     document.body.appendChild(km);
+    // Kid Mode labels in the helper language (the button text and what a screen reader says).
+    if (HELPER !== 'en') {
+      const nq = document.getElementById('nextQBtn'); if (nq) { nq.textContent = _kt('nextQuestion'); applyLang(nq, HELPER); }
+      for (const [id, key] of [['kidLockBtn', 'aLock'], ['kidHiveBtn', 'aHive'], ['kidNextItemBtn', 'aNext'], ['kidBackBtn', 'aPrevCard'], ['kidFwdBtn', 'aNextCard']]) document.getElementById(id)?.setAttribute('aria-label', _kt(key));
+      document.getElementById('kidBuzz')?.setAttribute('aria-label', _kt('aBuddy', 'Buzz'));
+    }
 
     // ── Buzz — front-facing bee SVG ──
     document.getElementById('kidBuzz').innerHTML =
@@ -2209,7 +2220,7 @@ export function startLesson(config) {
     if (PREFS.buddy) {
       const corner = document.getElementById('kidBuzz'), name = buddyByName(PREFS.buddy);
       corner.innerHTML = buddySVG(name); corner.classList.add('kw-buddy', 'is-buddy');
-      corner.setAttribute('aria-label', name + ' says hi. Tap me!');
+      corner.setAttribute('aria-label', _kt('aBuddy', name));
     }
     const _buzz = document.getElementById('kidBuzz');
     _buzz.addEventListener('click', kidBuzzTap);

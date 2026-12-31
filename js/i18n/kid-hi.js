@@ -26,4 +26,10 @@ export default {
   chipSay: 'मेरे साथ बोलो!',
   chipCheer: 'बहुत बढ़िया! ऐसे ही करते रहो!',
   chipCalm: 'आराम से करो। मैं यहीं हूँ।',
+  nextQuestion: 'अगला सवाल →',
+  speaking: '🔊 बोल रहा हूँ…',
+  // labels a screen reader says (not shown)
+  aListen: 'सुनो', aListenAgain: 'फिर से सुनो', aCount: 'गिनने के लिए टैप करो', aNext: 'आगे', aNextCard: 'अगला कार्ड', aPrevCard: 'पिछला कार्ड',
+  aHive: 'छत्ते पर वापस', aLock: 'किड मोड से बाहर जाने के लिए 3 सेकंड दबाकर रखें', aBuddy: name => `${name} नमस्ते कह रहा है। मुझे टैप करो!`,
+  aReady: 'तैयार', aTakeOut: 'एक निकालो', aAddOne: 'एक जोड़ो', aLookAgain: 'फिर से देखो', aDrum: 'ढोल पर टैप करो', aDone: 'हो गया',
 };

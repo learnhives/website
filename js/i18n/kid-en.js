@@ -27,4 +27,10 @@ export default {
   chipSay: 'Say it with me!',
   chipCheer: 'You are doing great. Keep going!',
   chipCalm: "Take your time. I'm right here.",
+  nextQuestion: 'Next question →',
+  speaking: '🔊 Speaking…',
+  // labels a screen reader says (not shown)
+  aListen: 'Listen', aListenAgain: 'Listen again', aCount: 'Tap to count', aNext: 'Next', aNextCard: 'Next card', aPrevCard: 'Previous card',
+  aHive: 'Back to the Hive', aLock: 'Hold 3 seconds to exit kid mode', aBuddy: name => `${name} says hi. Tap me!`,
+  aReady: 'Ready', aTakeOut: 'Take one out', aAddOne: 'Add one', aLookAgain: 'Look again', aDrum: 'Tap the drum', aDone: 'Done',
 };
