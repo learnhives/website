@@ -105,7 +105,7 @@ const blossom = {
   items: [
     bv('abra', 'An abra crosses the creek.', [find('Which goes on water?', pics(['abra', 'metro', 'taxi']))], 0),
     bv('auto-rickshaw', 'An auto has three wheels.', [howMany('How many wheels does an auto-rickshaw have?', `<span class="kit-qpic">${P('auto-rickshaw')}</span>`, [3, 2, 4])], 1),
-    bv('metro', 'The metro is a fast train.', undefined, 2),
+    bv('metro', 'The metro: a fast train.', undefined, 2),
     bv('tram', 'A tram runs on rails.', undefined, 0),
     bv('hot-air balloon', 'Hot air lifts the balloon.', undefined, 1),
     bv('rocket', 'Rockets go to space.', [find('Which goes to space?', pics(['rocket', 'aeroplane', 'helicopter']))], 2),
@@ -119,7 +119,7 @@ const blossom = {
     safe('green-red-man', 'green man', 'Green man means walk.', row(man('red'), man('green')), 'Red man means wait. Green man means walk.',
       [find('Which one means walk?', [named(man('green'), 'the green man', true), named(man('red'), 'the red man')]),
         find('Which one means wait?', [named(man('red'), 'the red man', true), named(man('green'), 'the green man')])]),
-    safe('seatbelt-helmet', 'helmet', 'Seatbelt and helmet keep us safe.', row(P('seat'), P('helmet')), 'A seatbelt holds you safely.',
+    safe('seatbelt-helmet', 'helmet', 'Seatbelt and helmet, stay safe!', row(P('seat'), P('helmet')), 'A seatbelt holds you safely.',
       [find('What do we wear on a bike?', pics(['helmet', 'sunhat', 'coat']))]),
   ],
   stories: [

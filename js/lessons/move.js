@@ -31,7 +31,7 @@ const ROWS = {
     ['star-body', 'Star', 'Star', M('star-body'), 'Make a star with your body!', 'Now a tiny star!'],
   ],
   blossom: [
-    ['hop-five', 'hop', 'Hop five times on one foot.', M('hop-one-foot'), 'Hop five times on one foot. Then the other!', 'Hop to the door and back!'],
+    ['hop-five', 'hop', 'Five hops on one foot.', M('hop-one-foot'), 'Hop five times on one foot. Then the other!', 'Hop to the door and back!'],
     ['tree-pose', 'tree', 'Tree pose: grow tall.', M('tree-pose'), "Stand on one leg, hands together up high. You're a tree!", 'Sway like a tree in the wind!'],
     ['mountain-pose', 'mountain', 'Mountain pose: stand strong.', M('mountain-pose'), 'Stand tall and still like a mountain.', 'Can you hold it longer?'],
     ['cat-pose', 'cat', 'Cat pose: round your back.', M('cat-pose'), 'On hands and knees, round your back like a cat!', 'Meow softly!'],

@@ -97,7 +97,7 @@ const sprout = {
     { after: 'rectangle', pic: P('window'), text: '{buddy} looks out of the square window. {buddy} sees a round sun. There is a tree shaped like a triangle. What a lot of shapes!',
       question: { question: 'What shape was the window?', options: shapes(['square', 'circle', 'triangle']) },
       challenge: 'Make a pattern with spoons and forks!', grownUp: 'Play "Where is teddy?" Hide a toy in, on or under things and ask your child to say where.' },
-    { after: 'pattern', pic: scene('under'), text: 'Buzz is playing hide and seek. Is Buzz in the pot? No! Buzz is under the pot! Peekaboo, Buzz!',
+    { after: 'pattern', pic: scene('under'), text: 'Buzz is playing hide and seek. Is Buzz in the pot? No, Buzz is under the pot! Peekaboo, Buzz!',
       question: { question: 'Where was Buzz?', options: [W('under', 'under the pot', true), W('in', 'in the pot'), W('on', 'on the pot')] },
       challenge: 'Make a pattern with spoons and forks!' },
   ],
@@ -148,7 +148,7 @@ const blossom = {
     { after: 'cube', pic: P('tower'), text: 'Aisha builds a tower. She uses cubes and a cylinder. The tower gets taller and taller. Wobble, wobble! She puts the biggest cube at the bottom. Now the tower stands tall and strong.',
       question: { question: 'What did Aisha build?', options: things(['tower', 'ball', 'door']) },   // [build] picture question in place of the draft's predict question
       challenge: 'Build a tower with cubes or boxes. How tall can it go?', grownUp: 'Go on a shape search: find a sphere, a cube and a cylinder in the kitchen.' },
-    { after: 'taller-shorter', pic: scene('between'), text: 'Buzz hides from {buddy}. Is Buzz behind the tree? No. Is Buzz in front of the flower? No. Buzz is between two pots! {buddy} laughs. "Found you!"',
+    { after: 'taller-shorter', pic: scene('between'), text: 'Buzz hides from {buddy}. Is Buzz behind the tree? No! Is Buzz in front of the flower? No! Buzz is between two pots, and {buddy} laughs.',
       question: { question: 'Where was Buzz?', options: [W('between', 'between the pots', true), W('behind', 'behind the pot'), W('front', 'in front of the pot')] },
       challenge: 'Build a tower with cubes or boxes. How tall can it go?' },
   ],

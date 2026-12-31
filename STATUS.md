@@ -75,7 +75,8 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Progress and settings sync to the account (`js/cloud.js`) once the new Supabase project (Mumbai) has its tables and keys; untested against the real project (only against a pretend database); the pages now point at the new project (14 Dec), but real sign up / log in only work once `supabase/schema.sql` is run and the redirect URL is set (use Explore until then).
 - Lesson Kid Mode shows the child's chosen buddy in the corner (Buzz when no buddy is chosen). Hindi and Bengali lines are first drafts (Abhi reviews).
 - Lesson questions, tap chips and stories have Hindi and Bengali first drafts (1 Jan 2027); none is checked by a native speaker yet.
-- Seedling stories are longer than the rubric's 3 sentences (content pass in January).
+- Rubric check of all 14 subjects (1 Jan 2027, `docs/pedagogy-rubric.md`): stories, tap chips and card labels now fit the stage limits; no banned word, no American spelling, Buzz lines are two sentences or fewer. Kept on purpose, for Abhi to confirm: rhyme and story titles on Seedling and Sprout cards are longer than 1 to 2 words ("Twinkle, Twinkle, Little Star", "The Lost Sock"), the Sprout card "in, on, under" has three words, and a bear, a fox and a snake appear as words below Blossom (a rhyme, a colour and a playdough shape), not as fierce animals.
+- Known small gap: the "Next Question" button label is still English in Hindi and Bengali.
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
 
 ## Waiting on Abhi

@@ -51,7 +51,7 @@ const part = (p, quiz, i = 0, meet = null) => ({ key: p, word: p, pic: partPic(p
 const sense = (p, ok = false) => named(P(B[p][2], p), p, ok);      // eyes, nose, mouth, ears, hands as picture choices
 
 // ── SEEDLING ──
-const HEAD = 'Head, shoulders, knees and toes, knees and toes. Head, shoulders, knees and toes, knees and toes. And eyes and ears and mouth and nose. Head, shoulders, knees and toes, knees and toes!';
+const HEAD = 'Head, shoulders, knees and toes, knees and toes. And eyes and ears and mouth and nose. Head, shoulders, knees and toes, knees and toes!';
 const seedling = {
   items: [
     part('eyes', [find('What do we see with?', [sense('eyes', true), sense('hands')]), act('Blink, blink!', P('see', 'eyes'))], 0),

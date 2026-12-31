@@ -42,7 +42,7 @@ const RHYME = {
   row: 'Row, row, row your boat, gently down the stream. Merrily, merrily, merrily, merrily, life is but a dream.',
   incy: 'Incy Wincy Spider climbed up the water spout. Down came the rain and washed the spider out. Out came the sunshine and dried up all the rain, and Incy Wincy Spider climbed up the spout again.',
   pat: "Pat-a-cake, pat-a-cake, baker's man, bake me a cake as fast as you can. Pat it and roll it and mark it with a B, and put it in the oven for baby and me.",
-  head: 'Head, shoulders, knees and toes, knees and toes. Head, shoulders, knees and toes, knees and toes. And eyes and ears and mouth and nose. Head, shoulders, knees and toes, knees and toes!',
+  head: 'Head, shoulders, knees and toes, knees and toes. And eyes and ears and mouth and nose. Head, shoulders, knees and toes, knees and toes!',
   baa: 'Baa, baa, black sheep, have you any wool? Yes, sir, yes, sir, three bags full! One for the farmer, one for the friend, and one for the little one who lives at the end.',
   hickory: 'Hickory, dickory, dock. The mouse ran up the clock. The clock struck one, the mouse ran down. Hickory, dickory, dock.',
   diddle: 'Hey diddle diddle, the cat and the fiddle, the cow jumped over the moon. The little dog laughed to see such fun, and the dish ran away with the spoon.',
@@ -75,10 +75,10 @@ const seedling = {
         { type: 'move', question: 'Touch your head. Now touch your toes! Tap the tick when you have done it.', image: P('body') }] },   // move [build]: the draft's head and toes pictures are not drawn
   ],
   stories: [
-    { after: 'incy', pic: P('boat'), text: '{buddy} sits in a little boat. Row, row, row! {buddy} looks up. A star is in the sky!',   // [build]
+    { after: 'incy', pic: P('boat'), text: '{buddy} sits in a little boat. Row, row, row! {buddy} looks up at a star in the sky!',   // [build]
       question: { question: 'What was in the sky?', options: pics(['star', 'drum']) },
       challenge: 'Sing Twinkle Twinkle at bedtime!', grownUp: 'Sing the same few rhymes every day. Pause before the last word and let your child fill it in.' },
-    { after: 'head-shoulders', pic: P('drum'), text: 'Buzz taps a drum. Boom, boom! {buddy} rings a bell. Ding, ding!',   // [build]
+    { after: 'head-shoulders', pic: P('drum'), text: 'Buzz taps a drum: boom, boom! {buddy} rings a bell: ding, ding!',   // [build]
       question: { question: 'Which one goes boom?', options: pics(['drum', 'bell']) }, challenge: 'Sing Twinkle Twinkle at bedtime!' },
   ],
 };
@@ -135,7 +135,7 @@ const blossom = {
     { key: 'long-short', tab: 'long, short', word: 'Long sound, short sound.', pic: LONGSHORT, find: false, meet: 'Long sound, short sound. Laaa. La.',
       chips: bChips('Long and short', 'Some sounds go on and on. Some stop quickly.', 'Sing a long sound. Now a short one!'),   // [build]
       quiz: [howMany('Listen: tap, tap, taaap. How many taps?', LONGSHORT, [3, 2, 4])] },
-    { key: 'high-low', tab: 'high, low', word: 'High like a bird, low like a bear.', pic: row(P('bird'), P('bear')), find: false, meet: 'High like a bird, low like a bear.',
+    { key: 'high-low', tab: 'high, low', word: 'High bird, low bear', pic: row(P('bird'), P('bear')), find: false, meet: 'High like a bird, low like a bear.',
       chips: bChips('High and low', 'Small birds sing high. Big bears growl low.', 'Sing high! Now sing low.'),   // [build]
       quiz: [find('Tweet, tweet! Is this high or low?', [named(P('bird'), 'high', true), named(P('bear'), 'low')])] },
     inst('tabla', 'Tabla: two drums you tap.', 'The tabla is played in India.', [find('Which one do you tap?', pics(['tabla', 'flute', 'violin']))]),   // [build]

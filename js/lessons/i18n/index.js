@@ -21,6 +21,8 @@ export async function loadLessonLines(subject, lang) {
   const loc = (en) => {
     if (typeof en !== 'string') return '';
     const text = en.trim(); if (map.has(text)) return map.get(text);
+    // Rows are written with the buddy Biscuit; a child with another buddy hears the same line with that buddy's name.
+    for (const b of ['Mittens', 'Clover', 'Puddles', 'Bamboo', 'Coco']) { if (!text.includes(b)) continue; const k = text.split(b).join('Biscuit'); if (map.has(k)) return map.get(k).split('Biscuit').join(b); }
     for (const [re, make] of [...own, ...PATTERNS]) { const m = text.match(re); if (m) return make[lang]?.(m, loc) || ''; }
     return '';
   };

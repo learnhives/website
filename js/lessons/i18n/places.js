@@ -121,7 +121,7 @@ export const ROWS = [
   ["We stop at the kerb before we cross.", "सड़क पार करने से पहले हम किनारे पर रुकते हैं।", "রাস্তা পার হওয়ার আগে আমরা ধারে থামি।"],
   ["Green man means walk.", "green man का मतलब है चलो।", "green man মানে চলো।"],
   ["Red man means wait. Green man means walk.", "red man का मतलब है रुको। green man का मतलब है चलो।", "red man মানে দাঁড়াও। green man মানে চলো।"],
-  ["Seatbelt and helmet keep us safe.", "seatbelt और helmet हमें सुरक्षित रखते हैं।", "seatbelt আর helmet আমাদের নিরাপদ রাখে।"],
+  ["Seatbelt and helmet, stay safe!", "seatbelt और helmet हमें सुरक्षित रखते हैं।", "seatbelt আর helmet আমাদের নিরাপদ রাখে।"],
   ["A seatbelt holds you safely.", "seatbelt तुम्हें सुरक्षित थामे रखती है।", "seatbelt তোমাকে নিরাপদে ধরে রাখে।"],
   ["We play on the swings at the park.", "park में हम झूलों पर खेलते हैं।", "park-এ আমরা দোলনায় খেলি।"],
   ["Is there a park near your home?", "क्या तुम्हारे घर के पास कोई park है?", "তোমার বাড়ির কাছে কি park আছে?"],

@@ -81,7 +81,7 @@ const sprout = {
       quiz: [find('Two friends want the swing. What can they do?', [sc('turns', true), sc('tower'), sc('spill')])] },   // wrong choices [build]
   ],
   stories: [
-    { after: 'scared', pic: P('tower'), text: 'Mia builds a tall tower. Crash! It falls down. Mia feels sad, then takes a big breath. "Let\'s build it again!"',
+    { after: 'scared', pic: P('tower'), text: 'Mia builds a tall tower. Crash, it falls down! Mia feels sad, then takes a big breath. "Let\'s build it again!"',
       question: { question: 'How did Mia feel?', options: faces(['sad', 'excited', 'sleepy']) },
       challenge: 'Play a game where you take turns!', grownUp: 'When your child is upset, name it ("You feel angry") before solving it. Then try a big breath together.' },
     { after: 'taking-turns', pic: P('turns'), text: 'Ali and Sara both want the red car. "My turn first," says Ali. "Then your turn," he says to Sara. They both smile and play.',
@@ -143,7 +143,7 @@ const bloom = {
       [{ question: 'A friend looks worried. What could you do?', options: says(['Ask: are you OK?', 'Laugh', 'Ignore', 'Run away']) }]),
     social('empathy', 'how would you feel?', 'How would you feel if that was you?', P('tower'), 'Say: "Are you OK?"',
       [find('The tower fell down. How might your friend feel?', faces(['sad', 'proud', 'excited', 'sleepy']), { image: `<span class="kit-qpic">${P('tower')}</span>` })]),   // [build]
-    social('calm-plan', 'calm plan', 'Stop. Breathe. Then think.', P('breath'), 'Say: "Stop. Breathe. Think."',
+    social('calm-plan', 'calm plan', 'Stop, breathe, then think.', P('breath'), 'Say: "Stop, breathe, think."',
       [{ question: 'Calm plan: what comes first?', options: says(['Stop', 'Think', 'Breathe']) },
         { type: 'order', question: 'Make the calm plan. Tap the words in order.', items: ['Stop', 'Breathe', 'Think'].map(w => ({ e: wordTile(w), l: w })) }]),
     social('ask-help', 'asking for help', "It's OK to ask for help.", nopic('Asking for help'), 'Say: "Can you help me, please?"',

@@ -201,7 +201,7 @@ const bloom = {
     wd('fish', 'A fish can swim fast.', ['f', 'i', 'sh'], 'Fish breathe under water.', W1, [read('a fish in a dish', ['fish', 'ship', 'chick', 'shell'])]),
     wd('shell', 'I hold a shell.', ['sh', 'e', 'll'], 'Some sea animals live in shells.', W1),
     wd('chin', 'Point to your chin.', ['ch', 'i', 'n'], 'Your chin is under your mouth.', W1),
-    wd('lunch', 'We eat lunch in the middle of the day.', ['l', 'u', 'n', 'ch'], 'Lunch gives us energy to play.', W1),
+    wd('lunch', 'We eat lunch at midday.', ['l', 'u', 'n', 'ch'], 'Lunch gives us energy to play.', W1),
     wd('bath', 'The bath has bubbles.', ['b', 'a', 'th'], 'Warm water and soap get us clean.', W1),
     wd('sock', 'Put a sock on your foot.', ['s', 'o', 'ck'], 'Socks keep our feet warm.', W1, [read('a sock on a rock', ['sock', 'ring', 'fish', 'ship'])]),
     wd('wing', 'A bird has a wing.', ['w', 'i', 'ng'], 'Most birds have two wings.', W1),

@@ -55,7 +55,7 @@ const seedling = {
     { after: 'mango', pic: row(P('apple'), P('banana'), P('mango')), text: 'Apple, banana, mango too, yummy fruit for me and you!',
       question: { question: 'Where is the apple?', options: pics(['apple', 'mango']) },
       challenge: 'Find a fruit in your kitchen!', grownUp: 'Name foods at mealtimes and let your child touch and smell them. No pressure to eat.' },
-    { after: 'peas', pic: P('carrot'), text: '{buddy} plants a carrot seed. It grows and grows. Pull! A big orange carrot!',
+    { after: 'peas', pic: P('carrot'), text: '{buddy} plants a carrot seed. It grows and grows. Pull, a big orange carrot!',
       question: { question: 'What did {buddy} pull up?', options: pics(['carrot', 'banana']) }, challenge: 'Find a fruit in your kitchen!' },
   ],
 };

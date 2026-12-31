@@ -103,7 +103,7 @@ const sprout = {
     { after: 'camel', pic: P('hen'), text: 'Early in the morning, the rooster crows. The hen lays an egg. The cow says moo, and the sheep says baa. Good morning, farm!',
       question: { question: 'Who laid an egg?', options: pics(['hen', 'cow', 'sheep']) },
       challenge: 'Move like your favourite animal!', grownUp: 'Ask "Where does it live?" when you see animals in books: farm, water, trees or home.' },
-    { after: 'rhino', pic: P('elephant'), text: 'The elephant goes to the river. She sucks up water with her trunk. Splash! The baby elephant laughs. They play all day.',
+    { after: 'rhino', pic: P('elephant'), text: 'The elephant goes to the river. She sucks up water with her trunk, splash! The baby elephant laughs. They play all day.',
       question: { question: 'Who went to the river?', options: pics(['elephant', 'giraffe', 'monkey']) },   // [build] picture question; the draft asks "What did the elephant use?"
       challenge: 'Move like your favourite animal!' },
   ],
@@ -111,12 +111,12 @@ const sprout = {
 
 // ── BLOSSOM: wild animals, baby names, body covering ──
 const bl = (n, quiz, i, phrase) => { const [, sound, fact, , home, move, young] = A[n];
-  const word = phrase || `A baby ${n} is a ${young}.`;
+  const word = phrase || `Baby ${n}: a ${young}.`;
   return { key: n, tab: n, word, pic: P(n), meet: `${cap(n)}. ${sound}`, findQ: `Find the ${n}.`,
     chips: [['🔊', `${cap(n)}. Say it with me!`, n], ['❓', fact], ['🏠', home], ['🤸', move], ['🍼', `A baby ${n} is called a ${young}.`], ['⭐', CHEER[i % 4]]], quiz }; };
 const blossom = {
   items: [
-    bl('lion', [find('Which one lives in a pride?', pics(['lion', 'tiger', 'fox'])), { question: 'A baby lion is a…?', image: P('lion'), options: words(['cub', 'calf', 'foal']) }], 0, 'A lion lives in a pride.'),
+    bl('lion', [find('Which one lives in a pride?', pics(['lion', 'tiger', 'fox'])), { question: 'A baby lion is a…?', image: P('lion'), options: words(['cub', 'calf', 'foal']) }], 0, 'Lions live in prides.'),
     bl('tiger', [find('Which one likes to swim?', pics(['tiger', 'cheetah', 'giraffe']))], 1),
     bl('cheetah', [find('Which one is the fastest runner?', pics(['cheetah', 'bear', 'gorilla']))], 2),
     bl('leopard', undefined, 3),
