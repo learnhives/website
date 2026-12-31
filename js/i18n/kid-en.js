@@ -15,6 +15,7 @@ export default {
   buddyGood: 'You are trying so well!',
   buddyNew: "Let's learn something new!",
   soonNamed: 'This one is coming soon!',
+  laterNamed: 'This one is for when you are bigger!',
   hello: name => `Hi, ${name}!`,
   helloNoName: 'Hi!',
   pickCell: 'Pick a honeycomb!',

@@ -14,6 +14,7 @@ export default {
   buddyGood: 'খুব ভালো চেষ্টা করছ!',
   buddyNew: 'চলো নতুন কিছু শিখি!',
   soonNamed: 'এটা শিগগিরই আসছে!',
+  laterNamed: 'এটা তুমি আরও বড় হলে খেলবে!',
   hello: name => `নমস্কার, ${name}!`,
   helloNoName: 'নমস্কার!',
   pickCell: 'একটা মৌচাক বেছে নাও!',

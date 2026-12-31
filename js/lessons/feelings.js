@@ -3,7 +3,7 @@
 // Principles: every feeling is OK, no feeling is called bad · questions say "might feel" · everyday, mild situations only.
 // Seedling: happy, sad, angry, sleepy, a hug · Sprout: 8 feelings, big breath, taking turns ·
 // Blossom: more feelings and kind actions · Bloom: wider feeling words, manners, a calm plan.
-// Scenes that are not drawn yet show a plain name card. NOT BUILT YET: "feeling answers count as practice only" (parent view).
+// Scenes that are not drawn yet show a plain name card. The parent view shows this subject as "Explored", never as right or wrong (practiceOnly).
 // Lines marked [build] were written while coding to fill a gap in the draft and wait for Abhi's review.
 
 import { makeLesson, pic, nopic, opt, named, find, row, wordTile, shuffle } from './kit.js';
@@ -163,7 +163,7 @@ const bloom = {
 };
 
 export const LESSON_CONFIG = makeLesson({
-  key: 'feelings', subject: 'Feelings & Friends', icon: '😊', colour: '#FAD1DB',
+  key: 'feelings', subject: 'Feelings & Friends', icon: '😊', colour: '#FAD1DB', practiceOnly: true,
   fallbackChips: [['🤗', 'All feelings are OK.'], ['⭐', 'You are learning so much. Keep going!']],
   stages: { seedling, sprout, blossom, bloom },
 });

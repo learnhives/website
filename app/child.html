@@ -162,12 +162,20 @@
       const bar = el('div', 'p-bar'); const fill = el('i'); fill.style.width = Math.round(done.length / items.length * 100) + '%'; bar.appendChild(fill); card.appendChild(bar);
 
       // Plain rule, no score: "secure" = every question right first time on two different days; the rest is practising.
+      // Talking subjects (Feelings & Friends): there is no wrong feeling, so answers are practice only and never graded here.
+      if (s.config.practiceOnly) {
+        const seen = mine.filter(x => x.p).map(x => x.k);
+        if (seen.length) { const r = el('div', 'row'); r.appendChild(el('strong', null, 'Explored')); r.appendChild(el('span', null, listText(seen))); card.appendChild(r);
+          card.appendChild(el('div', 'p-muted p-small', 'Talking about feelings is practice. There are no right or wrong marks here.')); }
+        else card.appendChild(el('div', 'row p-muted', 'Not started yet.'));
+      } else {
       const secure = mine.filter(x => x.p?.status === 'secure').map(x => x.k);
       const practising = mine.filter(x => x.p && x.p.status !== 'secure').map(x => x.k);
       if (secure.length) { const r = el('div', 'row'); r.appendChild(el('strong', null, 'Secure')); r.appendChild(el('span', null, listText(secure))); card.appendChild(r); }
       if (practising.length) { const r = el('div', 'row'); r.appendChild(el('strong', null, 'Practising')); r.appendChild(el('span', null, listText(practising))); card.appendChild(r); }
       if (secure.length || practising.length) card.appendChild(el('div', 'p-muted p-small', 'Secure means right first time on two different days. Young children learn by coming back to things, so "practising" is normal.'));
       if (!done.length && !going.length) card.appendChild(el('div', 'row p-muted', 'Not started yet.'));
+      }
 
       const acts = el('div', 'actions');
       const prev = el('a', 'p-btn p-btn-quiet', 'Preview lesson'); prev.href = s.url; acts.appendChild(prev);

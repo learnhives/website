@@ -114,6 +114,7 @@
   for (const cell of CELLS) {
     const s = SUBJECTS.find(x => x.key === cell.key);
     cell.subject = s && s.config.stages[stage] ? s : null;
+    cell.later = !!s && !s.config.stages[stage];      // built, but it starts at an older stage
     if (cell.subject) {
       const items = itemsFor(cell.subject, stage), p = sum.lessons[cell.key] || {};
       const done = items.filter(k => p[k] && p[k].stage === stage && p[k].completed).length;
@@ -125,13 +126,13 @@
   function cellEl(cell) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cellw' + (cell.subject ? '' : ' soon'); b.setAttribute('role', 'listitem');
-    b.setAttribute('aria-label', cell.label + (cell.subject ? '' : ', coming soon'));
+    b.setAttribute('aria-label', cell.label + (cell.subject ? '' : cell.later ? ', for older children' : ', coming soon'));
     const stars = cell.fill >= 100 ? '⭐⭐⭐' : cell.fill >= 50 ? '⭐⭐' : cell.fill > 0 ? '⭐' : '';
     b.innerHTML = `<div class="cell" style="--c:${cell.c};--rim:${cell.rim};--fill:${cell.fill}%"><div class="in">${cell.fill > 0 ? '<div class="honey"></div>' : ''}<div class="gloss"></div></div><div class="ct"><span class="e">${cell.e}</span><span></span><span class="stars">${stars}</span></div></div>`;
     b.querySelector('.ct span:nth-child(2)').textContent = cell.label;
     b.addEventListener('click', () => {
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-      if (!cell.subject) { say('soonNamed'); return; }
+      if (!cell.subject) { say(cell.later ? 'laterNamed' : 'soonNamed'); return; }
       setTimeout(() => { location.href = lessonUrl(cell.subject, 'kid=1'); }, 300);
     });
     return b;

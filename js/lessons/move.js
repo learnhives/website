@@ -1,9 +1,8 @@
 // js/lessons/move.js — Move & Make, all four stages.
 // Content: project files, content/14-move-and-make.md (draft of 14 Dec 2026).
 // Every card is a MOVE card: picture, spoken instruction, then a big tick the child taps when back. Nothing is checked or scored.
-// Safety: each instruction starts with "Find some space." · scissors, threading and folding say "with a grown-up" (Blossom+) ·
+// Safety: Buzz says "Find some space" once when the sitting starts (js/lessons/lines.js, move intro) · scissors, threading and folding say "with a grown-up" (Blossom+) ·
 // no balancing on furniture · poses are named after animals and things.
-// The draft wants the safety line once, before the first card of a sitting; until the engine has a sitting intro it is said on every card.
 // Cards whose picture is not made yet show a plain name card.
 
 import { makeLesson, pic, nopic, shape, row } from './kit.js';
@@ -66,8 +65,8 @@ const CHEER = { seedling: 'What a lot of moving! Well done!', sprout: 'You moved
 const card = (stage) => ([key, tab, word, picHtml, instruction, extra]) => ({ key, tab, word, pic: picHtml, meet: instruction, find: false,
   chips: [['🔊', instruction], ['🤸', extra], ['⭐', CHEER[stage]]],
   quiz: [key === 'march-beat'
-    ? { type: 'beat', question: 'Find some space. March to the drum: left, right! Tap the drum as you march.', beats: 8, tempo: 80 }
-    : { type: 'move', question: `Find some space. ${instruction} ${DONE[stage]}`, image: picHtml }] });
+    ? { type: 'beat', question: 'March to the drum: left, right! Tap the drum as you march.', beats: 8, tempo: 80 }
+    : { type: 'move', question: `${instruction} ${DONE[stage]}`, image: picHtml }] });
 const SONG = {
   seedling: { text: 'Stretch up high, touch the sky, wiggle down low, and off we go!', grownUp: 'Do the moves with your child. Copying you is how they learn.' },
   sprout: { text: "Hop, hop, hop like a bunny, stand on one leg, isn't it funny!", grownUp: 'Keep playdough, paper and blocks in one box so Move & Make cards are quick to start.' },

@@ -21,7 +21,7 @@
 
 import { getActiveChild, readItem, writeItem, addActiveSeconds, getPrefs, today } from './progress-store.js';
 import { ensurePin, askPin, lock, isLocked } from './parent-lock.js';
-import { mountWorld, setCalm, burst } from './kid-world.js';
+import { mountWorld, setCalm, burst, buddySVG, buddyByName } from './kid-world.js';
 import { say, stopSpeech, clean as cleanSpeech } from './speech.js';
 import { helperLang, translator, applyLang, pick, pickedLang } from './lang.js';
 import { KID_STRINGS } from './i18n/kid.js';
@@ -1351,6 +1351,7 @@ export function startLesson(config) {
         will-change: transform;
       }
       #kidBuzz svg { display: block; width: 100%; height: auto; }
+      #kidBuzz.is-buddy { width: clamp(56px, 12dvh, 84px); }
 
       /* ── ANIMATIONS ── */
       @keyframes kid-bee-drift1 {
@@ -2132,6 +2133,12 @@ export function startLesson(config) {
       "</svg>";
 
     // ── Buzz tap event ──
+    // The child's own buddy (chosen with a parent in Settings) stands in the corner instead of Buzz.
+    if (PREFS.buddy) {
+      const corner = document.getElementById('kidBuzz'), name = buddyByName(PREFS.buddy);
+      corner.innerHTML = buddySVG(name); corner.classList.add('kw-buddy', 'is-buddy');
+      corner.setAttribute('aria-label', name + ' says hi. Tap me!');
+    }
     const _buzz = document.getElementById('kidBuzz');
     _buzz.addEventListener('click', kidBuzzTap);
     _buzz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kidBuzzTap(); } });

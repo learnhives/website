@@ -141,6 +141,7 @@ export function makeLesson(spec) {
 
   return {
     kit: true,
+    practiceOnly: !!spec.practiceOnly,   // answers are practice, never graded in the parent view (Feelings & Friends)
     subject: spec.subject, lessonKey: spec.key, icon: spec.icon, colour: spec.colour,
     stages: Object.fromEntries(stageKeys.map(s => [s, { ...STAGE_META[s] }])),
     items: allKeys,
