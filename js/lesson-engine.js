@@ -591,8 +591,16 @@ export function startLesson(config) {
   function storySentences() {
     const el = document.getElementById('storyText');
     if (!el.querySelector('.story-s')) {
-      const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-      const parts = text.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || (text ? [text] : []);
+      const en = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      const split = (x) => (x.match(/[^.!?…।]+[.!?…।]+["'”’)]*|[^.!?…।]+$/g) || (x ? [x] : [])).map(y => y.trim()).filter(Boolean);
+      // The story in the helper language, when there is a draft with the same number of sentences
+      // (pictures and the "what happens next" stop are counted in sentences). Read-along stories stay in English.
+      const enParts = split(en);
+      const tr = lessonLoc && !config.tapWords?.(currentStage) ? split(lessonLoc(en) || '') : [];
+      const told = tr.length === enParts.length;
+      const parts = told ? tr : enParts;
+      el._en = enParts; el.dataset.lang = told ? HELPER : 'en';
+      if (told) applyLang(el, HELPER);
       el.textContent = '';
       parts.map(x => x.trim()).filter(Boolean).forEach(x => {
         const sp = document.createElement('span'); sp.className = 'story-s';
@@ -630,7 +638,7 @@ export function startLesson(config) {
       recomputeProgress();
       if (KID.active && KID.step === 'story') updateKidNav();
     };
-    const part = sp => ({ text: sp.textContent, lang: 'en' });
+    const part = sp => ({ text: sp.textContent, lang: textEl.dataset.lang || 'en' });
     const wordsIn = list => list.reduce((n, sp) => n + sp.textContent.split(/\s+/).length, 0);
     // Tell sentences [from, to). If the device cannot speak (or never reports the end), carry on after a fair reading time.
     const tell = (from, to, then) => {
@@ -645,7 +653,7 @@ export function startLesson(config) {
     const predict = KID.active && KID.step === 'story' && !storyDone ? config.getStoryPredict?.(currentKey, currentStage) : null;
     document.getElementById('storyQuestion')?.remove();
     // The stop is given as a sentence count (after) or as the last words before it (afterText).
-    const cut = !predict ? 0 : predict.afterText ? spans.findIndex(sp => sp.textContent.includes(predict.afterText)) + 1 : predict.after;
+    const cut = !predict ? 0 : predict.afterText ? (textEl._en || spans.map(sp => sp.textContent)).findIndex(x => x.includes(predict.afterText)) + 1 : predict.after;
     if (predict && cut > 0 && cut < spans.length) {
       spans.forEach((sp, n) => sp.classList.toggle('unread', n >= cut));
       tell(0, cut, () => {
