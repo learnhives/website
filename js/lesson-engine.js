@@ -1173,7 +1173,8 @@ export function startLesson(config) {
   function kidChipAction(chip) {
     kidDismissChips();
     const parts = [];
-    if (chip.parts) parts.push(...chip.parts);
+    // A line with sounds in it: the words around the sound are said in the helper language, the sound never changes.
+    if (chip.parts) parts.push(...chip.parts.map(p => { const t = lessonLoc && !p.clip && p.text ? lessonLoc(p.text) : ''; return t ? { ...p, text: t, lang: HELPER, fallback: p.text } : p; }));
     else if (chip.line) parts.push(helperPart(chip.line));
     else if (chip.say != null) parts.push({ text: pick(chip.say, HELPER), lang: pickedLang(chip.say, HELPER), fallback: pick(chip.say, 'en') });
     if (chip.then) parts.push({ text: chip.then, lang: 'en' });
