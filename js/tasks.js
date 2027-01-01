@@ -50,17 +50,17 @@ function build(q, host, api) {
   const kinds = Array.isArray(q.items) && q.items.length ? q.items : [q.item || '🍯'];
   const jar = el('div', 't-jar'); jar.setAttribute('aria-live', 'polite'); jar.dataset.target = String(target);
   const tray = el('div', 't-supply');
-  const ok = el('button', 't-ok', '✓'); ok.type = 'button'; ok.setAttribute('aria-label', 'Ready');
+  const ok = el('button', 't-ok', '✓'); ok.type = 'button'; ok.setAttribute('aria-label', lab(api, 'Ready'));
   let misses = 0, done = false;
   const n = () => jar.children.length;
   const add = (html) => {
     if (done || n() >= 12) return;
-    const b = el('button', 't-in', html); b.type = 'button'; b.setAttribute('aria-label', 'Take one out');
+    const b = el('button', 't-in', html); b.type = 'button'; b.setAttribute('aria-label', lab(api, 'Take one out'));
     b.addEventListener('click', () => { if (done) return; b.remove(); api.speak(word(n())); });
     jar.appendChild(b); api.speak(word(n()));
   };
   kinds.forEach(html => {
-    const b = el('button', 't-add', html + '<span class="t-plus">+</span>'); b.type = 'button'; b.setAttribute('aria-label', 'Add one');
+    const b = el('button', 't-add', html + '<span class="t-plus">+</span>'); b.type = 'button'; b.setAttribute('aria-label', lab(api, 'Add one'));
     b.addEventListener('click', () => add(html)); tray.appendChild(b);
   });
   const finish = (first) => { done = true; host.classList.add('t-done'); ok.disabled = true; api.finish(first, word(target)); };
@@ -83,7 +83,7 @@ function flash(q, host, api) {
   const n = Number(q.count) || 1, ms = q.ms || 2000;
   const stage = el('div', 't-flash');
   const pic = el('div', 't-flash-pic', q.show || dots(n));
-  const again = el('button', 't-look', '👀'); again.type = 'button'; again.setAttribute('aria-label', 'Look again');
+  const again = el('button', 't-look', '👀'); again.type = 'button'; again.setAttribute('aria-label', lab(api, 'Look again'));
   stage.append(pic, again);
   let timer = null;
   const show = () => { clearTimeout(timer); stage.classList.add('showing'); timer = setTimeout(() => stage.classList.remove('showing'), ms); };
@@ -133,6 +133,9 @@ function sort(q, host, api) {
   setTimeout(next, 1400);                    // let the question be heard first
 }
 
+/** What a screen reader says for a task button, in the helper language when the engine has it. */
+const lab = (api, en) => api.label?.(en) || en;
+
 // ── ORDER ──
 function order(q, host, api) {
   const list = q.items || [];
@@ -146,7 +149,8 @@ function order(q, host, api) {
       if (it.i === at) {
         tray.querySelectorAll('.hint-pulse').forEach(x => x.classList.remove('hint-pulse'));
         slots.children[at].appendChild(c); c.disabled = true; at++; slotMiss = 0;
-        if (it.l) api.speak(it.l);
+        // it.tell: a phrase about this step (a story moment), said in the helper language when there is a draft.
+        if (it.tell) api.speak(it.tell, true); else if (it.l) api.speak(it.l);
         if (at >= list.length) { host.classList.add('t-done'); setTimeout(() => api.finish(misses === 0), 600); }
         return;
       }
@@ -166,7 +170,7 @@ function beat(q, host, api) {
   const wrap = el('div', 't-beat');
   if (q.image) wrap.appendChild(el('div', 't-beat-pic', q.image));
   const lights = el('div', 't-lights'); lights.setAttribute('aria-live', 'polite');
-  const drum = el('button', 't-drum', '<img src="/assets/images/things/drum.png" alt="" class="lh-pic">'); drum.type = 'button'; drum.setAttribute('aria-label', 'Tap the drum');
+  const drum = el('button', 't-drum', '<img src="/assets/images/things/drum.png" alt="" class="lh-pic">'); drum.type = 'button'; drum.setAttribute('aria-label', lab(api, 'Tap the drum'));
   if (!syl) drum.style.setProperty('--beat', (60 / (q.tempo || 80)).toFixed(2) + 's');
   drum.classList.toggle('pulse', !syl);
   let k = 0;
@@ -188,7 +192,7 @@ function beat(q, host, api) {
 function move(q, host, api) {
   const wrap = el('div', 't-move');
   if (q.image) wrap.appendChild(el('div', 't-move-pic', q.image));
-  const ok = el('button', 't-ok t-ok-big', '✓'); ok.type = 'button'; ok.setAttribute('aria-label', 'Done'); ok.disabled = true;
+  const ok = el('button', 't-ok t-ok-big', '✓'); ok.type = 'button'; ok.setAttribute('aria-label', lab(api, 'Done')); ok.disabled = true;
   setTimeout(() => { ok.disabled = false; }, 2500);       // time to hear it and have a go
   ok.addEventListener('click', () => { ok.disabled = true; host.classList.add('t-done'); api.finish(true); });
   wrap.appendChild(ok); host.appendChild(wrap);

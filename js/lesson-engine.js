@@ -359,14 +359,13 @@ export function startLesson(config) {
     optEl.classList.toggle('is-task', !!TASKS[q.type]);
     optEl.dataset.task = TASKS[q.type] ? q.type : '';
     if (q.type === 'count') { renderCountTask(q, optEl); speakQuestion(q, qText, qLang); return; }
-    if (TASKS[q.type]) { TASKS[q.type](q, optEl, taskApi()); taskLabels(optEl); speakQuestion(q, qText, qLang); return; }
+    if (TASKS[q.type]) { TASKS[q.type](q, optEl, taskApi()); speakQuestion(q, qText, qLang); return; }
     renderChoices(q.options, optEl);
     speakQuestion(q, qText, qLang);
   }
 
   // What a screen reader says for the buttons of a task, in the helper language.
   const TASK_ARIA = { 'Ready': 'aReady', 'Take one out': 'aTakeOut', 'Add one': 'aAddOne', 'Look again': 'aLookAgain', 'Tap the drum': 'aDrum', 'Done': 'aDone' };
-  function taskLabels(host) { if (HELPER === 'en') return; host.querySelectorAll('button[aria-label]').forEach(b => { const k = TASK_ARIA[b.getAttribute('aria-label')]; if (k) b.setAttribute('aria-label', _kt(k)); }); }
 
   // Picture / numeral choices. Used by plain choice questions and by tasks that end in a choice (flash).
   function renderChoices(options, host, onDone) {
@@ -399,7 +398,9 @@ export function startLesson(config) {
   function taskApi() {
     return {
       stage: currentStage, kid: KID.active,
-      speak: (text) => speakContent(text),
+      // helper = true: a phrase (not a lesson word), said in the helper language when there is a draft.
+      speak: (text, helper) => { const t = helper && lessonLoc ? lessonLoc(text) : ''; return t ? say({ text: t, lang: HELPER, fallback: text }, { stage: currentStage }) : speakContent(text); },
+      label: (en) => (HELPER !== 'en' && TASK_ARIA[en] ? _kt(TASK_ARIA[en]) : en),
       choices: renderChoices,
       // A miss: "try again" (helper language), then an optional plain-English hint such as "That is two. We need three."
       miss: (hint) => {

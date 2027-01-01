@@ -4,7 +4,9 @@
 // then one question on the story screen, then any other questions. Blossom stories stop in the middle for
 // "What happens next?" (any guess is accepted, then the story carries on). Bloom is read-along: after the telling,
 // a tap on a word says it. Each story has ONE picture for now; `story.pics` (one picture per sentence) is ready in the
-// engine and waits for the Tier 2 scene pictures (prompts 40 to 114). NOT BUILT YET: picture retell for Blossom.
+// engine: to add scene pictures, save them as assets/images/people/stories/story-<key>-<sentence number>.png and list the
+// sentence numbers in SCENES below; a sentence with no scene keeps the story's one picture. Blossom stories end with a
+// picture retell (three pictures in order), made from pictures that already exist until scene pictures arrive.
 // Seedling and Sprout stories star the six buddies (drawings from js/kid-world.js) beside a photo.
 // Lines marked [build] were written while coding to fill a gap in the draft and wait for Abhi's review.
 
@@ -25,12 +27,21 @@ const S = (n) => pic('people/stories/story-' + n, 'story picture');
 const pics = (list) => list.map(([n, say], i) => named(P(n, say || n), say || n, i === 0));            // [picture, spoken name]
 const faces = (list) => list.map((n, i) => named(pic('people/feelings/' + n, n + ' face'), n, i === 0));
 const heard = (list) => list.map((w, i) => ({ e: wordTile(w), l: '', say: w, c: i === 0 }));            // spoken word choices
+// Scene pictures per story: key -> the sentence numbers that have a file story-<key>-<n>.png (1 = first sentence).
+// Example: 'lost-kite': [1, 2, 3, 4, 5, 6]. Empty = every story shows its one picture.
+const SCENES = {};
+// One picture for each piece the engine tells (a quoted line and its "he shouts." count as one sentence).
+const scenePics = (key, text, fallback) => { const have = SCENES[key]; if (!have || !have.length) return null;
+  const spans = (text.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || []).map(x => x.trim()).filter(Boolean); let n = 0;
+  return spans.map((x, i) => { if (!(i && /^[a-z]/.test(x) && /["'”’]$/.test(spans[i - 1]))) n++; return have.includes(n) ? pic(`people/stories/story-${key}-${n}`, 'story picture') : fallback; }); };
+// Blossom: tell the story again with three pictures. [picture, what happened] in story order.
+const retellPics = (steps) => ({ type: 'order', question: 'Tell the story again. Tap the pictures in order.', items: steps.map(([e, tell]) => ({ e, l: tell, tell })) });
 const retell = (list) => ({ type: 'order', question: 'Tell the story again. Tap the words in order.', items: list.map(w => ({ e: wordTile(w), l: w })) });
 const chips = (text, see, ask, action, star = 'Lovely listening!') =>
   [['📖', text], ['👀', see], ['🤔', ask], ...(action ? [['🤸', action]] : []), ['⭐', star]];
 // quiz[0] is asked on the story screen, the rest afterwards. predict = [last words before the stop, question, right guess, other guess].
 const story = (key, title, picture, text, c, quiz, predict = null) => ({ key, tab: title, word: title, pic: picture, find: false, meet: `Story time! ${title}.`, chips: chips(text, ...c),
-  story: { text, question: quiz[0], predict: predict ? { afterText: predict[0], question: predict[1], options: heard([predict[2], predict[3]]) } : null }, quiz: quiz.slice(1) });
+  story: { text, pic: picture, pics: scenePics(key, text, picture), question: quiz[0], predict: predict ? { afterText: predict[0], question: predict[1], options: heard([predict[2], predict[3]]) } : null }, quiz: quiz.slice(1) });
 const end = (after, challenge, grownUp) => [{ after, text: '', challenge, grownUp }];   // no extra story at the end of a sitting, only the goodbye idea
 
 // ── SEEDLING ── 3 short sentences, one question with 2 pictures
@@ -89,7 +100,21 @@ const sprout = {
 };
 
 // ── BLOSSOM ── 6 sentences, one "what happened" question
-const bl = (key, title, text, ask, q, opts, predict) => story(key, title, S(key), text, ['Look at the picture. What can you see?', ask, null, 'You told the story back. Brilliant!'], [find(q, opts)], predict);
+const F = (n) => pic('people/feelings/' + n, n + ' face'), X = (path, alt) => pic(path, alt);
+// The three retell pictures of each story, in order [build]. They use pictures that already exist.
+const RETELL = {
+  'lost-kite': [[P('kite'), 'They fly the kite.'], [X('nature/tree', 'tree'), 'The kite lands in a tree.'], [F('happy'), 'The kite comes down and everyone cheers.']],
+  'baking-nani': [[X('things/wooden-spoon', 'spoon'), 'They mix the dough.'], [S('baking-nani'), 'Omar squishes the dough.'], [X('food/bread', 'bread'), 'The bread is baked.']],
+  'rainy-den': [[X('nature/rain', 'rain'), 'It is raining.'], [F('sad'), 'Mei feels a bit sad.'], [S('rainy-den'), 'Mei makes a cosy den.']],
+  'leos-bike': [[X('things/bike-helmet', 'helmet'), 'Leo puts on his helmet.'], [X('transport/bicycle', 'bicycle'), 'Leo pushes the pedals.'], [F('proud'), 'Leo rides by himself.']],
+  'carrots': [[X('growing/seeds', 'seeds'), 'Clover plants the seeds.'], [X('growing/sprout', 'leaves'), 'Green leaves pop up.'], [P('carrot'), 'Clover pulls up a carrot.']],
+  'market-day': [[X('places/shop-front', 'shop'), 'They go to the market.'], [P('tomato'), 'Kabir counts the tomatoes.'], [P('mango'), 'They get two mangoes.']],
+  'vet': [[F('sad'), 'Biscuit has a sore paw.'], [X('people/helpers/vet', 'vet'), 'The vet helps the paw.'], [F('happy'), 'Biscuit feels better.']],
+  'sandcastle': [[X('places/beach', 'beach'), 'They go to the beach.'], [X('sea/shell', 'shell'), 'Sam adds shells.'], [X('nature/sea', 'sea'), 'A wave splashes the castle.']],
+  'festival-lights': [[X('things/lamp', 'lamp'), 'They hang bright lights.'], [X('food/rice', 'food'), 'They share food.'], [F('happy'), 'Everyone is happy.']],
+  'friendly-owl': [[X('nature/night-sky', 'night'), 'Mittens hears a sound at night.'], [X('things/window', 'window'), 'She looks out of the window.'], [P('owl'), 'It is an owl.']],
+};
+const bl = (key, title, text, ask, q, opts, predict) => story(key, title, S(key), text, ['Look at the picture. What can you see?', ask, null, 'You told the story back. Brilliant!'], [find(q, opts), retellPics(RETELL[key])], predict);
 const blossom = {
   items: [
     bl('lost-kite', 'The Lost Kite', 'Ravi and Aisha fly a red kite. The wind pulls it higher and higher. Snap, the string breaks! The kite lands in a tall tree. A park helper brings a long ladder. Down comes the kite, and everyone cheers!',
