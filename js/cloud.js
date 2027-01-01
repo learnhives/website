@@ -141,7 +141,9 @@ export async function flush() {
     if (sessions.length) jobs.push(db.from('lesson_sessions').upsert(sessions, { onConflict: 'child_id,day' }));
     if (prefs.length)    jobs.push(db.from('child_settings').upsert(prefs, { onConflict: 'child_id' }));
     const res = await Promise.all(jobs);
-    if (res.some(r => r?.error)) lastError = res.find(r => r?.error).error.message || 'error';
+    // supabase-js does not throw when a save fails (offline, expired login): it returns { error }.
+    // Keep the batch so the next save sends it again (saves are upserts, so a repeat is harmless).
+    if (res.some(r => r?.error)) { lastError = res.find(r => r?.error).error.message || 'error'; back(); }
     else lastError = null;
   } catch (e) { lastError = String(e?.message || e); back(); }
 }

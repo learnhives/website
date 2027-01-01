@@ -54,12 +54,12 @@
 
   <div class="form-group">
     <label>Email Address</label>
-    <input type="email" id="email" placeholder="you@example.com" />
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
   </div>
 
   <div class="form-group">
     <label>Password</label>
-    <input type="password" id="password" placeholder="Your password" />
+    <input type="password" id="password" placeholder="Your password" autocomplete="current-password" />
   </div>
 
   <div class="forgot-link">
@@ -100,6 +100,7 @@
     const btn      = document.getElementById('loginBtn')
     const errorEl  = document.getElementById('errorMsg')
 
+    if (btn.disabled) return   // already logging in (Enter pressed twice)
     errorEl.style.display = 'none'
 
     if (!email || !password) {

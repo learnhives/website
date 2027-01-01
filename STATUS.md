@@ -78,6 +78,7 @@ Abhi decides: start of engine work, voice, prices, legal text, Stripe/Vercel/Sup
 - Rubric check of all 14 subjects (1 Jan 2027, `docs/pedagogy-rubric.md`): stories, tap chips and card labels now fit the stage limits; no banned word, no American spelling, Buzz lines are two sentences or fewer. Kept on purpose, for Abhi to confirm: rhyme and story titles on Seedling and Sprout cards are longer than 1 to 2 words ("Twinkle, Twinkle, Little Star", "The Lost Sock"), the Sprout card "in, on, under" has three words, and a bear, a fox and a snake appear as words below Blossom (a rhyme, a colour and a playdough shape), not as fierce animals.
 - Kid Mode buttons and screen-reader labels in lessons are in the helper language too (1 Jan 2027).
 - Kid photos keep white backgrounds (L7). No privacy, terms or refund pages.
+- Code and security review of sign-up, log-in, account sync, row rules, PIN lock and `api/` (1 Jan 2027): report in the project files, `audit/security-review-2027-01-01.md`. Fixed: a save that failed (for example offline) was dropped instead of sent again; Enter pressed twice logged in twice. Reported for Abhi, not changed: checkout accepts any price and asks for a card during the trial (D9), the Buzz proxy needs no login, no security headers, the Supabase script is loaded unpinned from a CDN (C18), no consent or adult check at sign-up (D6). Drafts of the privacy notice, terms, refund policy and consent wording for Abhi and the lawyer: project files, `legal-drafts/` (not on the site).
 
 ## Waiting on Abhi
 1. A real sign-up test on the preview (sign up, confirm the email, log in, reset the password, add a child, open a lesson, check the same child on a second device). No result is recorded yet, and Claude cannot run it: the Supabase host is blocked from the build machine.
@@ -101,6 +102,7 @@ Done by Abhi (reported 14 Dec 2026, not checked by Claude): `supabase/schema.sql
 10. Stripe live mode, Vercel Pro, branch protection on `main`, `learnhives-legacy` removed from the org, repo public or private.
 11. Restore real login and remove the preview explore mode: delete `js/preview-mode.js`, `js/demo-supabase.js` and their script tags (they switch themselves off on learnhives.com, but delete anyway). Then test sign up, log in, reset with Supabase.
 12. Beta with 3–5 families; launch date.
+13. Security: every "Before launch" line in `audit/security-review-2027-01-01.md` (project files) closed or accepted by Abhi.
 
 ## Decisions in force (don't reopen without a real reason)
 - Product and legal decisions D1–D11: `docs/LEGAL-REQUIREMENTS.md`, Section 3.
