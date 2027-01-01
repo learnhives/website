@@ -19,7 +19,7 @@
     border-top:5px solid var(--honey);
   }
   .logo { font-family:'Fredoka One',cursive; font-size:1.8rem; color:var(--amber); text-align:center; margin-bottom:0.25rem; }
-  .subtitle { text-align:center; color:#888; font-size:0.95rem; margin-bottom:2rem; }
+  .subtitle { text-align:center; color:#666; font-size:0.95rem; margin-bottom:2rem; }
   .form-group { margin-bottom:1.2rem; }
   label { display:block; font-weight:700; font-size:0.9rem; color:var(--dark); margin-bottom:0.4rem; }
   input {
@@ -29,7 +29,7 @@
   }
   input:focus { border-color:var(--honey); }
   .btn {
-    width:100%; padding:0.9rem; background:var(--honey); color:white;
+    width:100%; padding:0.9rem; background:var(--honey); color:#3B2A00;
     border:none; border-radius:50px; font-family:'Nunito',sans-serif;
     font-weight:800; font-size:1.1rem; cursor:pointer;
     transition:opacity 0.2s, transform 0.2s; margin-top:0.5rem;
@@ -37,9 +37,9 @@
   .btn:hover { opacity:0.9; transform:translateY(-2px); }
   .btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
   .signup-link { text-align:center; font-size:0.95rem; color:#666; margin-top:1.2rem; }
-  .signup-link a { color:var(--amber); font-weight:700; text-decoration:none; }
+  .signup-link a { color:#A84E00; font-weight:700; text-decoration:none; }
   .forgot-link { text-align:right; margin-top:-0.75rem; margin-bottom:1rem; }
-  .forgot-link a { color:#aaa; font-size:0.85rem; text-decoration:none; }
+  .forgot-link a { color:#8A4B00; font-size:0.9rem; text-decoration:underline; display:inline-block; padding:12px 6px; }
   .forgot-link a:hover { color:var(--amber); }
   .error { background:#FFE5E5; color:#C0392B; padding:0.75rem 1rem; border-radius:12px; font-size:0.9rem; margin-bottom:1rem; display:none; }
 </style>
@@ -53,12 +53,12 @@
   <div class="error" id="errorMsg"></div>
 
   <div class="form-group">
-    <label>Email Address</label>
+    <label for="email">Email Address</label>
     <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
   </div>
 
   <div class="form-group">
-    <label>Password</label>
+    <label for="password">Password</label>
     <input type="password" id="password" placeholder="Your password" autocomplete="current-password" />
   </div>
 

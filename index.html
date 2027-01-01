@@ -64,12 +64,14 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115'%3E%3Cpolygon points='50,5 95,27.5 95,87.5 50,110 5,87.5 5,27.5' fill='%23E8850A'/%3E%3C/svg%3E") no-repeat center/contain;
   }
   .hero-badge {
-    display:inline-block; background:var(--amber); color:white;
+    display:inline-block; background:#A84E00; color:white;
     font-size:0.85rem; font-weight:700; letter-spacing:0.05em;
     padding:0.4rem 1.2rem; border-radius:50px; margin-bottom:1.5rem;
     animation:bounce 2s infinite;
   }
   @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  /* Visitors who ask their device for less motion get a still page. */
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   .hero h1 {
     font-family:'Fredoka One',cursive;
     font-size:clamp(2.8rem,6vw,5rem); line-height:1.1;
@@ -85,7 +87,7 @@
   .hero p { font-size:1.2rem; color:var(--brown); max-width:560px; margin:0 auto 2.5rem; line-height:1.7; }
   .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
   .btn-primary {
-    background:var(--honey); color:white; font-family:'Nunito',sans-serif;
+    background:var(--honey); color:#3B2A00; font-family:'Nunito',sans-serif;
     font-weight:800; font-size:1.1rem; padding:0.9rem 2.2rem;
     border:none; border-radius:50px; cursor:pointer;
     box-shadow:0 6px 20px rgba(245,166,35,0.4);
@@ -120,7 +122,7 @@
   section { padding:5rem 2rem; }
   .section-label {
     font-size:0.85rem; font-weight:800; letter-spacing:0.1em;
-    text-transform:uppercase; color:var(--amber); margin-bottom:0.75rem; display:block;
+    text-transform:uppercase; color:#A84E00; margin-bottom:0.75rem; display:block;
   }
   .section-title {
     font-family:'Fredoka One',cursive; font-size:clamp(2rem,4vw,2.8rem);
