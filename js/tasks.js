@@ -170,7 +170,7 @@ function beat(q, host, api) {
   const wrap = el('div', 't-beat');
   if (q.image) wrap.appendChild(el('div', 't-beat-pic', q.image));
   const lights = el('div', 't-lights'); lights.setAttribute('aria-live', 'polite');
-  const drum = el('button', 't-drum', '<img src="/assets/images/things/drum.png" alt="" class="lh-pic">'); drum.type = 'button'; drum.setAttribute('aria-label', lab(api, 'Tap the drum'));
+  const drum = el('button', 't-drum', '<img src="/assets/images/things/drum.webp" alt="" class="lh-pic">'); drum.type = 'button'; drum.setAttribute('aria-label', lab(api, 'Tap the drum'));
   if (!syl) drum.style.setProperty('--beat', (60 / (q.tempo || 80)).toFixed(2) + 's');
   drum.classList.toggle('pulse', !syl);
   let k = 0;

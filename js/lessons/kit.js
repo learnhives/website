@@ -43,12 +43,17 @@ export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i >
 /** A photo from assets/images, e.g. pic('farm-animals/cow', 'cow'). If the file is missing, a plain card with the name is shown (never an emoji stand-in). */
 export function pic(path, alt = '') {
   const name = alt || path.split('/').pop().replace(/-/g, ' ');
-  return `<img class="lh-pic" src="/assets/images/${path}.png" alt="${esc(name)}" draggable="false">`;
+  return `<img class="lh-pic" src="/assets/images/${path}.webp" alt="${esc(name)}" draggable="false">`;
 }
+// Pictures are served as small WebP copies made from the PNGs (docs/image-pipeline.md). If a copy is missing
+// (a new picture not converted yet) or the browser cannot show WebP, the PNG is used instead.
 if (typeof document !== 'undefined') {
   document.addEventListener('error', (e) => {
     const im = e.target;
-    if (!(im instanceof HTMLImageElement) || !im.classList.contains('lh-pic')) return;
+    if (!(im instanceof HTMLImageElement)) return;
+    const src = im.getAttribute('src') || '';
+    if (/^\/assets\/images\/.+\.webp$/.test(src) && !im.dataset.png) { im.dataset.png = '1'; im.src = src.replace(/\.webp$/, '.png'); return; }
+    if (!im.classList.contains('lh-pic')) return;
     const s = document.createElement('span'); s.className = 'lh-nopic'; s.textContent = im.alt || '';
     im.replaceWith(s);
   }, true);
@@ -115,8 +120,8 @@ export const qpic = (html) => `<span class="kit-qpic">${html}</span>`;
 export const row = (...parts) => `<span class="kit-mix">${parts.join('')}</span>`;
 /** Where is the bee? pos = in | on | under | next | between | behind | front (bee and honeypot placed by CSS). */
 export function scene(pos) {
-  const pot = '<img class="sc-pot" src="/assets/images/common/honeypot.png" alt="" draggable="false">';
-  const bee = '<img class="sc-bee" src="/assets/images/common/queen-bee.png" alt="" draggable="false">';
+  const pot = '<img class="sc-pot" src="/assets/images/common/honeypot.webp" alt="" draggable="false">';
+  const bee = '<img class="sc-bee" src="/assets/images/common/queen-bee.webp" alt="" draggable="false">';
   const label = { in: 'bee in the pot', on: 'bee on the pot', under: 'bee under the pot', next: 'bee next to the pot', between: 'bee between two pots', behind: 'bee behind the pot', front: 'bee in front of the pot' }[pos] || pos;
   return `<span class="kit-scene pos-${pos}" role="img" aria-label="${label}">${pos === 'between' ? pot + bee + pot : pot + bee}</span>`;
 }
