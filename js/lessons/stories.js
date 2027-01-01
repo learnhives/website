@@ -126,7 +126,7 @@ const blossom = {
     bl('rainy-den', 'The Rainy Day Den', 'It is raining, so Mei cannot go out. She feels a bit sad. Then she has an idea! She puts a blanket over two chairs. Now she has a cosy den. She reads her book inside, warm and happy.',
       'What would you put in a den?', "What was Mei's idea?", heard(['make a den', 'go to sleep', 'play in the rain']),
       ['has an idea!', 'What is her idea?', 'make a den', 'go to sleep']),
-    bl('leos-bike', "Leo's Bike", 'Leo has a new bike and a blue helmet. He wobbles at first. His grown-up holds the back of the seat. Leo pushes the pedals round and round. Then his grown-up lets go, and Leo keeps going! "I did it!" he shouts.',
+    bl('leos-bike', "Leo's Bike", 'Leo has a new bike and an orange helmet. He wobbles at first. His grown-up holds the back of the seat. Leo pushes the pedals round and round. Then his grown-up lets go, and Leo keeps going! "I did it!" he shouts.',
       'What is something you learned to do?', 'What happened at the end?', heard(['Leo rode by himself', 'the bike flew', 'Leo went home']),
       ['back of the seat.', 'What will happen?', 'Leo rides', 'the bike flies']),
     bl('carrots', "Clover's Carrots", 'Clover plants carrot seeds in spring. She waters them every day. Green leaves pop up from the soil. Clover waits and waits. At last she pulls one up: a big orange carrot! She shares the carrots with all her friends.',
